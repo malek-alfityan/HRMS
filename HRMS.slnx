@@ -1,0 +1,13 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/HRMS.Application/HRMS.Application.csproj" />
+    <Project Path="src/HRMS.Domain/HRMS.Domain.csproj" />
+    <Project Path="src/HRMS.Infrastructure/HRMS.Infrastructure.csproj" />
+    <Project Path="src/HRMS.Web/HRMS.Web.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/HRMS.ArchitectureTests/HRMS.ArchitectureTests.csproj" />
+    <Project Path="tests/HRMS.IntegrationTests/HRMS.IntegrationTests.csproj" />
+    <Project Path="tests/HRMS.UnitTests/HRMS.UnitTests.csproj" />
+  </Folder>
+</Solution>
