@@ -1,9 +1,38 @@
+using HRMS.Application;
+using HRMS.Infrastructure;
+
 var builder = WebApplication.CreateBuilder(args);
+
+// Logging: built-in Microsoft.Extensions.Logging only (no third-party libraries).
+builder.Logging.ClearProviders();
+if (builder.Environment.IsDevelopment())
+{
+    // Readable one-line console output for developers.
+    builder.Logging.AddSimpleConsole(options =>
+    {
+        options.SingleLine = true;
+        options.TimestampFormat = "yyyy-MM-dd HH:mm:ss ";
+    });
+}
+else
+{
+    // Structured JSON output (one JSON object per log line), timestamps in UTC.
+    builder.Logging.AddJsonConsole(options =>
+    {
+        options.UseUtcTimestamp = true;
+        options.TimestampFormat = "yyyy-MM-ddTHH:mm:ss.fffZ";
+    });
+}
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
+builder.Services.AddApplication();
+builder.Services.AddInfrastructure(builder.Configuration);
 
 var app = builder.Build();
+
+// Structured logging: {Environment} is a named field, not string concatenation.
+app.Logger.LogInformation("HRMS started in {Environment} environment", app.Environment.EnvironmentName);
 
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())
