@@ -1,5 +1,6 @@
 using HRMS.Domain.Employees;
 using HRMS.Domain.Organization;
+using HRMS.Infrastructure.Identity;
 using HRMS.Infrastructure.Persistence;
 
 using Microsoft.EntityFrameworkCore;
@@ -39,6 +40,10 @@ internal sealed class EmployeeConfiguration : IEntityTypeConfiguration<Employee>
 
         // One login account belongs to at most one employee.
         builder.HasIndex(e => e.IdentityUserId).IsUnique().HasFilter("[IdentityUserId] IS NOT NULL");
+        builder.HasOne<ApplicationUser>()
+            .WithOne()
+            .HasForeignKey<Employee>(e => e.IdentityUserId)
+            .OnDelete(DeleteBehavior.Restrict);
 
         builder.HasOne<Department>().WithMany().HasForeignKey(e => e.DepartmentId).OnDelete(DeleteBehavior.Restrict);
         builder.HasOne<Position>().WithMany().HasForeignKey(e => e.PositionId).OnDelete(DeleteBehavior.Restrict);

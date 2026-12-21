@@ -4,7 +4,9 @@ using HRMS.Domain.Employees;
 using HRMS.Domain.LeaveManagement;
 using HRMS.Domain.Notifications;
 using HRMS.Domain.Organization;
+using HRMS.Infrastructure.Identity;
 
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 
 namespace HRMS.Infrastructure.Persistence;
@@ -13,8 +15,9 @@ namespace HRMS.Infrastructure.Persistence;
 /// The single EF Core context for the whole modular monolith: one database, one transaction per save.
 /// Table rules (keys, indexes, lengths) live in one configuration class per entity, inside each
 /// module's folder, and are picked up by ApplyConfigurationsFromAssembly.
+/// IdentityDbContext adds the ASP.NET Core Identity tables (AspNetUsers, AspNetRoles, ...) to the same database.
 /// </summary>
-public sealed class HrmsDbContext(DbContextOptions<HrmsDbContext> options) : DbContext(options)
+public sealed class HrmsDbContext(DbContextOptions<HrmsDbContext> options) : IdentityDbContext<ApplicationUser>(options)
 {
     // Organization
     public DbSet<Department> Departments => Set<Department>();

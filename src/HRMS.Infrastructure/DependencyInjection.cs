@@ -1,6 +1,9 @@
+using HRMS.Infrastructure.Identity;
 using HRMS.Infrastructure.Persistence;
 using HRMS.Infrastructure.Persistence.Interceptors;
 
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -25,6 +28,41 @@ public static class DependencyInjection
             .UseSqlServer(connectionString)
             .AddInterceptors(serviceProvider.GetRequiredService<AuditingSaveChangesInterceptor>()));
 
+        AddIdentity(services);
+
         return services;
+    }
+
+    private static void AddIdentity(IServiceCollection services)
+    {
+        services
+            .AddIdentity<ApplicationUser, IdentityRole>(options =>
+            {
+                options.User.RequireUniqueEmail = true;
+
+                // Default rules (upper, lower, digit, symbol) with a longer minimum length.
+                options.Password.RequiredLength = 8;
+
+                // Lock the account for 15 minutes after 5 wrong passwords in a row.
+                options.Lockout.MaxFailedAccessAttempts = 5;
+                options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(15);
+                options.Lockout.AllowedForNewUsers = true;
+
+                // Accounts are created by the Admin, so there is no email confirmation step.
+                options.SignIn.RequireConfirmedAccount = false;
+            })
+            .AddEntityFrameworkStores<HrmsDbContext>()
+            .AddDefaultTokenProviders();
+
+        services.ConfigureApplicationCookie(options =>
+        {
+            options.Cookie.HttpOnly = true; // JavaScript cannot read the cookie.
+            options.Cookie.SecurePolicy = CookieSecurePolicy.Always; // Sent over HTTPS only.
+            options.Cookie.SameSite = SameSiteMode.Lax;
+            options.ExpireTimeSpan = TimeSpan.FromHours(8); // One working day.
+            options.SlidingExpiration = true;
+            options.LoginPath = "/Account/Login";
+            options.AccessDeniedPath = "/Account/AccessDenied";
+        });
     }
 }

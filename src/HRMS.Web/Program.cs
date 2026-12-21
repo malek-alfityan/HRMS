@@ -49,7 +49,8 @@ if (!app.Environment.IsDevelopment())
 app.UseHttpsRedirection();
 app.UseRouting();
 
-app.UseAuthorization();
+app.UseAuthentication(); // Reads the login cookie: who is the user?
+app.UseAuthorization();  // Checks roles and policies: may they do this?
 
 app.MapStaticAssets();
 
