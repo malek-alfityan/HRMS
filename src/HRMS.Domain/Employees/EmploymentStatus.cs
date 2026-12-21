@@ -4,6 +4,10 @@ public enum EmploymentStatus
 {
     Active = 1,
     Probation = 2,
+
+    /// <summary>Temporary: the employee comes back with Activate.</summary>
     Suspended = 3,
-    Resigned = 4,
+
+    /// <summary>Permanent end of service; the reason is in <see cref="TerminationReason"/>.</summary>
+    Terminated = 4,
 }

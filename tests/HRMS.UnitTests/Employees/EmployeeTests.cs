@@ -31,7 +31,7 @@ public class EmployeeTests
 
     [Theory]
     [InlineData(EmploymentStatus.Suspended)]
-    [InlineData(EmploymentStatus.Resigned)]
+    [InlineData(EmploymentStatus.Terminated)]
     public void Create_RejectsStartingStatusOtherThanActiveOrProbation(EmploymentStatus status)
     {
         Assert.Throws<DomainException>(() => NewEmployee(status));
@@ -103,37 +103,61 @@ public class EmployeeTests
     }
 
     [Fact]
-    public void Resign_SetsStatusAndEndDateAndClosesHistory()
+    public void Terminate_SetsStatusReasonAndEndDateAndClosesHistory()
     {
         var employee = NewEmployee();
         var lastDay = new DateOnly(2026, 9, 30);
 
-        employee.Resign(lastDay);
+        employee.Terminate(lastDay, TerminationReason.Resignation, " Moved abroad ");
 
-        Assert.Equal(EmploymentStatus.Resigned, employee.EmploymentStatus);
+        Assert.Equal(EmploymentStatus.Terminated, employee.EmploymentStatus);
+        Assert.Equal(TerminationReason.Resignation, employee.TerminationReason);
+        Assert.Equal("Moved abroad", employee.TerminationNote);
         Assert.Equal(lastDay, employee.EndDate);
         Assert.Equal(lastDay, Assert.Single(employee.History).EndDate);
         Assert.False(employee.IsDeleted);
     }
 
     [Fact]
-    public void Resign_RejectsLastDayBeforeHireDate()
+    public void Terminate_RejectsLastDayBeforeHireDate()
     {
         var employee = NewEmployee();
 
-        Assert.Throws<DomainException>(() => employee.Resign(HireDate.AddDays(-1)));
+        Assert.Throws<DomainException>(() => employee.Terminate(HireDate.AddDays(-1), TerminationReason.Dismissal));
     }
 
     [Fact]
-    public void ResignedEmployee_CannotBeChanged()
+    public void TerminatedEmployee_CannotBeChanged()
     {
         var employee = NewEmployee();
-        employee.Resign(new DateOnly(2026, 9, 30));
+        employee.Terminate(new DateOnly(2026, 9, 30), TerminationReason.ContractEnded);
 
         Assert.Throws<DomainException>(employee.Activate);
-        Assert.Throws<DomainException>(employee.Suspend);
+        Assert.Throws<DomainException>(() => employee.Suspend("Investigation"));
         Assert.Throws<DomainException>(() =>
             employee.ChangeAssignment(3, 4, null, new DateOnly(2026, 10, 1), EmploymentChangeReason.Transfer));
+    }
+
+    [Fact]
+    public void Suspend_RequiresReason()
+    {
+        var employee = NewEmployee();
+
+        Assert.Throws<DomainException>(() => employee.Suspend("  "));
+    }
+
+    [Fact]
+    public void SuspendThenActivate_ClearsSuspensionReason()
+    {
+        var employee = NewEmployee();
+
+        employee.Suspend("Administrative investigation");
+        Assert.Equal(EmploymentStatus.Suspended, employee.EmploymentStatus);
+        Assert.Equal("Administrative investigation", employee.SuspensionReason);
+
+        employee.Activate();
+        Assert.Equal(EmploymentStatus.Active, employee.EmploymentStatus);
+        Assert.Null(employee.SuspensionReason);
     }
 
     [Fact]

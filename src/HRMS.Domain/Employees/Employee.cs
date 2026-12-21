@@ -17,6 +17,7 @@ public sealed class Employee : AuditableEntity, ISoftDeletable
     public const int WorkLocationMaxLength = 100;
     public const int PhotoPathMaxLength = 260;
     public const int IdentityUserIdMaxLength = 450;
+    public const int ReasonMaxLength = 500;
 
     private readonly List<EmploymentHistory> _history = [];
 
@@ -60,12 +61,20 @@ public sealed class Employee : AuditableEntity, ISoftDeletable
 
     public DateOnly HireDate { get; private set; }
 
-    /// <summary>Last working day, set when the employee resigns.</summary>
+    /// <summary>Last working day, set when the employee's service ends.</summary>
     public DateOnly? EndDate { get; private set; }
 
     public EmploymentStatus EmploymentStatus { get; private set; }
 
     public EmploymentType EmploymentType { get; private set; }
+
+    /// <summary>Why the employee is suspended. Set only while the status is Suspended.</summary>
+    public string? SuspensionReason { get; private set; }
+
+    /// <summary>Why the service ended. Set only when the status is Terminated.</summary>
+    public TerminationReason? TerminationReason { get; private set; }
+
+    public string? TerminationNote { get; private set; }
 
     public int DepartmentId { get; private set; }
 
@@ -163,7 +172,7 @@ public sealed class Employee : AuditableEntity, ISoftDeletable
         DateOnly effectiveDate,
         EmploymentChangeReason reason)
     {
-        EnsureNotResigned();
+        EnsureNotTerminated();
 
         if (reason == EmploymentChangeReason.Hire)
         {
@@ -198,27 +207,35 @@ public sealed class Employee : AuditableEntity, ISoftDeletable
     /// <summary>Ends probation, or brings a suspended employee back.</summary>
     public void Activate()
     {
-        EnsureNotResigned();
+        EnsureNotTerminated();
         EmploymentStatus = EmploymentStatus.Active;
+        SuspensionReason = null;
     }
 
-    public void Suspend()
+    public void Suspend(string reason)
     {
-        EnsureNotResigned();
+        EnsureNotTerminated();
+        SuspensionReason = Guard.Required(reason, ReasonMaxLength, "Suspension reason");
         EmploymentStatus = EmploymentStatus.Suspended;
     }
 
-    /// <summary>The employee stays in the table with status Resigned; this is not a delete.</summary>
-    public void Resign(DateOnly lastWorkingDay)
+    /// <summary>
+    /// Ends the service (resignation, dismissal, ...). The employee stays in the table with
+    /// status Terminated; this is not a delete.
+    /// </summary>
+    public void Terminate(DateOnly lastWorkingDay, TerminationReason reason, string? note = null)
     {
-        EnsureNotResigned();
+        EnsureNotTerminated();
 
         if (lastWorkingDay < HireDate)
         {
             throw new DomainException("The last working day cannot be before the hire date.");
         }
 
-        EmploymentStatus = EmploymentStatus.Resigned;
+        TerminationReason = ValidEnum(reason, "Termination reason");
+        TerminationNote = Guard.Optional(note, ReasonMaxLength, "Termination note");
+        EmploymentStatus = EmploymentStatus.Terminated;
+        SuspensionReason = null;
         EndDate = lastWorkingDay;
         _history.Single(h => h.IsCurrent).Close(lastWorkingDay);
     }
@@ -238,11 +255,11 @@ public sealed class Employee : AuditableEntity, ISoftDeletable
     public void SetPhoto(string? photoPath) =>
         PhotoPath = Guard.Optional(photoPath, PhotoPathMaxLength, "Photo path");
 
-    private void EnsureNotResigned()
+    private void EnsureNotTerminated()
     {
-        if (EmploymentStatus == EmploymentStatus.Resigned)
+        if (EmploymentStatus == EmploymentStatus.Terminated)
         {
-            throw new DomainException("A resigned employee cannot be changed.");
+            throw new DomainException("An employee whose service has ended cannot be changed.");
         }
     }
 
