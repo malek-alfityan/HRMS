@@ -1,0 +1,99 @@
+using HRMS.Domain.Attendance;
+using HRMS.Domain.Common;
+
+namespace HRMS.UnitTests.Attendance;
+
+public class AttendanceSessionTests
+{
+    private static readonly DateOnly Day = new(2026, 12, 21);
+    private static readonly DateTime In = new(2026, 12, 21, 5, 0, 0, DateTimeKind.Utc);
+
+    [Fact]
+    public void CheckIn_StartsOpenFromEmployee()
+    {
+        var session = AttendanceSession.CheckIn(1, Day, In, isOutsideWorkHours: false);
+
+        Assert.Equal(AttendanceStatus.Open, session.Status);
+        Assert.Equal(AttendanceSource.Employee, session.Source);
+        Assert.Null(session.CheckOutUtc);
+        Assert.Equal(TimeSpan.Zero, session.Duration);
+    }
+
+    [Fact]
+    public void CheckIn_RejectsNonUtcTime()
+    {
+        var local = new DateTime(2026, 12, 21, 8, 0, 0, DateTimeKind.Local);
+
+        Assert.Throws<DomainException>(() => AttendanceSession.CheckIn(1, Day, local, false));
+    }
+
+    [Fact]
+    public void CheckOut_CompletesSession()
+    {
+        var session = AttendanceSession.CheckIn(1, Day, In, false);
+
+        session.CheckOut(In.AddHours(9));
+
+        Assert.Equal(AttendanceStatus.Complete, session.Status);
+        Assert.Equal(TimeSpan.FromHours(9), session.Duration);
+    }
+
+    [Fact]
+    public void CheckOut_RejectsTimeNotAfterCheckIn()
+    {
+        var session = AttendanceSession.CheckIn(1, Day, In, false);
+
+        Assert.Throws<DomainException>(() => session.CheckOut(In));
+    }
+
+    [Fact]
+    public void CheckOut_RejectsSecondCheckOut()
+    {
+        var session = AttendanceSession.CheckIn(1, Day, In, false);
+        session.CheckOut(In.AddHours(1));
+
+        Assert.Throws<DomainException>(() => session.CheckOut(In.AddHours(2)));
+    }
+
+    [Fact]
+    public void MarkMissingCheckOut_OnlyForOpenSession()
+    {
+        var session = AttendanceSession.CheckIn(1, Day, In, false);
+
+        session.MarkMissingCheckOut();
+
+        Assert.Equal(AttendanceStatus.MissingCheckOut, session.Status);
+        Assert.Throws<DomainException>(session.MarkMissingCheckOut);
+    }
+
+    [Fact]
+    public void Correct_SetsTimesReasonAndStatus()
+    {
+        var session = AttendanceSession.CheckIn(1, Day, In, false);
+        session.MarkMissingCheckOut();
+
+        session.Correct(In, In.AddHours(8), " Forgot to check out ");
+
+        Assert.Equal(AttendanceStatus.Corrected, session.Status);
+        Assert.Equal("Forgot to check out", session.CorrectionReason);
+        Assert.Equal(TimeSpan.FromHours(8), session.Duration);
+    }
+
+    [Fact]
+    public void Correct_RequiresReason()
+    {
+        var session = AttendanceSession.CheckIn(1, Day, In, false);
+
+        Assert.Throws<DomainException>(() => session.Correct(In, In.AddHours(8), " "));
+    }
+
+    [Fact]
+    public void AddByHr_CreatesCorrectedSessionFromHr()
+    {
+        var session = AttendanceSession.AddByHr(1, Day, In, In.AddHours(4), "Paper sign-in sheet", false);
+
+        Assert.Equal(AttendanceSource.HR, session.Source);
+        Assert.Equal(AttendanceStatus.Corrected, session.Status);
+        Assert.Equal(In.AddHours(4), session.CheckOutUtc);
+    }
+}
