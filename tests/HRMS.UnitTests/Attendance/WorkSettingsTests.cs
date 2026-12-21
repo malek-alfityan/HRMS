@@ -15,7 +15,7 @@ public class WorkSettingsTests
 
         Assert.Equal(new TimeOnly(8, 0), settings.WorkStart);
         Assert.Equal(new TimeOnly(17, 0), settings.WorkEnd);
-        Assert.Equal(10, settings.LateGraceMinutes);
+        Assert.Equal(15, settings.LateGraceMinutes);
         Assert.Equal(15, settings.EarlyArrivalMinutes);
         Assert.Equal(WeekDays.Friday | WeekDays.Saturday, settings.WeekendDays);
     }
@@ -30,8 +30,8 @@ public class WorkSettingsTests
     }
 
     [Theory]
-    [InlineData(8, 10, false)]
-    [InlineData(8, 11, true)]
+    [InlineData(8, 15, false)]
+    [InlineData(8, 16, true)]
     public void IsLate_UsesGraceMinutes(int hour, int minute, bool expected)
     {
         var settings = WorkSettings.CreateDefault();

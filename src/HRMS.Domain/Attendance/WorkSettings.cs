@@ -33,9 +33,9 @@ public sealed class WorkSettings : AuditableEntity
 
     public WeekDays WeekendDays { get; private set; }
 
-    /// <summary>The agreed defaults: 08:00 to 17:00, 10 minutes grace, 15 minutes early, Friday and Saturday off.</summary>
+    /// <summary>The agreed defaults: 08:00 to 17:00, 15 minutes grace, 15 minutes early, Friday and Saturday off.</summary>
     public static WorkSettings CreateDefault() =>
-        new(new TimeOnly(8, 0), new TimeOnly(17, 0), 10, 15, WeekDays.Friday | WeekDays.Saturday);
+        new(new TimeOnly(8, 0), new TimeOnly(17, 0), 15, 15, WeekDays.Friday | WeekDays.Saturday);
 
     public void Update(TimeOnly workStart, TimeOnly workEnd, int lateGraceMinutes, int earlyArrivalMinutes, WeekDays weekendDays)
     {
