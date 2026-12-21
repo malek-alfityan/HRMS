@@ -123,14 +123,37 @@ public class EmployeeTests
     {
         var employee = NewEmployee();
 
-        Assert.Throws<DomainException>(() => employee.Terminate(HireDate.AddDays(-1), TerminationReason.Dismissal));
+        Assert.Throws<DomainException>(() => employee.Terminate(HireDate.AddDays(-1), TerminationReason.Dismissal, "Misconduct"));
+    }
+
+    [Theory]
+    [InlineData(TerminationReason.Resignation)]
+    [InlineData(TerminationReason.Dismissal)]
+    [InlineData(TerminationReason.ContractEnded)]
+    [InlineData(TerminationReason.Other)]
+    public void Terminate_RequiresNote(TerminationReason reason)
+    {
+        var employee = NewEmployee();
+
+        Assert.Throws<DomainException>(() => employee.Terminate(new DateOnly(2026, 9, 30), reason, "  "));
+    }
+
+    [Fact]
+    public void Terminate_AllowsRetirementWithoutNote()
+    {
+        var employee = NewEmployee();
+
+        employee.Terminate(new DateOnly(2026, 9, 30), TerminationReason.Retirement);
+
+        Assert.Equal(EmploymentStatus.Terminated, employee.EmploymentStatus);
+        Assert.Null(employee.TerminationNote);
     }
 
     [Fact]
     public void TerminatedEmployee_CannotBeChanged()
     {
         var employee = NewEmployee();
-        employee.Terminate(new DateOnly(2026, 9, 30), TerminationReason.ContractEnded);
+        employee.Terminate(new DateOnly(2026, 9, 30), TerminationReason.ContractEnded, "Contract not renewed");
 
         Assert.Throws<DomainException>(employee.Activate);
         Assert.Throws<DomainException>(() => employee.Suspend("Investigation"));

@@ -220,8 +220,8 @@ public sealed class Employee : AuditableEntity, ISoftDeletable
     }
 
     /// <summary>
-    /// Ends the service (resignation, dismissal, ...). The employee stays in the table with
-    /// status Terminated; this is not a delete.
+    /// Ends the service (resignation, dismissal, ...). A note with the reason is required, except for retirement.
+    /// The employee stays in the table with status Terminated; this is not a delete.
     /// </summary>
     public void Terminate(DateOnly lastWorkingDay, TerminationReason reason, string? note = null)
     {
@@ -233,7 +233,10 @@ public sealed class Employee : AuditableEntity, ISoftDeletable
         }
 
         TerminationReason = ValidEnum(reason, "Termination reason");
-        TerminationNote = Guard.Optional(note, ReasonMaxLength, "Termination note");
+        // The reason must be written down, except for a normal retirement.
+        TerminationNote = reason == Employees.TerminationReason.Retirement
+            ? Guard.Optional(note, ReasonMaxLength, "Termination note")
+            : Guard.Required(note, ReasonMaxLength, "Termination note");
         EmploymentStatus = EmploymentStatus.Terminated;
         SuspensionReason = null;
         EndDate = lastWorkingDay;
