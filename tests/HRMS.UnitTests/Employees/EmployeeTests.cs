@@ -214,4 +214,40 @@ public class EmployeeTests
         Assert.Null(employee.LastNameAr);
         Assert.Equal(EmploymentType.Contract, employee.EmploymentType);
     }
+
+    [Fact]
+    public void Create_RejectsContractEndNotAfterHireDate()
+    {
+        Assert.Throws<DomainException>(() => Employee.Create("E1", "A", "B", "a@hrms.test", HireDate,
+            EmploymentStatus.Active, EmploymentType.Contract, 1, 2, contractEndDate: HireDate));
+    }
+
+    [Fact]
+    public void RenewContract_MovesEndDateAndKeepsHireDate()
+    {
+        var employee = Employee.Create("E1", "A", "B", "a@hrms.test", HireDate,
+            EmploymentStatus.Active, EmploymentType.Contract, 1, 2, contractEndDate: new DateOnly(2026, 12, 31));
+
+        employee.RenewContract(new DateOnly(2027, 12, 31));
+
+        Assert.Equal(new DateOnly(2027, 12, 31), employee.ContractEndDate);
+        Assert.Equal(HireDate, employee.HireDate);
+    }
+
+    [Fact]
+    public void RenewContract_RejectsDateNotAfterCurrentEnd()
+    {
+        var employee = Employee.Create("E1", "A", "B", "a@hrms.test", HireDate,
+            EmploymentStatus.Active, EmploymentType.Contract, 1, 2, contractEndDate: new DateOnly(2026, 12, 31));
+
+        Assert.Throws<DomainException>(() => employee.RenewContract(new DateOnly(2026, 12, 31)));
+    }
+
+    [Fact]
+    public void RenewContract_RejectsEmployeeWithoutContractEnd()
+    {
+        var employee = NewEmployee();
+
+        Assert.Throws<DomainException>(() => employee.RenewContract(new DateOnly(2027, 12, 31)));
+    }
 }

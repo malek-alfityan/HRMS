@@ -61,6 +61,12 @@ public sealed class Employee : AuditableEntity, ISoftDeletable
 
     public DateOnly HireDate { get; private set; }
 
+    /// <summary>
+    /// Last day of the current contract. Null when the contract has no end date.
+    /// A renewal moves this date forward; the hire date never changes.
+    /// </summary>
+    public DateOnly? ContractEndDate { get; private set; }
+
     /// <summary>Last working day, set when the employee's service ends.</summary>
     public DateOnly? EndDate { get; private set; }
 
@@ -109,7 +115,8 @@ public sealed class Employee : AuditableEntity, ISoftDeletable
         EmploymentType employmentType,
         int departmentId,
         int positionId,
-        int? managerEmployeeId = null)
+        int? managerEmployeeId = null,
+        DateOnly? contractEndDate = null)
     {
         if (employmentStatus is not (EmploymentStatus.Active or EmploymentStatus.Probation))
         {
@@ -128,6 +135,9 @@ public sealed class Employee : AuditableEntity, ISoftDeletable
             Guard.ValidId(positionId, "Position"))
         {
             ManagerEmployeeId = ValidManagerId(managerEmployeeId, employeeId: 0),
+            ContractEndDate = contractEndDate is null || contractEndDate > hireDate
+                ? contractEndDate
+                : throw new DomainException("The contract end date must be after the hire date."),
         };
 
         employee._history.Add(new EmploymentHistory(
@@ -241,6 +251,28 @@ public sealed class Employee : AuditableEntity, ISoftDeletable
         SuspensionReason = null;
         EndDate = lastWorkingDay;
         _history.Single(h => h.IsCurrent).Close(lastWorkingDay);
+    }
+
+    /// <summary>
+    /// Renews the contract by moving its end date forward (usually one year). The person in charge
+    /// of renewals approves it; the old and new dates go to the audit log. Not renewing a contract
+    /// means Terminate with reason ContractEnded.
+    /// </summary>
+    public void RenewContract(DateOnly newContractEndDate)
+    {
+        EnsureNotTerminated();
+
+        if (ContractEndDate is null)
+        {
+            throw new DomainException("This employee has no contract end date to renew.");
+        }
+
+        if (newContractEndDate <= ContractEndDate)
+        {
+            throw new DomainException("The new contract end date must be after the current one.");
+        }
+
+        ContractEndDate = newContractEndDate;
     }
 
     public void LinkUserAccount(string identityUserId)
