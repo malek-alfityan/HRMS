@@ -30,6 +30,10 @@ internal static class Guard
     public static int ValidId(int id, string fieldName) =>
         id > 0 ? id : throw new DomainException($"{fieldName} must point to an existing record.");
 
+    /// <summary>Rejects a time that is not marked as UTC, so local and UTC times are never mixed.</summary>
+    public static DateTime Utc(DateTime value, string fieldName) =>
+        value.Kind == DateTimeKind.Utc ? value : throw new DomainException($"{fieldName} must be in UTC.");
+
     private static string MaxLength(string value, int maxLength, string fieldName) =>
         value.Length <= maxLength
             ? value
