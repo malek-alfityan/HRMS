@@ -19,6 +19,16 @@ public class LayerDependencyTests
     }
 
     [Fact]
+    public void Domain_ShouldNotDependOnEntityFrameworkCore()
+    {
+        Types().That().ResideInAssembly(DomainAssembly)
+            .Should().NotDependOnAny(
+                Types().That().ResideInNamespaceOrBelow("Microsoft.EntityFrameworkCore"))
+            .Because("EF Core details stay outside the Domain (architecture rule 4)")
+            .Check(Architecture);
+    }
+
+    [Fact]
     public void Application_ShouldNotDependOnInfrastructureOrWeb()
     {
         Types().That().ResideInAssembly(ApplicationAssembly)

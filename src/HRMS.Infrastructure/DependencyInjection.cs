@@ -1,3 +1,6 @@
+using HRMS.Infrastructure.Persistence;
+
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -7,7 +10,11 @@ public static class DependencyInjection
 {
     public static IServiceCollection AddInfrastructure(this IServiceCollection services, IConfiguration configuration)
     {
-        // Infrastructure services (database, repositories, external integrations) get registered here.
+        var connectionString = configuration.GetConnectionString("Hrms")
+            ?? throw new InvalidOperationException("Connection string 'Hrms' is missing from configuration.");
+
+        services.AddDbContext<HrmsDbContext>(options => options.UseSqlServer(connectionString));
+
         return services;
     }
 }
