@@ -22,11 +22,15 @@ internal static class EntityTypeBuilderExtensions
         return builder;
     }
 
-    /// <summary>IsDeleted, DeletedAtUtc, DeletedByUserId.</summary>
+    /// <summary>
+    /// IsDeleted, DeletedAtUtc, DeletedByUserId, and a global query filter that hides deleted rows
+    /// from every normal query. Use IgnoreQueryFilters() where deleted rows must be seen (restore, audit).
+    /// </summary>
     public static EntityTypeBuilder<T> HasSoftDeleteColumns<T>(this EntityTypeBuilder<T> builder)
         where T : class, ISoftDeletable
     {
         builder.Property(e => e.DeletedByUserId).HasMaxLength(UserIdMaxLength);
+        builder.HasQueryFilter(e => !e.IsDeleted);
         return builder;
     }
 
