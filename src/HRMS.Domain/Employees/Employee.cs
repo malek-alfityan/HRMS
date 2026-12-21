@@ -1,0 +1,275 @@
+using System.Net.Mail;
+
+using HRMS.Domain.Common;
+
+namespace HRMS.Domain.Employees;
+
+/// <summary>
+/// An employee file (FR-02). Department, position and manager are kept as ids, because
+/// Organization is another module; Application checks that they exist and are active.
+/// </summary>
+public sealed class Employee : AuditableEntity, ISoftDeletable
+{
+    public const int EmployeeNumberMaxLength = 20;
+    public const int NameMaxLength = 100;
+    public const int WorkEmailMaxLength = 256;
+    public const int PhoneMaxLength = 20;
+    public const int WorkLocationMaxLength = 100;
+    public const int PhotoPathMaxLength = 260;
+    public const int IdentityUserIdMaxLength = 450;
+
+    private readonly List<EmploymentHistory> _history = [];
+
+    // Used by EF Core when it loads a row; the parameter names match the properties.
+    private Employee(
+        string employeeNumber,
+        string firstNameEn,
+        string lastNameEn,
+        string workEmail,
+        DateOnly hireDate,
+        EmploymentStatus employmentStatus,
+        EmploymentType employmentType,
+        int departmentId,
+        int positionId)
+    {
+        EmployeeNumber = employeeNumber;
+        FirstNameEn = firstNameEn;
+        LastNameEn = lastNameEn;
+        WorkEmail = workEmail;
+        HireDate = hireDate;
+        EmploymentStatus = employmentStatus;
+        EmploymentType = employmentType;
+        DepartmentId = departmentId;
+        PositionId = positionId;
+    }
+
+    /// <summary>Unique and never reused, even after the employee is deleted.</summary>
+    public string EmployeeNumber { get; private set; }
+
+    public string FirstNameEn { get; private set; }
+
+    public string LastNameEn { get; private set; }
+
+    public string? FirstNameAr { get; private set; }
+
+    public string? LastNameAr { get; private set; }
+
+    public string WorkEmail { get; private set; }
+
+    public string? Phone { get; private set; }
+
+    public DateOnly HireDate { get; private set; }
+
+    /// <summary>Last working day, set when the employee resigns.</summary>
+    public DateOnly? EndDate { get; private set; }
+
+    public EmploymentStatus EmploymentStatus { get; private set; }
+
+    public EmploymentType EmploymentType { get; private set; }
+
+    public int DepartmentId { get; private set; }
+
+    public int PositionId { get; private set; }
+
+    /// <summary>Direct manager. Application checks that the manager works in the same department.</summary>
+    public int? ManagerEmployeeId { get; private set; }
+
+    public string? WorkLocation { get; private set; }
+
+    /// <summary>Path of the photo file on disk; the image itself is not stored in the database.</summary>
+    public string? PhotoPath { get; private set; }
+
+    /// <summary>The login account of this employee, if they use the system (at most one).</summary>
+    public string? IdentityUserId { get; private set; }
+
+    public bool IsDeleted { get; private set; }
+
+    public DateTime? DeletedAtUtc { get; private set; }
+
+    public string? DeletedByUserId { get; private set; }
+
+    public IReadOnlyCollection<EmploymentHistory> History => _history.AsReadOnly();
+
+    public static Employee Create(
+        string employeeNumber,
+        string firstNameEn,
+        string lastNameEn,
+        string workEmail,
+        DateOnly hireDate,
+        EmploymentStatus employmentStatus,
+        EmploymentType employmentType,
+        int departmentId,
+        int positionId,
+        int? managerEmployeeId = null)
+    {
+        if (employmentStatus is not (EmploymentStatus.Active or EmploymentStatus.Probation))
+        {
+            throw new DomainException("A new employee must start as Active or Probation.");
+        }
+
+        var employee = new Employee(
+            Guard.Required(employeeNumber, EmployeeNumberMaxLength, "Employee number").ToUpperInvariant(),
+            Guard.Required(firstNameEn, NameMaxLength, "English first name"),
+            Guard.Required(lastNameEn, NameMaxLength, "English last name"),
+            ValidWorkEmail(workEmail),
+            hireDate,
+            employmentStatus,
+            ValidEnum(employmentType, "Employment type"),
+            Guard.ValidId(departmentId, "Department"),
+            Guard.ValidId(positionId, "Position"))
+        {
+            ManagerEmployeeId = ValidManagerId(managerEmployeeId, employeeId: 0),
+        };
+
+        employee._history.Add(new EmploymentHistory(
+            employee.DepartmentId,
+            employee.PositionId,
+            employee.ManagerEmployeeId,
+            hireDate,
+            EmploymentChangeReason.Hire));
+
+        return employee;
+    }
+
+    /// <summary>Edits personal and contact data. Department, position and manager change only through ChangeAssignment.</summary>
+    public void UpdateDetails(
+        string firstNameEn,
+        string lastNameEn,
+        string? firstNameAr,
+        string? lastNameAr,
+        string workEmail,
+        string? phone,
+        EmploymentType employmentType,
+        string? workLocation)
+    {
+        FirstNameEn = Guard.Required(firstNameEn, NameMaxLength, "English first name");
+        LastNameEn = Guard.Required(lastNameEn, NameMaxLength, "English last name");
+        FirstNameAr = Guard.Optional(firstNameAr, NameMaxLength, "Arabic first name");
+        LastNameAr = Guard.Optional(lastNameAr, NameMaxLength, "Arabic last name");
+        WorkEmail = ValidWorkEmail(workEmail);
+        Phone = Guard.Optional(phone, PhoneMaxLength, "Phone");
+        EmploymentType = ValidEnum(employmentType, "Employment type");
+        WorkLocation = Guard.Optional(workLocation, WorkLocationMaxLength, "Work location");
+    }
+
+    /// <summary>
+    /// Transfer or promotion (UC-10): closes the current history row the day before
+    /// <paramref name="effectiveDate"/> and opens a new one.
+    /// </summary>
+    public void ChangeAssignment(
+        int departmentId,
+        int positionId,
+        int? managerEmployeeId,
+        DateOnly effectiveDate,
+        EmploymentChangeReason reason)
+    {
+        EnsureNotResigned();
+
+        if (reason == EmploymentChangeReason.Hire)
+        {
+            throw new DomainException("Use Promotion or Transfer for a change after hiring.");
+        }
+
+        ValidEnum(reason, "Change reason");
+        Guard.ValidId(departmentId, "Department");
+        Guard.ValidId(positionId, "Position");
+        ValidManagerId(managerEmployeeId, Id);
+
+        if (departmentId == DepartmentId && positionId == PositionId && managerEmployeeId == ManagerEmployeeId)
+        {
+            throw new DomainException("The new assignment is the same as the current one.");
+        }
+
+        var current = _history.Single(h => h.IsCurrent);
+
+        if (effectiveDate <= current.StartDate)
+        {
+            throw new DomainException("The change date must be after the start of the current assignment.");
+        }
+
+        current.Close(effectiveDate.AddDays(-1));
+        _history.Add(new EmploymentHistory(departmentId, positionId, managerEmployeeId, effectiveDate, reason));
+
+        DepartmentId = departmentId;
+        PositionId = positionId;
+        ManagerEmployeeId = managerEmployeeId;
+    }
+
+    /// <summary>Ends probation, or brings a suspended employee back.</summary>
+    public void Activate()
+    {
+        EnsureNotResigned();
+        EmploymentStatus = EmploymentStatus.Active;
+    }
+
+    public void Suspend()
+    {
+        EnsureNotResigned();
+        EmploymentStatus = EmploymentStatus.Suspended;
+    }
+
+    /// <summary>The employee stays in the table with status Resigned; this is not a delete.</summary>
+    public void Resign(DateOnly lastWorkingDay)
+    {
+        EnsureNotResigned();
+
+        if (lastWorkingDay < HireDate)
+        {
+            throw new DomainException("The last working day cannot be before the hire date.");
+        }
+
+        EmploymentStatus = EmploymentStatus.Resigned;
+        EndDate = lastWorkingDay;
+        _history.Single(h => h.IsCurrent).Close(lastWorkingDay);
+    }
+
+    public void LinkUserAccount(string identityUserId)
+    {
+        if (IdentityUserId is not null)
+        {
+            throw new DomainException("This employee already has a user account.");
+        }
+
+        IdentityUserId = Guard.Required(identityUserId, IdentityUserIdMaxLength, "User account");
+    }
+
+    public void UnlinkUserAccount() => IdentityUserId = null;
+
+    public void SetPhoto(string? photoPath) =>
+        PhotoPath = Guard.Optional(photoPath, PhotoPathMaxLength, "Photo path");
+
+    private void EnsureNotResigned()
+    {
+        if (EmploymentStatus == EmploymentStatus.Resigned)
+        {
+            throw new DomainException("A resigned employee cannot be changed.");
+        }
+    }
+
+    private static int? ValidManagerId(int? managerEmployeeId, int employeeId)
+    {
+        if (managerEmployeeId is null)
+        {
+            return null;
+        }
+
+        Guard.ValidId(managerEmployeeId.Value, "Manager");
+
+        return employeeId != 0 && managerEmployeeId == employeeId
+            ? throw new DomainException("An employee cannot be their own manager.")
+            : managerEmployeeId;
+    }
+
+    private static string ValidWorkEmail(string workEmail)
+    {
+        var email = Guard.Required(workEmail, WorkEmailMaxLength, "Work email").ToLowerInvariant();
+
+        return MailAddress.TryCreate(email, out var parsed) && parsed.Address == email
+            ? email
+            : throw new DomainException("Work email is not a valid email address.");
+    }
+
+    private static TEnum ValidEnum<TEnum>(TEnum value, string fieldName)
+        where TEnum : struct, Enum =>
+        Enum.IsDefined(value) ? value : throw new DomainException($"{fieldName} is not valid.");
+}
