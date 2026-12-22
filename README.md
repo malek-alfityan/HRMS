@@ -6,7 +6,8 @@ A Human Resource Management System for managing employees, organization structur
 
 - .NET 10 (SDK pinned in `global.json`)
 - ASP.NET Core MVC
-- SQL Server with EF Core (added in a later phase)
+- SQL Server (LocalDB for development) with EF Core 10
+- ASP.NET Core Identity for login and roles
 - xUnit and ArchUnitNET for tests
 
 ## Solution structure
@@ -30,14 +31,55 @@ through that module's `Contracts` namespace.
 
 Shared settings live in `Directory.Build.props`; NuGet versions live in `Directory.Packages.props`.
 
-## Build, test, run
+## Getting started
+
+Requirements: the .NET 10 SDK and SQL Server LocalDB (installed with Visual Studio).
+
+```
+dotnet tool restore
+dotnet ef database update --project src/HRMS.Infrastructure --startup-project src/HRMS.Web
+dotnet user-secrets set "Seed:DevPassword" "<a strong password>" --project src/HRMS.Web
+dotnet run --project src/HRMS.Web
+```
+
+1. `dotnet tool restore` installs the `dotnet-ef` tool version pinned in `dotnet-tools.json`.
+2. `dotnet ef database update` creates the `HrmsDev` database from the migrations.
+3. The user secret is the password of the test accounts. It stays on your machine and is never committed.
+4. On the first run in Development, the app adds sample data: roles, work settings, leave types,
+   departments, positions, employees and one test account per role. Running again adds nothing.
+
+Test accounts (all use the `Seed:DevPassword` password):
+
+| Email | Role |
+|---|---|
+| admin@hrms.local | SystemAdministrator |
+| hr.manager@hrms.local | HRManager |
+| hr.officer@hrms.local | HROfficer |
+| it.manager@hrms.local | DepartmentManager |
+| employee@hrms.local | Employee |
+| auditor@hrms.local | Auditor |
+
+## Database
+
+- One `HrmsDbContext` for all modules; each entity has its own configuration class in its module's folder.
+- Migrations live in `src/HRMS.Infrastructure/Persistence/Migrations`. After changing an entity:
+  `dotnet ef migrations add <Name> --project src/HRMS.Infrastructure --startup-project src/HRMS.Web`
+- Employees, departments, positions and leave types are soft deleted (hidden, never removed).
+  See `docs/decisions/0001-deletion-policy.md`.
+- Created/updated columns are filled automatically, and every DateTime is stored in UTC.
+
+## Tests
 
 ```
 dotnet build HRMS.slnx
 dotnet test HRMS.slnx
-dotnet run --project src/HRMS.Web
 ```
+
+The database tests in `HRMS.IntegrationTests/Database` create a separate `HrmsTests` database on
+LocalDB, run against it, and drop it. Without LocalDB they are skipped, unless the `HRMS_TEST_DB`
+environment variable holds a connection string to another SQL Server.
 
 ## Status
 
-Phase 2 (solution skeleton) complete.
+- Phase 2 (solution skeleton): complete.
+- Phase 3 (domain model, database, Identity): complete.

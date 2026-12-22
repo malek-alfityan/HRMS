@@ -8,6 +8,7 @@ using HRMS.Infrastructure.Identity;
 
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.ChangeTracking;
 
 namespace HRMS.Infrastructure.Persistence;
 
@@ -17,8 +18,18 @@ namespace HRMS.Infrastructure.Persistence;
 /// module's folder, and are picked up by ApplyConfigurationsFromAssembly.
 /// IdentityDbContext adds the ASP.NET Core Identity tables (AspNetUsers, AspNetRoles, ...) to the same database.
 /// </summary>
-public sealed class HrmsDbContext(DbContextOptions<HrmsDbContext> options) : IdentityDbContext<ApplicationUser>(options)
+public sealed class HrmsDbContext : IdentityDbContext<ApplicationUser>
 {
+    public HrmsDbContext(DbContextOptions<HrmsDbContext> options)
+        : base(options)
+    {
+        // Nothing is ever cascade-deleted here: every foreign key is Restrict and deletes are soft.
+        // Without this, Remove() on an employee with loaded history fails before the auditing
+        // interceptor can turn the delete into a soft delete.
+        ChangeTracker.CascadeDeleteTiming = CascadeTiming.Never;
+        ChangeTracker.DeleteOrphansTiming = CascadeTiming.Never;
+    }
+
     // Organization
     public DbSet<Department> Departments => Set<Department>();
 

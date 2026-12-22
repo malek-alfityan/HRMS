@@ -1,0 +1,79 @@
+using HRMS.Application.Common;
+using HRMS.Infrastructure.Persistence;
+using HRMS.Infrastructure.Persistence.Interceptors;
+
+using Microsoft.EntityFrameworkCore;
+
+namespace HRMS.IntegrationTests.Database;
+
+/// <summary>
+/// A real SQL Server database just for tests ("HrmsTests" on LocalDB, separate from HrmsDev).
+/// It is dropped and rebuilt from the migrations once per test run, then dropped at the end.
+/// On a machine without LocalDB, set the HRMS_TEST_DB environment variable to another SQL Server.
+/// </summary>
+public sealed class TestDatabase : IAsyncLifetime
+{
+    public const string ConnectionStringVariable = "HRMS_TEST_DB";
+    public const string TestUserId = "test-user";
+
+    private const string LocalDbConnectionString =
+        "Server=(localdb)\\MSSQLLocalDB;Database=HrmsTests;Trusted_Connection=True;MultipleActiveResultSets=true";
+
+    private static readonly string? CustomConnectionString = Environment.GetEnvironmentVariable(ConnectionStringVariable);
+
+    /// <summary>LocalDB exists only on Windows; elsewhere the tests need HRMS_TEST_DB.</summary>
+    public static bool IsAvailable => OperatingSystem.IsWindows() || CustomConnectionString is not null;
+
+    public HrmsDbContext CreateContext() =>
+        new(new DbContextOptionsBuilder<HrmsDbContext>()
+            .UseSqlServer(CustomConnectionString ?? LocalDbConnectionString)
+            .AddInterceptors(new AuditingSaveChangesInterceptor(new TestCurrentUser(), TimeProvider.System))
+            .Options);
+
+    public async Task InitializeAsync()
+    {
+        if (!IsAvailable)
+        {
+            return;
+        }
+
+        await using var db = CreateContext();
+        await db.Database.EnsureDeletedAsync();
+        await db.Database.MigrateAsync(); // Builds the tables from the real migrations, so they are tested too.
+    }
+
+    public async Task DisposeAsync()
+    {
+        if (!IsAvailable)
+        {
+            return;
+        }
+
+        await using var db = CreateContext();
+        await db.Database.EnsureDeletedAsync();
+    }
+
+    private sealed class TestCurrentUser : ICurrentUser
+    {
+        public string? UserId => TestUserId;
+    }
+}
+
+/// <summary>Every test class in this collection shares one TestDatabase.</summary>
+[CollectionDefinition(Name)]
+public sealed class DatabaseCollection : ICollectionFixture<TestDatabase>
+{
+    public const string Name = "Database";
+}
+
+/// <summary>A test that needs the real database; skipped when none is available.</summary>
+public sealed class DatabaseFactAttribute : FactAttribute
+{
+    public DatabaseFactAttribute()
+    {
+        if (!TestDatabase.IsAvailable)
+        {
+            Skip = $"Needs SQL Server LocalDB (Windows) or the {TestDatabase.ConnectionStringVariable} environment variable.";
+        }
+    }
+}

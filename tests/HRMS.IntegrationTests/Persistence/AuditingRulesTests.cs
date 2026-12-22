@@ -1,4 +1,5 @@
 using HRMS.Domain.Audit;
+using HRMS.Domain.Employees;
 using HRMS.Domain.Organization;
 using HRMS.Infrastructure.Persistence;
 using HRMS.Infrastructure.Persistence.Interceptors;
@@ -72,6 +73,25 @@ public class AuditingRulesTests
         Assert.True(department.IsDeleted);
         Assert.Equal(Now, department.DeletedAtUtc);
         Assert.Equal("user-3", department.DeletedByUserId);
+    }
+
+    [Fact]
+    public void Deleted_EmployeeWithLoadedHistory_BecomesSoftDeleteAndKeepsHistory()
+    {
+        using var db = NewContext();
+        var employee = Employee.Create("EMP-1", "Test", "User", "test@test.local", new DateOnly(2025, 1, 1),
+            EmploymentStatus.Active, EmploymentType.FullTime, departmentId: 1, positionId: 1);
+        AttachAsSaved(db, employee);
+        var hireRow = employee.History.Single();
+        AttachAsSaved(db, hireRow); // Every employee has at least the hire row loaded.
+
+        // Must not throw: EF would otherwise try to cascade the delete to the history row.
+        db.Employees.Remove(employee);
+        AuditingSaveChangesInterceptor.ApplyRules(db.ChangeTracker, "user-4", Now);
+
+        Assert.Equal(EntityState.Modified, db.Entry(employee).State);
+        Assert.True(employee.IsDeleted);
+        Assert.Equal(EntityState.Unchanged, db.Entry(hireRow).State);
     }
 
     [Fact]
