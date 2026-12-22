@@ -1,6 +1,7 @@
 using HRMS.Application;
 using HRMS.Application.Common;
 using HRMS.Infrastructure;
+using HRMS.Infrastructure.Persistence.Seeding;
 using HRMS.Web.Services;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -37,6 +38,12 @@ var app = builder.Build();
 
 // Structured logging: {Environment} is a named field, not string concatenation.
 app.Logger.LogInformation("HRMS started in {Environment} environment", app.Environment.EnvironmentName);
+
+if (app.Environment.IsDevelopment())
+{
+    // Sample departments, leave types and one test account per role (skipped if already there).
+    await app.Services.SeedDevelopmentDataAsync();
+}
 
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())
