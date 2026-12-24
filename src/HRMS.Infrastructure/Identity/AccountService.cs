@@ -37,7 +37,7 @@ internal sealed class AccountService(
         }
 
         // The actor stays empty: a failed login does not prove who was typing.
-        var action = result.IsLockedOut ? "Auth.LoginBlocked" : "Auth.LoginFailed";
+        var action = result.IsLockedOut || result.IsNotAllowed ? "Auth.LoginBlocked" : "Auth.LoginFailed";
         await auditLogger.RecordAsync(action, EntityName, user.Id, null, AuditOutcome.Failure);
         return false;
     }

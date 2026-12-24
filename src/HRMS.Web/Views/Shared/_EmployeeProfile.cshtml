@@ -79,6 +79,10 @@
                 </dl>
             </div>
         </section>
+        @if (ViewData["ShowActions"] is true)
+        {
+            <partial name="_EmployeeActions" />
+        }
     </div>
     <div class="col-12">
         <h2>Employment history</h2>

@@ -199,6 +199,33 @@ public class EmployeeTests
     }
 
     [Fact]
+    public void SuspendOrActivate_Twice_IsRefused()
+    {
+        var employee = NewEmployee(EmploymentStatus.Active);
+        Assert.Throws<DomainException>(employee.Activate);
+
+        employee.Suspend("First reason");
+
+        Assert.Throws<DomainException>(() => employee.Suspend("Second reason"));
+        Assert.Equal("First reason", employee.SuspensionReason);
+    }
+
+    [Fact]
+    public void Terminate_RejectsLastDayBeforeTheCurrentAssignment()
+    {
+        var employee = NewEmployee();
+        employee.ChangeAssignment(
+            employee.DepartmentId, employee.PositionId + 1, null, HireDate.AddDays(30), EmploymentChangeReason.Promotion);
+
+        var error = Assert.Throws<DomainException>(
+            () => employee.Terminate(HireDate.AddDays(29), TerminationReason.Retirement));
+
+        Assert.Equal("lastWorkingDay", error.Field);
+        Assert.NotEqual(EmploymentStatus.Terminated, employee.EmploymentStatus);
+        employee.Terminate(HireDate.AddDays(30), TerminationReason.Retirement);
+    }
+
+    [Fact]
     public void Activate_EndsProbation()
     {
         var employee = NewEmployee(EmploymentStatus.Probation);

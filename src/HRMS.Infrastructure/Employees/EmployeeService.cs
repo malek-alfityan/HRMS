@@ -12,6 +12,8 @@ namespace HRMS.Infrastructure.Employees;
 
 internal sealed class EmployeeService(HrmsDbContext db, AssignmentRules rules, PhotoStore photos, CompanyClock clock) : IEmployeeService
 {
+    public const int MaxContractYears = 10;
+
     public async Task<int> CreateAsync(
         EmployeeDetailsInput details, EmployeeStartInput start, PhotoUpload? photo, CancellationToken cancellationToken = default)
     {
@@ -151,7 +153,7 @@ internal sealed class EmployeeService(HrmsDbContext db, AssignmentRules rules, P
         }
     }
 
-    private static void EnsureContractEndDateIsValid(EmployeeDetailsInput details, DateOnly hireDate, DateOnly? currentEndDate)
+    private void EnsureContractEndDateIsValid(EmployeeDetailsInput details, DateOnly hireDate, DateOnly? currentEndDate)
     {
         if (currentEndDate is not null)
         {
@@ -161,6 +163,11 @@ internal sealed class EmployeeService(HrmsDbContext db, AssignmentRules rules, P
         if (details.EmploymentType == EmploymentType.Contract && details.ContractEndDate is null)
         {
             throw new DomainException(UserMessages.ContractEndDateRequired, nameof(EmployeeDetailsInput.ContractEndDate));
+        }
+
+        if (details.ContractEndDate > clock.Today.AddYears(MaxContractYears))
+        {
+            throw new DomainException(UserMessages.ContractEndDateTooFar, nameof(EmployeeDetailsInput.ContractEndDate));
         }
 
         if (details.ContractEndDate <= hireDate)

@@ -1,0 +1,9 @@
+@model HRMS.Application.Employees.CurrentAssignment
+@* The top of every page that does something to one employee. *@
+<a class="back-link" asp-controller="Employees" asp-action="Details" asp-route-id="@ViewContext.RouteData.Values["id"]">Back to profile</a>
+<div class="page-head">
+    <div>
+        <h1>@ViewData["Title"]</h1>
+        <p>@Model.Name, @Model.EmployeeNumber</p>
+    </div>
+</div>

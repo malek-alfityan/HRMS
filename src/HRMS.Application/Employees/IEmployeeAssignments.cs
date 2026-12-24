@@ -2,6 +2,7 @@ using HRMS.Domain.Employees;
 
 namespace HRMS.Application.Employees;
 
+/// <summary>Where an employee stands now. Every form that moves them or changes their status starts from it.</summary>
 /// <param name="Since">First day of the current assignment.</param>
 /// <param name="DirectReportCount">Current employees who report directly to this one.</param>
 /// <param name="IsDepartmentManager">Whether this employee manages the department they work in.</param>
@@ -18,11 +19,12 @@ public sealed record CurrentAssignment(
     DateOnly Since,
     int DirectReportCount,
     bool IsDepartmentManager,
+    EmploymentStatus Status,
+    DateOnly? ContractEndDate,
     byte[] RowVersion);
 
 /// <param name="ReportsManagerEmployeeId">
-/// Needed only when an employee with direct reports moves to another department: who manages those reports
-/// from now on. <see cref="NoManager"/> leaves them without one; null means the user has not chosen yet.
+/// Needed only when an employee with direct reports moves to another department; see <see cref="Handover"/>.
 /// </param>
 public sealed record AssignmentChange(
     EmploymentChangeReason Reason,
@@ -30,8 +32,15 @@ public sealed record AssignmentChange(
     int DepartmentId,
     int PositionId,
     int? ManagerEmployeeId,
-    int? ReportsManagerEmployeeId)
+    int? ReportsManagerEmployeeId);
+
+/// <summary>
+/// When a manager leaves a department, the user chooses who manages their direct reports from now on.
+/// Null means the user has not chosen yet.
+/// </summary>
+public static class Handover
 {
+    /// <summary>Chosen on purpose: the reports have no direct manager for now.</summary>
     public const int NoManager = 0;
 }
 

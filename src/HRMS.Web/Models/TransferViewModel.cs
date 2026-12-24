@@ -6,7 +6,7 @@ using HRMS.Domain.Employees;
 namespace HRMS.Web.Models;
 
 /// <summary>The form for a transfer, a promotion or a change of manager.</summary>
-public sealed class TransferViewModel
+public sealed class TransferViewModel : IHandoverForm
 {
     [Display(Name = "Type of change")]
     [Required(ErrorMessage = "Please choose the type of change.")]

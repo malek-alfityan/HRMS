@@ -1,4 +1,5 @@
 using HRMS.Application.Employees.Contracts;
+using HRMS.Domain.Employees;
 using HRMS.Infrastructure.Persistence;
 
 using Microsoft.EntityFrameworkCore;
@@ -24,4 +25,14 @@ internal sealed class EmployeeSummaries(HrmsDbContext db) : IEmployeeSummaries
                  .SingleOrDefault(),
              employee.HireDate))
         .SingleOrDefaultAsync(cancellationToken);
+
+    public Task<bool> IsSignInBlockedAsync(string userId, CancellationToken cancellationToken = default) =>
+        db.Employees
+            .IgnoreQueryFilters()
+            .AnyAsync(
+                e => e.IdentityUserId == userId
+                    && (e.IsDeleted
+                        || e.EmploymentStatus == EmploymentStatus.Suspended
+                        || e.EmploymentStatus == EmploymentStatus.Terminated),
+                cancellationToken);
 }

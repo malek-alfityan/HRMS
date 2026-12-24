@@ -86,6 +86,22 @@ public static class UserMessages
     public const string ReportsManagerNotAvailable =
         "The new manager must be a current employee of the department. Please choose another employee.";
 
+    public const string ContractEndDateTooFar = "Please enter a contract end date that is no more than 10 years from today.";
+
+    public const string EmployeeActivated = "The employee is now active.";
+
+    public const string EmployeeSuspended = "The employee has been suspended.";
+
+    public const string ServiceEnded = "The employee's service has been ended.";
+
+    public const string ContractRenewed = "The contract has been renewed.";
+
+    public const string OwnStatusChange = "You cannot suspend yourself or end your own service. Please ask another HR user.";
+
+    public const string LastWorkingDayInFuture = "The last working day cannot be in the future, because the change applies immediately.";
+
+    public const string TerminationNoteRequired = "Please enter a note. It is optional only for retirement.";
+
     public const string PhotoTooLarge = "The photo must be 2 MB or smaller.";
 
     public const string PhotoNotSupported = "The photo must be a JPG or PNG image.";

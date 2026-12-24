@@ -1,0 +1,32 @@
+@using HRMS.Application.Employees
+@model SuspendViewModel
+@{
+    ViewData["Title"] = "Suspend employee";
+    ViewData["MenuSection"] = "Employees";
+    var id = ViewContext.RouteData.Values["id"];
+    var current = (CurrentAssignment)ViewData["Current"]!;
+}
+
+<partial name="_EmployeeActionHead" model="current" />
+
+<form class="form-page" asp-action="Suspend" asp-route-id="@id" method="post">
+    <partial name="_ActionErrors" />
+    <input type="hidden" asp-for="RowVersion" />
+    <section class="card">
+        <div class="card-body">
+            <p>Suspension is temporary. The employee keeps the department and position, but cannot sign in until you activate them again from the profile page.</p>
+            <label asp-for="Reason" class="form-label"></label>
+            <textarea asp-for="Reason" class="form-control" rows="3" aria-describedby="reason-help"></textarea>
+            <span asp-validation-for="Reason" class="field-error"></span>
+            <div id="reason-help" class="form-text">Only HR and the Auditor can see it.</div>
+        </div>
+    </section>
+    <div class="form-actions">
+        <button type="submit" class="btn btn-danger">Suspend employee</button>
+        <a class="btn btn-outline-secondary" asp-controller="Employees" asp-action="Details" asp-route-id="@id">Cancel</a>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

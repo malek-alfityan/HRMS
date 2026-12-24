@@ -50,7 +50,9 @@ public static class DependencyInjection
         services.AddScoped<IEmployeeDirectory, EmployeeDirectory>();
         services.AddScoped<AssignmentRules>();
         services.AddScoped<IEmployeeService, EmployeeService>();
+        services.AddScoped<DepartmentHandover>();
         services.AddScoped<IEmployeeAssignments, EmployeeAssignments>();
+        services.AddScoped<IEmployeeStatusChanges, EmployeeStatusChanges>();
         services.AddScoped<IEmployeePhotos, EmployeePhotos>();
         services.AddSingleton(provider => new PhotoStore(
             Path.Combine(provider.GetRequiredService<IHostEnvironment>().ContentRootPath, photoFolder)));
@@ -87,7 +89,11 @@ public static class DependencyInjection
             })
             .AddEntityFrameworkStores<HrmsDbContext>()
             .AddClaimsPrincipalFactory<ApplicationUserClaimsFactory>()
+            .AddSignInManager<ApplicationSignInManager>()
             .AddDefaultTokenProviders();
+
+        // How long someone who was suspended, disabled or given another role can keep working with the old cookie.
+        services.Configure<SecurityStampValidatorOptions>(options => options.ValidationInterval = TimeSpan.FromMinutes(5));
 
         services.AddScoped<IAccountService, AccountService>();
 

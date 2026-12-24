@@ -18,7 +18,8 @@ public abstract partial class WebTest : IDisposable
 
     private readonly WebApp _app;
 
-    protected WebTest() => _app = new WebApp(PhotoFolder);
+    /// <param name="checkSessionsOnEveryRequest">True checks signed-in users on every request instead of every few minutes.</param>
+    protected WebTest(bool checkSessionsOnEveryRequest = false) => _app = new WebApp(PhotoFolder, checkSessionsOnEveryRequest);
 
     /// <summary>Photos uploaded by the test, away from the real ones.</summary>
     protected string PhotoFolder { get; } = Path.Combine(Path.GetTempPath(), $"hrms-tests-{Guid.NewGuid():N}");
@@ -85,7 +86,7 @@ public abstract partial class WebTest : IDisposable
     [GeneratedRegex("name=\"__RequestVerificationToken\" type=\"hidden\" value=\"([^\"]+)\"")]
     private static partial Regex TokenPattern();
 
-    private sealed class WebApp(string photoFolder) : WebApplicationFactory<Program>
+    private sealed class WebApp(string photoFolder, bool checkSessionsOnEveryRequest) : WebApplicationFactory<Program>
     {
         protected override void ConfigureWebHost(IWebHostBuilder builder)
         {
@@ -94,6 +95,12 @@ public abstract partial class WebTest : IDisposable
             builder.UseSetting("Hrms:PhotoFolder", photoFolder);
             builder.ConfigureServices(services =>
                 services.AddControllers().AddApplicationPart(typeof(WebTest).Assembly)); // The test controllers.
+
+            if (checkSessionsOnEveryRequest)
+            {
+                builder.ConfigureServices(services =>
+                    services.Configure<SecurityStampValidatorOptions>(options => options.ValidationInterval = TimeSpan.Zero));
+            }
         }
     }
 }

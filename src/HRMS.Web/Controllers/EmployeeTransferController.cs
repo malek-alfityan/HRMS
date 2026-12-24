@@ -53,9 +53,11 @@ public class EmployeeTransferController(
         ViewData["Current"] = current;
         ViewData["Departments"] = departmentOptions.Where(d => d.IsActive || d.Id == current.DepartmentId).ToList();
         ViewData["Assignment"] = await LoadOptionsAsync(id, current, model.DepartmentId ?? current.DepartmentId, cancellationToken);
-        ViewData["ReportsManagers"] = current.DirectReportCount == 0
-            ? []
-            : await assignments.ListReportsManagerOptionsAsync(id, cancellationToken);
+        if (current.DirectReportCount > 0)
+        {
+            ViewData["ReportsManagers"] = await assignments.ListReportsManagerOptionsAsync(id, cancellationToken);
+        }
+
         return View(model);
     }
 

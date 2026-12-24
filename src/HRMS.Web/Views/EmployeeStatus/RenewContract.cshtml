@@ -1,0 +1,39 @@
+@using HRMS.Application.Employees
+@model RenewContractViewModel
+@{
+    ViewData["Title"] = "Renew contract";
+    ViewData["MenuSection"] = "Employees";
+    var id = ViewContext.RouteData.Values["id"];
+    var current = (CurrentAssignment)ViewData["Current"]!;
+}
+
+<partial name="_EmployeeActionHead" model="current" />
+
+<form class="form-page" asp-action="RenewContract" asp-route-id="@id" method="post">
+    <partial name="_ActionErrors" />
+    <input type="hidden" asp-for="RowVersion" />
+    <section class="card">
+        <div class="card-body">
+            <dl class="details mb-4">
+                <dt>Current end date</dt>
+                <dd>@current.ContractEndDate?.ToText()</dd>
+            </dl>
+            <div class="row">
+                <div class="col-md-6">
+                    <label asp-for="NewContractEndDate" class="form-label"></label>
+                    <input asp-for="NewContractEndDate" class="form-control" type="date" asp-format="{0:yyyy-MM-dd}" aria-describedby="new-date-help" />
+                    <span asp-validation-for="NewContractEndDate" class="field-error"></span>
+                    <div id="new-date-help" class="form-text">One year after the current end date. You can choose another date.</div>
+                </div>
+            </div>
+        </div>
+    </section>
+    <div class="form-actions">
+        <button type="submit" class="btn btn-primary">Renew contract</button>
+        <a class="btn btn-outline-secondary" asp-controller="Employees" asp-action="Details" asp-route-id="@id">Cancel</a>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

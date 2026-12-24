@@ -1,0 +1,55 @@
+@using HRMS.Application.Employees
+@using HRMS.Domain.Employees
+@model EndServiceViewModel
+@{
+    ViewData["Title"] = "End service";
+    ViewData["MenuSection"] = "Employees";
+    var id = ViewContext.RouteData.Values["id"];
+    var current = (CurrentAssignment)ViewData["Current"]!;
+}
+
+<partial name="_EmployeeActionHead" model="current" />
+
+<form class="form-page" asp-action="EndService" asp-route-id="@id" method="post">
+    <partial name="_ActionErrors" />
+    <input type="hidden" asp-for="RowVersion" />
+    <div class="alert alert-warning">This cannot be undone. The record stays in the system with the status Terminated and can no longer be changed, and the employee can no longer sign in.</div>
+    <section class="card">
+        <div class="card-body">
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label asp-for="Reason" class="form-label"></label>
+                    <select asp-for="Reason" class="form-select">
+                        <option value="">Choose a reason</option>
+                        @foreach (var reason in Enum.GetValues<TerminationReason>())
+                        {
+                            <option value="@reason">@reason.ToText()</option>
+                        }
+                    </select>
+                    <span asp-validation-for="Reason" class="field-error"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="LastWorkingDay" class="form-label"></label>
+                    <input asp-for="LastWorkingDay" class="form-control" type="date" asp-format="{0:yyyy-MM-dd}" aria-describedby="last-day-help" />
+                    <span asp-validation-for="LastWorkingDay" class="field-error"></span>
+                    <div id="last-day-help" class="form-text">From @current.Since.ToText() to today.</div>
+                </div>
+                <div class="col-12">
+                    <label asp-for="Note" class="form-label"></label>
+                    <textarea asp-for="Note" class="form-control" rows="3" aria-describedby="note-help"></textarea>
+                    <span asp-validation-for="Note" class="field-error"></span>
+                    <div id="note-help" class="form-text">Required, except for retirement. Only HR and the Auditor can see it.</div>
+                </div>
+            </div>
+        </div>
+    </section>
+    <partial name="_Handover" />
+    <div class="form-actions">
+        <button type="submit" class="btn btn-danger">End service</button>
+        <a class="btn btn-outline-secondary" asp-controller="Employees" asp-action="Details" asp-route-id="@id">Cancel</a>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

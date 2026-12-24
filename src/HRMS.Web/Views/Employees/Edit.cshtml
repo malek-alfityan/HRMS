@@ -16,11 +16,7 @@
 </div>
 
 <form class="form-page" asp-action="Edit" method="post" enctype="multipart/form-data">
-    <partial name="_FormErrors" />
-    @if (ViewData.ModelState[string.Empty] is { Errors.Count: > 0 })
-    {
-        <p><a asp-action="Edit" asp-route-id="@id">Reload the latest information</a></p>
-    }
+    <partial name="_ActionErrors" />
     <input type="hidden" asp-for="RowVersion" />
     <partial name="_PersonalFields" />
     <section class="card mt-4">

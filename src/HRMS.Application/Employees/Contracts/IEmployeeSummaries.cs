@@ -17,4 +17,10 @@ public interface IEmployeeSummaries
 {
     /// <returns>The employee who owns this login account, or null (the Admin and the Auditor may have no employee record).</returns>
     Task<EmployeeSummary?> FindByUserIdAsync(string userId, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// True when the account belongs to an employee who is suspended, has left, or was deleted.
+    /// The employee record decides, so there is no second switch that could be forgotten.
+    /// </summary>
+    Task<bool> IsSignInBlockedAsync(string userId, CancellationToken cancellationToken = default);
 }

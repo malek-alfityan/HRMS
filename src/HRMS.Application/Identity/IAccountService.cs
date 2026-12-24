@@ -7,7 +7,7 @@ namespace HRMS.Application.Identity;
 public interface IAccountService
 {
     /// <returns>
-    /// False when the sign-in failed. The reason (unknown email, wrong password, locked account) is written to the
+    /// False when the sign-in failed. The reason (unknown email, wrong password, locked account, suspended employee) is written to the
     /// audit log but not returned, because telling it to the visitor would reveal which emails have an account.
     /// </returns>
     Task<bool> SignInAsync(string email, string password);

@@ -73,7 +73,7 @@ public sealed class EmployeeAssignmentsTests(TestDatabase database)
         Assert.Equal(team.DepartmentId, (await LoadAsync(db, team.Head)).DepartmentId); // Nothing was saved.
         Assert.Equal([team.First, team.Second], (await Service(db).ListReportsManagerOptionsAsync(team.Head)).Select(o => o.EmployeeId).Order());
 
-        await ChangeAsync(team.Head, TransferTo(target) with { ReportsManagerEmployeeId = AssignmentChange.NoManager });
+        await ChangeAsync(team.Head, TransferTo(target) with { ReportsManagerEmployeeId = Handover.NoManager });
         await using var after = database.CreateContext();
         Assert.Null((await LoadAsync(after, team.First)).ManagerEmployeeId);
         Assert.Null((await LoadAsync(after, team.Second)).ManagerEmployeeId);
@@ -185,7 +185,7 @@ public sealed class EmployeeAssignmentsTests(TestDatabase database)
         Assert.False(await Service(db).ChangeAsync(int.MaxValue, TransferTo(team), []));
     }
 
-    private EmployeeAssignments Service(HrmsDbContext db) => new(db, new AssignmentRules(db), _clock);
+    private EmployeeAssignments Service(HrmsDbContext db) => new(db, new AssignmentRules(db), new DepartmentHandover(db), _clock);
 
     private static AssignmentChange TransferTo(Team team) =>
         new(EmploymentChangeReason.Transfer, ChangeDate, team.DepartmentId, team.PositionId, null, null);

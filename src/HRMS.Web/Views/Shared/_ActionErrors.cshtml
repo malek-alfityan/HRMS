@@ -1,0 +1,6 @@
+@* Problems with the record as a whole, usually because someone else changed it. The link opens the same page again. *@
+<partial name="_FormErrors" />
+@if (ViewData.ModelState[string.Empty] is { Errors.Count: > 0 })
+{
+    <p><a href="@Context.Request.Path">Reload the latest information</a></p>
+}

@@ -1,0 +1,38 @@
+@using HRMS.Application.Employees
+@model IHandoverForm
+@* What a manager leaves behind in the department. Nothing is shown for other employees. *@
+@{
+    var current = (CurrentAssignment)ViewData["Current"]!;
+    var managers = ViewData["ReportsManagers"] as IReadOnlyList<ReportsManagerOption> ?? [];
+    var reports = current.DirectReportCount == 1 ? "1 employee reports" : $"{current.DirectReportCount} employees report";
+}
+@if (current.IsDepartmentManager || current.DirectReportCount > 0)
+{
+    <section class="card mt-4">
+        <div class="card-body">
+            <h2>Leaving @current.Department</h2>
+            @if (current.IsDepartmentManager)
+            {
+                <p>@current.Name manages this department. After this change it has no manager until you choose another one.</p>
+            }
+            @if (current.DirectReportCount > 0)
+            {
+                <p>@reports directly to @current.Name and will stay in the department.</p>
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label asp-for="ReportsManagerEmployeeId" class="form-label"></label>
+                        <select asp-for="ReportsManagerEmployeeId" class="form-select">
+                            <option value="">Choose a manager</option>
+                            <option value="@Handover.NoManager">No manager for now</option>
+                            @foreach (var manager in managers)
+                            {
+                                <option value="@manager.EmployeeId">@manager.Name, @manager.EmployeeNumber</option>
+                            }
+                        </select>
+                        <span asp-validation-for="ReportsManagerEmployeeId" class="field-error"></span>
+                    </div>
+                </div>
+            }
+        </div>
+    </section>
+}

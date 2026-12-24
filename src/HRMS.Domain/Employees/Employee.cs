@@ -221,6 +221,12 @@ public sealed class Employee : AuditableEntity, ISoftDeletable
     public void Activate()
     {
         EnsureNotTerminated();
+
+        if (EmploymentStatus == EmploymentStatus.Active)
+        {
+            throw new DomainException("This employee is already active.");
+        }
+
         EmploymentStatus = EmploymentStatus.Active;
         SuspensionReason = null;
     }
@@ -228,6 +234,12 @@ public sealed class Employee : AuditableEntity, ISoftDeletable
     public void Suspend(string reason)
     {
         EnsureNotTerminated();
+
+        if (EmploymentStatus == EmploymentStatus.Suspended)
+        {
+            throw new DomainException("This employee is already suspended.");
+        }
+
         SuspensionReason = Guard.Required(reason, ReasonMaxLength, "Suspension reason");
         EmploymentStatus = EmploymentStatus.Suspended;
     }
@@ -242,7 +254,14 @@ public sealed class Employee : AuditableEntity, ISoftDeletable
 
         if (lastWorkingDay < HireDate)
         {
-            throw new DomainException("The last working day cannot be before the hire date.");
+            throw new DomainException("The last working day cannot be before the hire date.", nameof(lastWorkingDay));
+        }
+
+        var current = _history.Single(h => h.IsCurrent);
+
+        if (lastWorkingDay < current.StartDate)
+        {
+            throw new DomainException("The last working day cannot be before the start of the current assignment.", nameof(lastWorkingDay));
         }
 
         TerminationReason = ValidEnum(reason, "Termination reason");
@@ -253,7 +272,7 @@ public sealed class Employee : AuditableEntity, ISoftDeletable
         EmploymentStatus = EmploymentStatus.Terminated;
         SuspensionReason = null;
         EndDate = lastWorkingDay;
-        _history.Single(h => h.IsCurrent).Close(lastWorkingDay);
+        current.Close(lastWorkingDay);
     }
 
     /// <summary>Gives an employee who had no contract end date a first one, for example when they move to a fixed contract.</summary>
@@ -287,7 +306,7 @@ public sealed class Employee : AuditableEntity, ISoftDeletable
 
         if (newContractEndDate <= ContractEndDate)
         {
-            throw new DomainException("The new contract end date must be after the current one.");
+            throw new DomainException("The new contract end date must be after the current one.", nameof(newContractEndDate));
         }
 
         ContractEndDate = newContractEndDate;

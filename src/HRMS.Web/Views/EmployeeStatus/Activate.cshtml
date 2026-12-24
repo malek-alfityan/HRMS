@@ -1,0 +1,37 @@
+@using HRMS.Application.Employees
+@using HRMS.Domain.Employees
+@model EmployeeActionViewModel
+@{
+    ViewData["Title"] = "Activate employee";
+    ViewData["MenuSection"] = "Employees";
+    var id = ViewContext.RouteData.Values["id"];
+    var current = (CurrentAssignment)ViewData["Current"]!;
+}
+
+<partial name="_EmployeeActionHead" model="current" />
+
+<form class="form-page" asp-action="Activate" asp-route-id="@id" method="post">
+    <partial name="_ActionErrors" />
+    <input type="hidden" asp-for="RowVersion" />
+    <section class="card">
+        <div class="card-body">
+            <p>Current status: <partial name="_EmployeeStatus" model="current.Status" /></p>
+            @if (current.Status == EmploymentStatus.Suspended)
+            {
+                <p class="mb-0">The suspension ends today, and its reason is removed from the profile. If the employee has a user account, they can sign in again with the same password.</p>
+            }
+            else
+            {
+                <p class="mb-0">The probation ends, and the employee becomes active.</p>
+            }
+        </div>
+    </section>
+    <div class="form-actions">
+        <button type="submit" class="btn btn-primary">Activate employee</button>
+        <a class="btn btn-outline-secondary" asp-controller="Employees" asp-action="Details" asp-route-id="@id">Cancel</a>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
