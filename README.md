@@ -67,6 +67,9 @@ Test accounts (all use the `Seed:DevPassword` password):
 - Employees, departments, positions and leave types are soft deleted (hidden, never removed).
   See `docs/decisions/0001-deletion-policy.md`.
 - Created/updated columns are filled automatically, and every DateTime is stored in UTC.
+- Every create, update, delete and restore of a business record is written to `AuditLogs` automatically,
+  in the same transaction: who, when, and the old and new value of each changed field. Private fields
+  (phone, reasons and notes) show only `[hidden]`; login accounts are never captured this way.
 
 ## Tests
 

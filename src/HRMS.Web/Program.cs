@@ -1,4 +1,5 @@
 using HRMS.Application;
+using HRMS.Application.Audit.Contracts;
 using HRMS.Application.Common;
 using HRMS.Infrastructure;
 using HRMS.Infrastructure.Persistence.Seeding;
@@ -31,6 +32,7 @@ else
 builder.Services.AddControllersWithViews();
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<ICurrentUser, HttpCurrentUser>();
+builder.Services.AddScoped<IAuditContext, HttpAuditContext>();
 builder.Services.AddApplication();
 builder.Services.AddInfrastructure(builder.Configuration);
 

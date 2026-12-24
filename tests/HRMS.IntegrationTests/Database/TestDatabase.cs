@@ -1,4 +1,6 @@
+using HRMS.Application.Audit.Contracts;
 using HRMS.Application.Common;
+using HRMS.Domain.Audit;
 using HRMS.Infrastructure.Persistence;
 using HRMS.Infrastructure.Persistence.Interceptors;
 
@@ -15,6 +17,7 @@ public sealed class TestDatabase : IAsyncLifetime
 {
     public const string ConnectionStringVariable = "HRMS_TEST_DB";
     public const string TestUserId = "test-user";
+    public const string TestCorrelationId = "test-request";
 
     private const string LocalDbConnectionString =
         "Server=(localdb)\\MSSQLLocalDB;Database=HrmsTests;Trusted_Connection=True;MultipleActiveResultSets=true";
@@ -27,7 +30,7 @@ public sealed class TestDatabase : IAsyncLifetime
     public HrmsDbContext CreateContext() =>
         new(new DbContextOptionsBuilder<HrmsDbContext>()
             .UseSqlServer(CustomConnectionString ?? LocalDbConnectionString)
-            .AddInterceptors(new AuditingSaveChangesInterceptor(new TestCurrentUser(), TimeProvider.System))
+            .AddInterceptors(new AuditingSaveChangesInterceptor(new TestCurrentUser(), new TestAuditContext(), TimeProvider.System))
             .Options);
 
     public async Task InitializeAsync()
@@ -56,6 +59,13 @@ public sealed class TestDatabase : IAsyncLifetime
     private sealed class TestCurrentUser : ICurrentUser
     {
         public string? UserId => TestUserId;
+    }
+
+    private sealed class TestAuditContext : IAuditContext
+    {
+        public AuditSource Source => AuditSource.Web;
+
+        public string? CorrelationId => TestCorrelationId;
     }
 }
 

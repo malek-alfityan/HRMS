@@ -13,8 +13,8 @@ namespace HRMS.Infrastructure;
 public static class DependencyInjection
 {
     /// <summary>
-    /// Registers the database. The host must also register an ICurrentUser implementation
-    /// (the Web project does this), because the auditing interceptor needs it.
+    /// Registers the database. The host must also register ICurrentUser and IAuditContext
+    /// (the Web project does this), because the auditing interceptor needs them.
     /// </summary>
     public static IServiceCollection AddInfrastructure(this IServiceCollection services, IConfiguration configuration)
     {
