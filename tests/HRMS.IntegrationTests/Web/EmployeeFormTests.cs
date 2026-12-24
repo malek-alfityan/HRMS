@@ -119,14 +119,6 @@ public partial class EmployeeFormTests(TestDatabase database) : WebTest
         Assert.Equal(HttpStatusCode.Redirect, (await NewClient().GetAsync(photoUrl)).StatusCode); // To the sign-in page.
     }
 
-    private async Task<HttpClient> SignedInAsync(string role)
-    {
-        var user = await AddUserAsync(role);
-        var client = NewClient();
-        await SignInAsync(client, user.Email!, Password);
-        return client;
-    }
-
     private static async Task<HttpResponseMessage> PostAsync(
         HttpClient client, string url, Dictionary<string, string> fields, byte[]? photo = null)
     {

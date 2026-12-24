@@ -5,8 +5,6 @@ using HRMS.Application.Identity.Contracts;
 using HRMS.Domain.Audit;
 using HRMS.IntegrationTests.Database;
 
-using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
 namespace HRMS.IntegrationTests.Web;
@@ -15,7 +13,15 @@ namespace HRMS.IntegrationTests.Web;
 [Collection(DatabaseCollection.Name)]
 public class PermissionTests(TestDatabase database) : WebTest
 {
-    private static readonly string[] Pages = ["users", "employees", "edit", "delete", "organization"];
+    // One real page for each permission. Record 0 does not exist, so an allowed user gets 404 instead of 403.
+    private static readonly Dictionary<string, string> Pages = new()
+    {
+        ["users"] = "/Users",
+        ["employees"] = "/Employees/Details/0",
+        ["edit"] = "/Employees/Create",
+        ["delete"] = "/Employees/Deleted",
+        ["organization"] = "/Departments",
+    };
 
     [DatabaseTheory]
     [InlineData(Roles.SystemAdministrator, "users")]
@@ -30,10 +36,10 @@ public class PermissionTests(TestDatabase database) : WebTest
         var client = NewClient();
         await SignInAsync(client, user.Email!, Password);
 
-        foreach (var page in Pages)
+        foreach (var (page, url) in Pages)
         {
-            var expected = allowedPages.Contains(page) ? HttpStatusCode.OK : HttpStatusCode.Forbidden;
-            Assert.Equal((page, expected), (page, (await client.GetAsync($"/test-permissions/{page}")).StatusCode));
+            var isAllowed = (await client.GetAsync(url)).StatusCode is not HttpStatusCode.Forbidden;
+            Assert.Equal((page, allowedPages.Contains(page)), (page, isAllowed));
         }
     }
 
@@ -44,9 +50,9 @@ public class PermissionTests(TestDatabase database) : WebTest
         var client = NewClient();
         await SignInAsync(client, user.Email!, Password);
 
-        foreach (var page in Pages)
+        foreach (var url in Pages.Values)
         {
-            Assert.Equal(HttpStatusCode.Forbidden, (await client.GetAsync($"/test-permissions/{page}")).StatusCode);
+            Assert.Equal(HttpStatusCode.Forbidden, (await client.GetAsync(url)).StatusCode);
         }
     }
 
@@ -57,37 +63,12 @@ public class PermissionTests(TestDatabase database) : WebTest
         var client = NewClient();
         await SignInAsync(client, user.Email!, Password);
 
-        var response = await client.GetAsync("/test-permissions/delete");
+        var response = await client.GetAsync("/Employees/Deleted");
 
         Assert.Contains(UserMessages.AccessDenied, await HtmlAsync(response));
         await using var db = database.CreateContext();
         var log = await db.AuditLogs.SingleAsync(l => l.Action == "Auth.AccessDenied" && l.ActorUserId == user.Id);
-        Assert.Equal("/test-permissions/delete", log.EntityId);
+        Assert.Equal("/Employees/Deleted", log.EntityId);
         Assert.Equal(AuditOutcome.Failure, log.Outcome);
     }
-}
-
-/// <summary>One empty page per permission, until the real pages exist.</summary>
-[Route("test-permissions")]
-public class TestPermissionsController : Controller
-{
-    [HttpGet("users")]
-    [Authorize(Policy = Permissions.ManageUsers)]
-    public IActionResult Users() => Ok();
-
-    [HttpGet("employees")]
-    [Authorize(Policy = Permissions.ViewEmployees)]
-    public IActionResult Employees() => Ok();
-
-    [HttpGet("edit")]
-    [Authorize(Policy = Permissions.EditEmployees)]
-    public IActionResult Edit() => Ok();
-
-    [HttpGet("delete")]
-    [Authorize(Policy = Permissions.DeleteEmployees)]
-    public IActionResult Delete() => Ok();
-
-    [HttpGet("organization")]
-    [Authorize(Policy = Permissions.ManageOrganization)]
-    public IActionResult Organization() => Ok();
 }

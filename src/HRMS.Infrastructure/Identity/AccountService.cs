@@ -20,6 +20,8 @@ internal sealed class AccountService(
 
         if (user is null)
         {
+            SpendTimeOf(password);
+
             // The typed text is not stored: people sometimes type their password in the email box.
             await auditLogger.RecordAsync("Auth.LoginFailed", UserAudit.EntityName, null, null, AuditOutcome.Failure);
             return false;
@@ -32,6 +34,11 @@ internal sealed class AccountService(
         {
             await auditLogger.RecordAsync(UserAudit.LoginSucceeded, UserAudit.EntityName, user.Id, user.Id, AuditOutcome.Success);
             return true;
+        }
+
+        if (result.IsLockedOut || result.IsNotAllowed)
+        {
+            SpendTimeOf(password);
         }
 
         // The actor stays empty: a failed login does not prove who was typing.
@@ -83,6 +90,10 @@ internal sealed class AccountService(
         await signInManager.RefreshSignInAsync(user);
         return [];
     }
+
+    // Checking a password is slow on purpose. Without the same work here, a faster answer would tell a visitor
+    // that the email has no account, or that the account is closed.
+    private void SpendTimeOf(string password) => userManager.PasswordHasher.HashPassword(new ApplicationUser(), password);
 
     private static string MessageFor(IdentityError error) =>
         error.Code == nameof(IdentityErrorDescriber.PasswordMismatch)

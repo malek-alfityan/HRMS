@@ -4,7 +4,6 @@ using System.Text.RegularExpressions;
 using HRMS.Application.Common;
 using HRMS.Application.Identity.Contracts;
 using HRMS.Domain.Employees;
-using HRMS.Domain.Organization;
 using HRMS.IntegrationTests.Database;
 
 using Microsoft.EntityFrameworkCore;
@@ -15,14 +14,12 @@ namespace HRMS.IntegrationTests.Web;
 [Collection(DatabaseCollection.Name)]
 public partial class EmployeeStatusTests(TestDatabase database) : WebTest(checkSessionsOnEveryRequest: true)
 {
-    private static readonly DateOnly HireDate = new(2025, 1, 1);
-
     [DatabaseFact]
     public async Task SuspendedEmployee_IsSignedOut_AndComesBackWithTheSamePassword()
     {
-        var home = await AddDepartmentAsync();
+        var home = await database.AddHomeAsync();
         var user = await AddUserAsync(Roles.Employee);
-        var employee = await AddEmployeeAsync(home, userId: user.Id);
+        var employee = await database.AddEmployeeAsync(home, userId: user.Id);
         var theirBrowser = NewClient();
         await SignInAsync(theirBrowser, user.Email!, Password);
         Assert.Equal(HttpStatusCode.OK, (await theirBrowser.GetAsync("/")).StatusCode);
@@ -51,10 +48,10 @@ public partial class EmployeeStatusTests(TestDatabase database) : WebTest(checkS
     [DatabaseFact]
     public async Task EndService_HandsOverTheDepartment_AndClosesTheRecord()
     {
-        var home = await AddDepartmentAsync();
+        var home = await database.AddHomeAsync();
         var user = await AddUserAsync(Roles.DepartmentManager);
-        var head = await AddEmployeeAsync(home, userId: user.Id);
-        var (first, second) = (await AddEmployeeAsync(home, head), await AddEmployeeAsync(home, head));
+        var head = await database.AddEmployeeAsync(home, userId: user.Id);
+        var (first, second) = (await database.AddEmployeeAsync(home, head), await database.AddEmployeeAsync(home, head));
         await using (var db = database.CreateContext())
         {
             (await db.Departments.SingleAsync(d => d.Id == home.DepartmentId)).AssignManager(head);
@@ -64,7 +61,9 @@ public partial class EmployeeStatusTests(TestDatabase database) : WebTest(checkS
         var client = await SignedInAsync(Roles.HRManager);
         var fields = new Dictionary<string, string>
         {
-            ["Reason"] = "Resignation", ["LastWorkingDay"] = "2025-06-30", ["Note"] = "Moved abroad",
+            ["Reason"] = "Resignation",
+            ["LastWorkingDay"] = "2025-06-30",
+            ["Note"] = "Moved abroad",
         };
         Assert.Contains(UserMessages.ReportsNeedAManager, await RefusedAsync(client, "EndService", head, fields));
         Assert.Equal(EmploymentStatus.Active, (await LoadAsync(head)).EmploymentStatus); // Nothing was saved.
@@ -99,7 +98,7 @@ public partial class EmployeeStatusTests(TestDatabase database) : WebTest(checkS
     [DatabaseFact]
     public async Task EndService_ChecksTheDateAndTheNote()
     {
-        var employee = await AddEmployeeAsync(await AddDepartmentAsync());
+        var employee = await database.AddEmployeeAsync(await database.AddHomeAsync());
         var client = await SignedInAsync(Roles.HROfficer);
         Dictionary<string, string> Fields(DateOnly day, string reason) =>
             new() { ["Reason"] = reason, ["LastWorkingDay"] = $"{day:yyyy-MM-dd}" };
@@ -110,19 +109,19 @@ public partial class EmployeeStatusTests(TestDatabase database) : WebTest(checkS
             await RefusedAsync(client, "EndService", employee, Fields(DateOnly.FromDateTime(DateTime.UtcNow).AddDays(3), "Retirement")));
         Assert.Contains(
             "cannot be before the hire date",
-            await RefusedAsync(client, "EndService", employee, Fields(HireDate.AddDays(-1), "Retirement")));
+            await RefusedAsync(client, "EndService", employee, Fields(TestData.HireDate.AddDays(-1), "Retirement")));
         Assert.Contains(
-            UserMessages.TerminationNoteRequired, await RefusedAsync(client, "EndService", employee, Fields(HireDate, "Dismissal")));
+            UserMessages.TerminationNoteRequired, await RefusedAsync(client, "EndService", employee, Fields(TestData.HireDate, "Dismissal")));
 
-        await SaveAsync(client, "EndService", employee, Fields(HireDate, "Retirement"), UserMessages.ServiceEnded);
+        await SaveAsync(client, "EndService", employee, Fields(TestData.HireDate, "Retirement"), UserMessages.ServiceEnded);
     }
 
     [DatabaseFact]
     public async Task RenewContract_StartsFromOneYearLater_AndOnlyMovesForward()
     {
-        var home = await AddDepartmentAsync();
+        var home = await database.AddHomeAsync();
         var end = DateOnly.FromDateTime(DateTime.UtcNow).AddDays(20);
-        var employee = await AddEmployeeAsync(home, contractEndDate: end);
+        var employee = await database.AddEmployeeAsync(home, contractEndDate: end);
         var client = await SignedInAsync(Roles.HROfficer);
         Dictionary<string, string> Fields(DateOnly date) => new() { ["NewContractEndDate"] = $"{date:yyyy-MM-dd}" };
 
@@ -137,7 +136,7 @@ public partial class EmployeeStatusTests(TestDatabase database) : WebTest(checkS
         Assert.Equal(end.AddYears(1), (await LoadAsync(employee)).ContractEndDate);
 
         // Without a contract end date there is nothing to renew.
-        var permanent = await AddEmployeeAsync(home);
+        var permanent = await database.AddEmployeeAsync(home);
         Assert.Equal(
             $"/Employees/Details/{permanent}",
             (await client.GetAsync($"/Employees/RenewContract/{permanent}")).Headers.Location?.OriginalString);
@@ -147,7 +146,7 @@ public partial class EmployeeStatusTests(TestDatabase database) : WebTest(checkS
     [DatabaseFact]
     public async Task Profile_OffersOnlyWhatFitsTheStatus()
     {
-        var home = await AddDepartmentAsync();
+        var home = await database.AddHomeAsync();
         var client = await SignedInAsync(Roles.HROfficer);
 
         foreach (var (status, activate, suspend) in new[]
@@ -155,7 +154,7 @@ public partial class EmployeeStatusTests(TestDatabase database) : WebTest(checkS
             (EmploymentStatus.Probation, true, true), (EmploymentStatus.Active, false, true), (EmploymentStatus.Suspended, true, false),
         })
         {
-            var employee = await AddEmployeeAsync(home, status: status);
+            var employee = await database.AddEmployeeAsync(home, status: status);
             var profile = await client.GetStringAsync($"/Employees/Details/{employee}");
 
             Assert.Equal(activate, profile.Contains($"/Employees/Activate/{employee}\""));
@@ -167,7 +166,7 @@ public partial class EmployeeStatusTests(TestDatabase database) : WebTest(checkS
     [DatabaseFact]
     public async Task Change_IsRefused_WhenSomeoneSavedAfterThePageWasOpened()
     {
-        var employee = await AddEmployeeAsync(await AddDepartmentAsync());
+        var employee = await database.AddEmployeeAsync(await database.AddHomeAsync());
         var client = await SignedInAsync(Roles.HRManager);
         var opened = RowVersionPattern().Match(await HtmlAsync(await client.GetAsync($"/Employees/EndService/{employee}"))).Groups[1].Value;
         await SaveAsync(client, "Suspend", employee, new() { ["Reason"] = "Internal review" }, UserMessages.EmployeeSuspended);
@@ -175,7 +174,9 @@ public partial class EmployeeStatusTests(TestDatabase database) : WebTest(checkS
         var url = $"/Employees/EndService/{employee}";
         var html = await HtmlAsync(await PostFormAsync(client, url, url, new()
         {
-            ["Reason"] = "Retirement", ["LastWorkingDay"] = "2025-06-30", ["RowVersion"] = opened,
+            ["Reason"] = "Retirement",
+            ["LastWorkingDay"] = "2025-06-30",
+            ["RowVersion"] = opened,
         }));
 
         Assert.Contains("Reload the latest information", html);
@@ -186,7 +187,7 @@ public partial class EmployeeStatusTests(TestDatabase database) : WebTest(checkS
     public async Task HrUser_CannotSuspendOrEndTheirOwnService()
     {
         var user = await AddUserAsync(Roles.HRManager);
-        var employee = await AddEmployeeAsync(await AddDepartmentAsync(), userId: user.Id);
+        var employee = await database.AddEmployeeAsync(await database.AddHomeAsync(), userId: user.Id);
         var client = NewClient();
         await SignInAsync(client, user.Email!, Password);
 
@@ -245,63 +246,12 @@ public partial class EmployeeStatusTests(TestDatabase database) : WebTest(checkS
         return await PostFormAsync(client, url, url, fields);
     }
 
-    private async Task<HttpClient> SignedInAsync(string role)
-    {
-        var user = await AddUserAsync(role);
-        var client = NewClient();
-        await SignInAsync(client, user.Email!, Password);
-        return client;
-    }
-
     private async Task<Employee> LoadAsync(int id)
     {
         await using var db = database.CreateContext();
         return await db.Employees.Include(e => e.History).SingleAsync(e => e.Id == id);
     }
 
-    private async Task<(int DepartmentId, int PositionId)> AddDepartmentAsync()
-    {
-        await using var db = database.CreateContext();
-        var department = Department.Create(UniqueCode(), "Status department");
-        db.Departments.Add(department);
-        await db.SaveChangesAsync();
-        var position = Position.Create(UniqueCode(), "Status position", departmentId: department.Id);
-        db.Positions.Add(position);
-        await db.SaveChangesAsync();
-        return (department.Id, position.Id);
-    }
-
-    private async Task<int> AddEmployeeAsync(
-        (int DepartmentId, int PositionId) home,
-        int? managerId = null,
-        string? userId = null,
-        EmploymentStatus status = EmploymentStatus.Active,
-        DateOnly? contractEndDate = null)
-    {
-        await using var db = database.CreateContext();
-        var number = UniqueCode();
-        var employee = Employee.Create(
-            number, "Sami", "User", $"{number}@test.local", HireDate,
-            status == EmploymentStatus.Suspended ? EmploymentStatus.Active : status,
-            contractEndDate is null ? EmploymentType.FullTime : EmploymentType.Contract,
-            home.DepartmentId, home.PositionId, managerId, contractEndDate: contractEndDate);
-        if (status == EmploymentStatus.Suspended)
-        {
-            employee.Suspend("Test");
-        }
-
-        if (userId is not null)
-        {
-            employee.LinkUserAccount(userId);
-        }
-
-        db.Employees.Add(employee);
-        await db.SaveChangesAsync();
-        return employee.Id;
-    }
-
     [GeneratedRegex("name=\"RowVersion\" value=\"([^\"]+)\"")]
     private static partial Regex RowVersionPattern();
-
-    private static string UniqueCode() => $"S{Guid.NewGuid():N}"[..12].ToUpperInvariant();
 }

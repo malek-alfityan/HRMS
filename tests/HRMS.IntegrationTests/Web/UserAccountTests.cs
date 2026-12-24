@@ -4,7 +4,6 @@ using HRMS.Application.Common;
 using HRMS.Application.Identity.Contracts;
 using HRMS.Domain.Audit;
 using HRMS.Domain.Employees;
-using HRMS.Domain.Organization;
 using HRMS.Infrastructure.Identity;
 using HRMS.IntegrationTests.Database;
 
@@ -22,8 +21,8 @@ public class UserAccountTests(TestDatabase database) : WebTest(checkSessionsOnEv
     public async Task NewAccount_MustChangeItsPassword_ThenWorks()
     {
         await AddRoleAsync(Roles.Employee);
-        var employee = await AddEmployeeAsync();
-        var (admin, _) = await SignedInAsync(Roles.SystemAdministrator);
+        var employee = await database.AddEmployeeAsync(await database.AddHomeAsync());
+        var (admin, _) = await AddSignedInUserAsync(Roles.SystemAdministrator);
         var email = $"{Guid.NewGuid():N}@test.local";
         Assert.Contains($"value=\"{employee}\"", await admin.GetStringAsync("/Users/Create"));
 
@@ -37,7 +36,9 @@ public class UserAccountTests(TestDatabase database) : WebTest(checkSessionsOnEv
         Assert.Equal("/Account/ChangePassword", (await owner.GetAsync("/")).Headers.Location?.OriginalString);
         await PostFormAsync(owner, "/Account/ChangePassword", "/Account/ChangePassword", new()
         {
-            ["CurrentPassword"] = Temporary, ["NewPassword"] = Password, ["ConfirmPassword"] = Password,
+            ["CurrentPassword"] = Temporary,
+            ["NewPassword"] = Password,
+            ["ConfirmPassword"] = Password,
         });
         Assert.Contains("Welcome, Sami", await owner.GetStringAsync("/"));
 
@@ -54,8 +55,8 @@ public class UserAccountTests(TestDatabase database) : WebTest(checkSessionsOnEv
     public async Task Create_ExplainsWhatIsWrong()
     {
         await AddRoleAsync(Roles.Employee);
-        var employee = await AddEmployeeAsync();
-        var (admin, adminUser) = await SignedInAsync(Roles.SystemAdministrator);
+        var employee = await database.AddEmployeeAsync(await database.AddHomeAsync());
+        var (admin, adminUser) = await AddSignedInUserAsync(Roles.SystemAdministrator);
         var email = $"{Guid.NewGuid():N}@test.local";
 
         Assert.Contains(UserMessages.AccountNeedsEmployee, await HtmlAsync(await CreateAsync(admin, null, Roles.HRManager, email)));
@@ -76,10 +77,10 @@ public class UserAccountTests(TestDatabase database) : WebTest(checkSessionsOnEv
     [DatabaseFact]
     public async Task ChangeRole_EndsTheSession_AndGivesTheNewPermissions()
     {
-        var (owner, user) = await SignedInAsync(Roles.Employee);
-        await AddEmployeeAsync(user.Id);
+        var (owner, user) = await AddSignedInUserAsync(Roles.Employee);
+        await database.AddEmployeeAsync(await database.AddHomeAsync(), userId: user.Id);
         await AddRoleAsync(Roles.HROfficer);
-        var (admin, adminUser) = await SignedInAsync(Roles.SystemAdministrator);
+        var (admin, adminUser) = await AddSignedInUserAsync(Roles.SystemAdministrator);
 
         await SaveAsync(admin, user, "ChangeRole", new() { ["Role"] = Roles.HROfficer }, UserMessages.AccountRoleChanged);
 
@@ -95,7 +96,7 @@ public class UserAccountTests(TestDatabase database) : WebTest(checkSessionsOnEv
     public async Task AccountWithoutEmployee_CannotGetAnEmployeeRole()
     {
         var auditor = await AddUserAsync(Roles.Auditor);
-        var (admin, _) = await SignedInAsync(Roles.SystemAdministrator);
+        var (admin, _) = await AddSignedInUserAsync(Roles.SystemAdministrator);
 
         var html = await RefusedAsync(admin, auditor, "ChangeRole", new() { ["Role"] = Roles.HRManager });
 
@@ -105,8 +106,8 @@ public class UserAccountTests(TestDatabase database) : WebTest(checkSessionsOnEv
     [DatabaseFact]
     public async Task ResetPassword_EndsTheSessionAndTheLock()
     {
-        var (owner, user) = await SignedInAsync(Roles.Auditor);
-        var (admin, _) = await SignedInAsync(Roles.SystemAdministrator);
+        var (owner, user) = await AddSignedInUserAsync(Roles.Auditor);
+        var (admin, _) = await AddSignedInUserAsync(Roles.SystemAdministrator);
         for (var i = 0; i < 5; i++)
         {
             await SignInAsync(NewClient(), user.Email!, "Wrong_Pass1!");
@@ -127,8 +128,8 @@ public class UserAccountTests(TestDatabase database) : WebTest(checkSessionsOnEv
     [DatabaseFact]
     public async Task DisabledAccount_IsClosedUntilItIsEnabled()
     {
-        var (owner, user) = await SignedInAsync(Roles.Auditor);
-        var (admin, _) = await SignedInAsync(Roles.SystemAdministrator);
+        var (owner, user) = await AddSignedInUserAsync(Roles.Auditor);
+        var (admin, _) = await AddSignedInUserAsync(Roles.SystemAdministrator);
 
         await SaveAsync(admin, user, "Disable", [], UserMessages.AccountDisabled);
 
@@ -148,9 +149,9 @@ public class UserAccountTests(TestDatabase database) : WebTest(checkSessionsOnEv
     public async Task ReturningEmployee_KeepsTheAccount()
     {
         var user = await AddUserAsync(Roles.Employee);
-        var old = await AddEmployeeAsync(user.Id);
-        var returned = await AddEmployeeAsync();
-        var (admin, _) = await SignedInAsync(Roles.SystemAdministrator);
+        var old = await database.AddEmployeeAsync(await database.AddHomeAsync(), userId: user.Id);
+        var returned = await database.AddEmployeeAsync(await database.AddHomeAsync());
+        var (admin, _) = await AddSignedInUserAsync(Roles.SystemAdministrator);
         var fields = new Dictionary<string, string> { ["EmployeeId"] = $"{returned}", ["LinkPassword"] = Temporary };
 
         // Not while the first service continues.
@@ -176,7 +177,7 @@ public class UserAccountTests(TestDatabase database) : WebTest(checkSessionsOnEv
     [DatabaseFact]
     public async Task Admin_CannotManageTheirOwnAccount()
     {
-        var (admin, user) = await SignedInAsync(Roles.SystemAdministrator);
+        var (admin, user) = await AddSignedInUserAsync(Roles.SystemAdministrator);
 
         Assert.DoesNotContain("Disable account", await admin.GetStringAsync($"/Users/Manage/{user.Id}"));
         foreach (var (action, fields) in new (string, Dictionary<string, string>)[]
@@ -194,7 +195,7 @@ public class UserAccountTests(TestDatabase database) : WebTest(checkSessionsOnEv
     [DatabaseFact]
     public async Task LastActiveAdmin_CannotBeDisabledOrMoved()
     {
-        var (admin, _) = await SignedInAsync(Roles.SystemAdministrator);
+        var (admin, _) = await AddSignedInUserAsync(Roles.SystemAdministrator);
         var last = await AddUserAsync(Roles.SystemAdministrator);
         await using (var db = database.CreateContext())
         {
@@ -214,7 +215,7 @@ public class UserAccountTests(TestDatabase database) : WebTest(checkSessionsOnEv
     public async Task OtherRoles_CannotOpenOrChangeAccounts(string role)
     {
         var target = await AddUserAsync(Roles.Auditor);
-        var (client, _) = await SignedInAsync(role);
+        var (client, _) = await AddSignedInUserAsync(role);
 
         foreach (var url in new[] { "/Users", "/Users/Create", $"/Users/Manage/{target.Id}" })
         {
@@ -233,7 +234,10 @@ public class UserAccountTests(TestDatabase database) : WebTest(checkSessionsOnEv
         HttpClient admin, int? employeeId, string role, string email, string password = Temporary) =>
         PostFormAsync(admin, "/Users/Create", "/Users/Create", new()
         {
-            ["EmployeeId"] = $"{employeeId}", ["Role"] = role, ["Email"] = email, ["TemporaryPassword"] = password,
+            ["EmployeeId"] = $"{employeeId}",
+            ["Role"] = role,
+            ["Email"] = email,
+            ["TemporaryPassword"] = password,
         });
 
     private static async Task SaveAsync(
@@ -263,14 +267,6 @@ public class UserAccountTests(TestDatabase database) : WebTest(checkSessionsOnEv
         Assert.StartsWith("/Account/Login", response.Headers.Location!.PathAndQuery);
     }
 
-    private async Task<(HttpClient Client, ApplicationUser User)> SignedInAsync(string role)
-    {
-        var user = await AddUserAsync(role);
-        var client = NewClient();
-        await SignInAsync(client, user.Email!, Password);
-        return (client, user);
-    }
-
     /// <summary>The test database starts without roles; each one is created with its first user.</summary>
     private Task AddRoleAsync(string role) => AddUserAsync(role);
 
@@ -279,28 +275,4 @@ public class UserAccountTests(TestDatabase database) : WebTest(checkSessionsOnEv
         await using var db = database.CreateContext();
         return await db.AuditLogs.Where(l => l.EntityName == "User" && l.EntityId == userId).ToListAsync();
     }
-
-    private async Task<int> AddEmployeeAsync(string? userId = null)
-    {
-        await using var db = database.CreateContext();
-        var department = Department.Create(UniqueCode(), "Account department");
-        db.Departments.Add(department);
-        await db.SaveChangesAsync();
-        var position = Position.Create(UniqueCode(), "Account position", departmentId: department.Id);
-        db.Positions.Add(position);
-        await db.SaveChangesAsync();
-        var number = UniqueCode();
-        var employee = Employee.Create(number, "Sami", "User", $"{number}@test.local", new DateOnly(2025, 1, 1),
-            EmploymentStatus.Active, EmploymentType.FullTime, department.Id, position.Id);
-        if (userId is not null)
-        {
-            employee.LinkUserAccount(userId);
-        }
-
-        db.Employees.Add(employee);
-        await db.SaveChangesAsync();
-        return employee.Id;
-    }
-
-    private static string UniqueCode() => $"U{Guid.NewGuid():N}"[..12].ToUpperInvariant();
 }

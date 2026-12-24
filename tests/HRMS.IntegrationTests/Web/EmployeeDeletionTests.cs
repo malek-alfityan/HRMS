@@ -4,8 +4,6 @@ using System.Text.RegularExpressions;
 using HRMS.Application.Common;
 using HRMS.Application.Identity.Contracts;
 using HRMS.Domain.Employees;
-using HRMS.Domain.Organization;
-using HRMS.Infrastructure.Identity;
 using HRMS.IntegrationTests.Database;
 
 using Microsoft.EntityFrameworkCore;
@@ -16,17 +14,15 @@ namespace HRMS.IntegrationTests.Web;
 [Collection(DatabaseCollection.Name)]
 public partial class EmployeeDeletionTests(TestDatabase database) : WebTest
 {
-    private static readonly DateOnly HireDate = new(2025, 1, 1);
-
     [DatabaseFact]
     public async Task Record_IsDeleted_ThenRestoredAsItWas()
     {
-        var home = await AddDepartmentAsync();
+        var home = await database.AddHomeAsync();
         var account = await AddUserAsync(Roles.Employee);
-        var manager = await AddEmployeeAsync(home);
-        var employee = await AddEmployeeAsync(home, manager, account.Id);
+        var manager = await database.AddEmployeeAsync(home);
+        var employee = await database.AddEmployeeAsync(home, manager, account.Id);
         var before = await LoadAsync(employee);
-        var (client, hrManager) = await SignedInAsync(Roles.HRManager);
+        var (client, hrManager) = await AddSignedInUserAsync(Roles.HRManager);
 
         Assert.Contains($"href=\"/Employees/Delete/{employee}\"", await client.GetStringAsync($"/Employees/Details/{employee}"));
         Assert.Contains("in the last 24 hours", await client.GetStringAsync($"/Employees/Delete/{employee}"));
@@ -64,8 +60,8 @@ public partial class EmployeeDeletionTests(TestDatabase database) : WebTest
     [DatabaseFact]
     public async Task OldRecord_CannotBeDeleted()
     {
-        var employee = await AddEmployeeAsync(await AddDepartmentAsync());
-        var (client, _) = await SignedInAsync(Roles.HRManager);
+        var employee = await database.AddEmployeeAsync(await database.AddHomeAsync());
+        var (client, _) = await AddSignedInUserAsync(Roles.HRManager);
         var version = VersionIn(await client.GetStringAsync($"/Employees/Delete/{employee}"));
         await using (var db = database.CreateContext())
         {
@@ -88,12 +84,12 @@ public partial class EmployeeDeletionTests(TestDatabase database) : WebTest
     [DatabaseFact]
     public async Task ManagersAndTheUserThemselves_CannotBeDeleted()
     {
-        var home = await AddDepartmentAsync();
-        var (client, user) = await SignedInAsync(Roles.HRManager);
-        var own = await AddEmployeeAsync(home, userId: user.Id);
-        var head = await AddEmployeeAsync(home);
-        var lead = await AddEmployeeAsync(home);
-        await AddEmployeeAsync(home, lead);
+        var home = await database.AddHomeAsync();
+        var (client, user) = await AddSignedInUserAsync(Roles.HRManager);
+        var own = await database.AddEmployeeAsync(home, userId: user.Id);
+        var head = await database.AddEmployeeAsync(home);
+        var lead = await database.AddEmployeeAsync(home);
+        await database.AddEmployeeAsync(home, lead);
         await using (var db = database.CreateContext())
         {
             (await db.Departments.SingleAsync(d => d.Id == home.DepartmentId)).AssignManager(head);
@@ -108,8 +104,8 @@ public partial class EmployeeDeletionTests(TestDatabase database) : WebTest
     [DatabaseFact]
     public async Task Delete_IsRefused_WhenSomeoneSavedAfterThePageWasOpened()
     {
-        var employee = await AddEmployeeAsync(await AddDepartmentAsync());
-        var (client, _) = await SignedInAsync(Roles.HRManager);
+        var employee = await database.AddEmployeeAsync(await database.AddHomeAsync());
+        var (client, _) = await AddSignedInUserAsync(Roles.HRManager);
         var opened = VersionIn(await client.GetStringAsync($"/Employees/Delete/{employee}"));
         await using (var db = database.CreateContext())
         {
@@ -128,10 +124,10 @@ public partial class EmployeeDeletionTests(TestDatabase database) : WebTest
     [DatabaseFact]
     public async Task Restore_LeavesOutAManagerWhoIsGone()
     {
-        var home = await AddDepartmentAsync();
-        var manager = await AddEmployeeAsync(home);
-        var employee = await AddEmployeeAsync(home, manager);
-        var (client, _) = await SignedInAsync(Roles.HRManager);
+        var home = await database.AddHomeAsync();
+        var manager = await database.AddEmployeeAsync(home);
+        var employee = await database.AddEmployeeAsync(home, manager);
+        var (client, _) = await AddSignedInUserAsync(Roles.HRManager);
         await DeleteAsync(client, employee);
         await using (var db = database.CreateContext())
         {
@@ -154,11 +150,11 @@ public partial class EmployeeDeletionTests(TestDatabase database) : WebTest
     [DatabaseFact]
     public async Task Restore_IsRefused_WhenTheEmailWasTaken()
     {
-        var home = await AddDepartmentAsync();
-        var employee = await AddEmployeeAsync(home, email: "taken.delete@test.local");
-        var (client, _) = await SignedInAsync(Roles.HRManager);
+        var home = await database.AddHomeAsync();
+        var employee = await database.AddEmployeeAsync(home, email: "taken.delete@test.local");
+        var (client, _) = await AddSignedInUserAsync(Roles.HRManager);
         await DeleteAsync(client, employee);
-        await AddEmployeeAsync(home, email: "taken.delete@test.local");
+        await database.AddEmployeeAsync(home, email: "taken.delete@test.local");
 
         Assert.Contains(UserMessages.RestoreEmailInUse, await HtmlAsync(await RestoreAsync(client, employee)));
         Assert.True((await LoadAsync(employee)).IsDeleted);
@@ -168,14 +164,19 @@ public partial class EmployeeDeletionTests(TestDatabase database) : WebTest
     public async Task FormerEmployeeWhoReturns_GetsANewRecordWithTheSameEmail()
     {
         const string email = "returning@test.local";
-        var home = await AddDepartmentAsync();
-        var old = await AddEmployeeAsync(home, email: email);
-        var (client, _) = await SignedInAsync(Roles.HRManager);
+        var home = await database.AddHomeAsync();
+        var old = await database.AddEmployeeAsync(home, email: email);
+        var (client, _) = await AddSignedInUserAsync(Roles.HRManager);
         var fields = new Dictionary<string, string>
         {
-            ["FirstNameEn"] = "Sami", ["LastNameEn"] = "User", ["WorkEmail"] = email, ["EmploymentType"] = "FullTime",
-            ["HireDate"] = "2025-09-01", ["Status"] = "Active",
-            ["DepartmentId"] = $"{home.DepartmentId}", ["PositionId"] = $"{home.PositionId}",
+            ["FirstNameEn"] = "Sami",
+            ["LastNameEn"] = "User",
+            ["WorkEmail"] = email,
+            ["EmploymentType"] = "FullTime",
+            ["HireDate"] = "2025-09-01",
+            ["Status"] = "Active",
+            ["DepartmentId"] = $"{home.DepartmentId}",
+            ["PositionId"] = $"{home.PositionId}",
         };
         Assert.Contains(
             UserMessages.WorkEmailInUse,
@@ -202,8 +203,8 @@ public partial class EmployeeDeletionTests(TestDatabase database) : WebTest
     [InlineData(Roles.Auditor)]
     public async Task OtherRoles_CannotDeleteOrRestore(string role)
     {
-        var employee = await AddEmployeeAsync(await AddDepartmentAsync());
-        var (client, _) = await SignedInAsync(role);
+        var employee = await database.AddEmployeeAsync(await database.AddHomeAsync());
+        var (client, _) = await AddSignedInUserAsync(role);
 
         Assert.DoesNotContain("Delete record", await client.GetStringAsync($"/Employees/Details/{employee}"));
         Assert.DoesNotContain("Deleted employees", await client.GetStringAsync("/Employees"));
@@ -235,52 +236,12 @@ public partial class EmployeeDeletionTests(TestDatabase database) : WebTest
 
     private static string VersionIn(string html) => WebUtility.HtmlDecode(RowVersionPattern().Match(html).Groups[1].Value);
 
-    private async Task<(HttpClient Client, ApplicationUser User)> SignedInAsync(string role)
-    {
-        var user = await AddUserAsync(role);
-        var client = NewClient();
-        await SignInAsync(client, user.Email!, Password);
-        return (client, user);
-    }
-
     private async Task<Employee> LoadAsync(int id)
     {
         await using var db = database.CreateContext();
         return await db.Employees.IgnoreQueryFilters().Include(e => e.History).SingleAsync(e => e.Id == id);
     }
 
-    private async Task<(int DepartmentId, int PositionId)> AddDepartmentAsync()
-    {
-        await using var db = database.CreateContext();
-        var department = Department.Create(UniqueCode(), "Deletion department");
-        db.Departments.Add(department);
-        await db.SaveChangesAsync();
-        var position = Position.Create(UniqueCode(), "Deletion position", departmentId: department.Id);
-        db.Positions.Add(position);
-        await db.SaveChangesAsync();
-        return (department.Id, position.Id);
-    }
-
-    private async Task<int> AddEmployeeAsync(
-        (int DepartmentId, int PositionId) home, int? managerId = null, string? userId = null, string? email = null)
-    {
-        await using var db = database.CreateContext();
-        var number = UniqueCode();
-        var employee = Employee.Create(
-            number, "Sami", "User", email ?? $"{number}@test.local", HireDate,
-            EmploymentStatus.Active, EmploymentType.FullTime, home.DepartmentId, home.PositionId, managerId);
-        if (userId is not null)
-        {
-            employee.LinkUserAccount(userId);
-        }
-
-        db.Employees.Add(employee);
-        await db.SaveChangesAsync();
-        return employee.Id;
-    }
-
     [GeneratedRegex("name=\"RowVersion\" value=\"([^\"]+)\"")]
     private static partial Regex RowVersionPattern();
-
-    private static string UniqueCode() => $"D{Guid.NewGuid():N}"[..12].ToUpperInvariant();
 }

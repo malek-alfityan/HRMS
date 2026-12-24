@@ -117,21 +117,5 @@ else
         </table>
     </div>
 
-    <nav class="pager" aria-label="Pages">
-        <span>Showing @employees.FirstRow to @employees.LastRow of @employees.TotalCount @(employees.TotalCount == 1 ? "employee" : "employees")</span>
-        @if (employees.PageCount > 1)
-        {
-            <div>
-                @if (employees.Page > 1)
-                {
-                    <a class="btn btn-outline-secondary" href="@Address(query.Sort, query.Descending, employees.Page - 1)">Previous</a>
-                }
-                <span>Page @employees.Page of @employees.PageCount</span>
-                @if (employees.Page < employees.PageCount)
-                {
-                    <a class="btn btn-outline-secondary" href="@Address(query.Sort, query.Descending, employees.Page + 1)">Next</a>
-                }
-            </div>
-        }
-    </nav>
+    <partial name="_Pager" model="@(new PagerViewModel(employees.FirstRow, employees.LastRow, employees.TotalCount, employees.Page, employees.PageCount, "employee", "employees", page => Address(query.Sort, query.Descending, page)))" />
 }

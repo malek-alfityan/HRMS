@@ -89,13 +89,6 @@ public class EmployeePagesTests(TestDatabase database) : WebTest
         Assert.Equal("2 Sep 2024", new DateOnly(2024, 9, 2).ToShortText());
     }
 
-    private async Task<HttpClient> SignedInAsync(ApplicationUser user)
-    {
-        var client = NewClient();
-        await SignInAsync(client, user.Email!, Password);
-        return client;
-    }
-
     private async Task<int> AddDepartmentWithEmployeesAsync(int count)
     {
         await using var db = database.CreateContext();

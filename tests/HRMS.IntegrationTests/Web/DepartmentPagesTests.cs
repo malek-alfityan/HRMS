@@ -74,14 +74,6 @@ public class DepartmentPagesTests(TestDatabase database) : WebTest
         Assert.False(await db.Departments.AnyAsync(d => d.Code == code));
     }
 
-    private async Task<HttpClient> SignedInAsync(string role)
-    {
-        var user = await AddUserAsync(role);
-        var client = NewClient();
-        await SignInAsync(client, user.Email!, Password);
-        return client;
-    }
-
     private static async Task AssertBackOnListAsync(HttpClient client, HttpResponseMessage response, string message)
     {
         Assert.Equal("/Departments", response.Headers.Location?.OriginalString);

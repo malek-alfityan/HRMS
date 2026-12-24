@@ -35,6 +35,8 @@ public abstract partial class WebTest : IDisposable
         GC.SuppressFinalize(this);
     }
 
+    protected IServiceProvider Services => _app.Services;
+
     protected HttpClient NewClient() => _app.CreateClient(new WebApplicationFactoryClientOptions
     {
         BaseAddress = new Uri("https://localhost"), // The login cookie is sent over HTTPS only.
@@ -61,6 +63,22 @@ public abstract partial class WebTest : IDisposable
         }
 
         return user;
+    }
+
+    /// <summary>A new user with this role, already signed in.</summary>
+    protected async Task<HttpClient> SignedInAsync(string role) => (await AddSignedInUserAsync(role)).Client;
+
+    protected async Task<(HttpClient Client, ApplicationUser User)> AddSignedInUserAsync(string role)
+    {
+        var user = await AddUserAsync(role);
+        return (await SignedInAsync(user), user);
+    }
+
+    protected async Task<HttpClient> SignedInAsync(ApplicationUser user)
+    {
+        var client = NewClient();
+        await SignInAsync(client, user.Email!, Password);
+        return client;
     }
 
     protected static Task<HttpResponseMessage> SignInAsync(HttpClient client, string email, string password, string? returnUrl = null) =>

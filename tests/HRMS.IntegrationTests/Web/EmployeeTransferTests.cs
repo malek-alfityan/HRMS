@@ -4,7 +4,6 @@ using System.Text.RegularExpressions;
 using HRMS.Application.Common;
 using HRMS.Application.Identity.Contracts;
 using HRMS.Domain.Employees;
-using HRMS.Domain.Organization;
 using HRMS.IntegrationTests.Database;
 
 namespace HRMS.IntegrationTests.Web;
@@ -16,9 +15,9 @@ public partial class EmployeeTransferTests(TestDatabase database) : WebTest
     [DatabaseFact]
     public async Task Officer_TransfersAManager_AndChoosesWhoTakesOver()
     {
-        var (from, to) = (await AddDepartmentAsync("Old home"), await AddDepartmentAsync("New home"));
-        var manager = await AddEmployeeAsync(from, "Lina", null);
-        var report = await AddEmployeeAsync(from, "Sami", manager);
+        var (from, to) = (await database.AddHomeAsync("Old home"), await database.AddHomeAsync("New home"));
+        var manager = await database.AddEmployeeAsync(from, null, firstName: "Lina");
+        var report = await database.AddEmployeeAsync(from, manager, firstName: "Sami");
         var client = await SignedInAsync(Roles.HROfficer);
         var url = $"/Employees/Transfer/{manager}";
 
@@ -52,7 +51,7 @@ public partial class EmployeeTransferTests(TestDatabase database) : WebTest
     [DatabaseFact]
     public async Task EmptyForm_ShowsWhatIsMissing()
     {
-        var employee = await AddEmployeeAsync(await AddDepartmentAsync("Home"), "Sami", null);
+        var employee = await database.AddEmployeeAsync(await database.AddHomeAsync("Home"), null, firstName: "Sami");
         var client = await SignedInAsync(Roles.HRManager);
         var url = $"/Employees/Transfer/{employee}";
 
@@ -77,39 +76,6 @@ public partial class EmployeeTransferTests(TestDatabase database) : WebTest
             (await PostFormAsync(client, "/Account/ChangePassword", "/Employees/Transfer/1", [])).StatusCode);
     }
 
-    private async Task<HttpClient> SignedInAsync(string role)
-    {
-        var user = await AddUserAsync(role);
-        var client = NewClient();
-        await SignInAsync(client, user.Email!, Password);
-        return client;
-    }
-
-    private async Task<(int DepartmentId, int PositionId)> AddDepartmentAsync(string name)
-    {
-        await using var db = database.CreateContext();
-        var department = Department.Create(UniqueCode(), name);
-        db.Departments.Add(department);
-        await db.SaveChangesAsync();
-        var position = Position.Create(UniqueCode(), "Transfer position", departmentId: department.Id);
-        db.Positions.Add(position);
-        await db.SaveChangesAsync();
-        return (department.Id, position.Id);
-    }
-
-    private async Task<int> AddEmployeeAsync((int DepartmentId, int PositionId) home, string firstName, int? managerId)
-    {
-        await using var db = database.CreateContext();
-        var number = UniqueCode();
-        var employee = Employee.Create(number, firstName, "User", $"{number}@test.local", new DateOnly(2025, 1, 1),
-            EmploymentStatus.Active, EmploymentType.FullTime, home.DepartmentId, home.PositionId, managerId);
-        db.Employees.Add(employee);
-        await db.SaveChangesAsync();
-        return employee.Id;
-    }
-
     [GeneratedRegex("name=\"RowVersion\" value=\"([^\"]+)\"")]
     private static partial Regex RowVersionPattern();
-
-    private static string UniqueCode() => $"T{Guid.NewGuid():N}"[..12].ToUpperInvariant();
 }

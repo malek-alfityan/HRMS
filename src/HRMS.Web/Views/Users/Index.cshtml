@@ -76,21 +76,5 @@ else
         </table>
     </div>
 
-    <nav class="pager" aria-label="Pages">
-        <span>Showing @accounts.FirstRow to @accounts.LastRow of @accounts.TotalCount @(accounts.TotalCount == 1 ? "account" : "accounts")</span>
-        @if (accounts.PageCount > 1)
-        {
-            <div>
-                @if (accounts.Page > 1)
-                {
-                    <a class="btn btn-outline-secondary" href="@Address(accounts.Page - 1)">Previous</a>
-                }
-                <span>Page @accounts.Page of @accounts.PageCount</span>
-                @if (accounts.Page < accounts.PageCount)
-                {
-                    <a class="btn btn-outline-secondary" href="@Address(accounts.Page + 1)">Next</a>
-                }
-            </div>
-        }
-    </nav>
+    <partial name="_Pager" model="@(new PagerViewModel(accounts.FirstRow, accounts.LastRow, accounts.TotalCount, accounts.Page, accounts.PageCount, "account", "accounts", Address))" />
 }

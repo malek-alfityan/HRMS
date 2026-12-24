@@ -1,0 +1,18 @@
+@model PagerViewModel
+<nav class="pager" aria-label="Pages">
+    <span>Showing @Model.FirstRow to @Model.LastRow of @Model.TotalCount @(Model.TotalCount == 1 ? Model.ItemName : Model.ItemsName)</span>
+    @if (Model.PageCount > 1)
+    {
+        <div>
+            @if (Model.Page > 1)
+            {
+                <a class="btn btn-outline-secondary" href="@Model.AddressOf(Model.Page - 1)">Previous</a>
+            }
+            <span>Page @Model.Page of @Model.PageCount</span>
+            @if (Model.Page < Model.PageCount)
+            {
+                <a class="btn btn-outline-secondary" href="@Model.AddressOf(Model.Page + 1)">Next</a>
+            }
+        </div>
+    }
+</nav>
