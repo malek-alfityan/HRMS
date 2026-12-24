@@ -21,6 +21,10 @@
 
         <nav aria-label="Main">
             <a class="sidebar-link" asp-controller="Home" asp-action="Index" aria-current="@(current == "Home" ? "page" : null)">Home</a>
+            @if (User.HasClaim(claim => claim.Type == AppClaims.FullName))
+            {
+                <a class="sidebar-link" asp-controller="MyProfile" asp-action="Index" aria-current="@(current == "MyProfile" ? "page" : null)">My profile</a>
+            }
             @foreach (var group in SiteMenu.LinksFor(CurrentUser, Url).GroupBy(link => link.Item.Group))
             {
                 <div class="sidebar-group">@group.Key</div>

@@ -1,0 +1,125 @@
+@using HRMS.Application.Employees
+@model EmployeeListViewModel
+@{
+    ViewData["Title"] = "Employees";
+    var query = Model.Query;
+    var employees = Model.Employees;
+
+    (EmployeeSort Sort, string Title)[] columns =
+    [
+        (EmployeeSort.Number, "Number"),
+        (EmployeeSort.Name, "Name"),
+        (EmployeeSort.Department, "Department"),
+        (EmployeeSort.Position, "Position"),
+        (EmployeeSort.Status, "Status"),
+        (EmployeeSort.HireDate, "Hire date"),
+    ];
+
+    // Keeps the search and filters. Null leaves a default value out of the address.
+    string Address(EmployeeSort sort, bool descending, int page) => Url.Action("Index", new
+    {
+        search = query.Search,
+        departmentId = query.DepartmentId,
+        status = query.Status == EmployeeStatusFilter.Current ? null : query.Status.ToString(),
+        sort = sort == EmployeeSort.Number ? null : sort.ToString(),
+        descending = descending ? "true" : null,
+        page = page == 1 ? (int?)null : page,
+    })!;
+}
+
+<div class="page-head">
+    <div>
+        <h1>Employees</h1>
+        <p>@employees.TotalCount @(employees.TotalCount == 1 ? "employee" : "employees")@(Model.IsFiltered ? " found" : "")</p>
+    </div>
+</div>
+
+<form class="filters" method="get" asp-action="Index" role="search">
+    <input class="form-control" type="search" name="search" value="@query.Search" maxlength="100"
+           placeholder="Search by number, name or email" aria-label="Search by number, name or email" />
+    <select class="form-select" name="departmentId" aria-label="Department">
+        <option value="">All departments</option>
+        @foreach (var department in Model.Departments)
+        {
+            <option value="@department.Id" selected="@(department.Id == query.DepartmentId)">@department.Name</option>
+        }
+    </select>
+    <select class="form-select" name="status" aria-label="Status">
+        @foreach (var status in Enum.GetValues<EmployeeStatusFilter>())
+        {
+            <option value="@status" selected="@(status == query.Status)">@(status switch
+            {
+                EmployeeStatusFilter.Current => "Current employees",
+                EmployeeStatusFilter.All => "All statuses",
+                _ => status.ToText(),
+            })</option>
+        }
+    </select>
+    @if (query.Sort != EmployeeSort.Number)
+    {
+        <input type="hidden" name="sort" value="@query.Sort" />
+    }
+    @if (query.Descending)
+    {
+        <input type="hidden" name="descending" value="true" />
+    }
+    <button type="submit" class="btn btn-outline-secondary">Search</button>
+    @if (Model.IsFiltered)
+    {
+        <a class="btn btn-link" asp-action="Index">Clear</a>
+    }
+</form>
+
+@if (employees.TotalCount == 0)
+{
+    <p class="empty">@(Model.IsFiltered ? "No employees match your search." : "There are no employees to show.")</p>
+}
+else
+{
+    <div class="table-box">
+        <table class="table table-hover">
+            <thead>
+                <tr>
+                    @foreach (var (sort, title) in columns)
+                    {
+                        var isSorted = sort == query.Sort;
+                        <th scope="col" aria-sort="@(!isSorted ? null : query.Descending ? "descending" : "ascending")">
+                            <a href="@Address(sort, isSorted && !query.Descending, page: 1)">@title</a>
+                        </th>
+                    }
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var employee in employees.Items)
+                {
+                    <tr>
+                        <td>@employee.EmployeeNumber</td>
+                        <td><a asp-action="Details" asp-route-id="@employee.Id">@employee.Name</a></td>
+                        <td>@employee.Department</td>
+                        <td>@employee.Position</td>
+                        <td><partial name="_EmployeeStatus" model="employee.Status" /></td>
+                        <td class="text-nowrap">@employee.HireDate.ToShortText()</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <nav class="pager" aria-label="Pages">
+        <span>Showing @employees.FirstRow to @employees.LastRow of @employees.TotalCount @(employees.TotalCount == 1 ? "employee" : "employees")</span>
+        @if (employees.PageCount > 1)
+        {
+            <div>
+                @if (employees.Page > 1)
+                {
+                    <a class="btn btn-outline-secondary" href="@Address(query.Sort, query.Descending, employees.Page - 1)">Previous</a>
+                }
+                <span>Page @employees.Page of @employees.PageCount</span>
+                @if (employees.Page < employees.PageCount)
+                {
+                    <a class="btn btn-outline-secondary" href="@Address(query.Sort, query.Descending, employees.Page + 1)">Next</a>
+                }
+            </div>
+        }
+    </nav>
+}

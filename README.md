@@ -110,4 +110,4 @@ environment variable holds a connection string to another SQL Server.
 
 - Phase 2 (solution skeleton): complete.
 - Phase 3 (domain model, database, Identity): complete.
-- Phase 4 (core HR modules): in progress. Done: audit log, error handling, sign-in and passwords, permissions, site layout, departments, positions.
+- Phase 4 (core HR modules): in progress. Done: audit log, error handling, sign-in and passwords, permissions, site layout, departments, positions, employee list and profile.

@@ -51,8 +51,9 @@
                             <dd>@profile.Manager</dd>
                         }
                         <dt>Hire date</dt>
-                        <dd>@profile.HireDate.ToString("d MMMM yyyy", System.Globalization.CultureInfo.InvariantCulture)</dd>
+                        <dd>@profile.HireDate.ToText()</dd>
                     </dl>
+                    <a class="btn btn-outline-secondary mt-3" asp-controller="MyProfile" asp-action="Index">View my profile</a>
                 </div>
             </section>
         </div>

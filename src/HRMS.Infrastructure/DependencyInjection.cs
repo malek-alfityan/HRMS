@@ -1,5 +1,6 @@
 using HRMS.Application.Audit.Contracts;
 using HRMS.Application.Common;
+using HRMS.Application.Employees;
 using HRMS.Application.Employees.Contracts;
 using HRMS.Application.Identity;
 using HRMS.Application.Organization;
@@ -41,6 +42,7 @@ public static class DependencyInjection
         services.AddScoped<EmployeeAccess>();
         services.AddScoped<IEmployeeAccess>(provider => provider.GetRequiredService<EmployeeAccess>());
         services.AddScoped<IEmployeeSummaries, EmployeeSummaries>();
+        services.AddScoped<IEmployeeDirectory, EmployeeDirectory>();
         services.AddScoped<IDepartmentService, DepartmentService>();
         services.AddScoped<IPositionService, PositionService>();
         services.AddScoped<AuditingSaveChangesInterceptor>();

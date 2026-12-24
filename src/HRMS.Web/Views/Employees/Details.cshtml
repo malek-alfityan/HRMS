@@ -1,0 +1,7 @@
+@model HRMS.Application.Employees.EmployeeProfile
+@{
+    ViewData["Title"] = $"{Model.FirstName} {Model.LastName}";
+}
+
+<a class="back-link" asp-action="Index">Back to employees</a>
+<partial name="_EmployeeProfile" />

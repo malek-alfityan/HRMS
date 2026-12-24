@@ -61,7 +61,17 @@ else
                                 @department.Manager
                             }
                         </td>
-                        <td>@department.EmployeeCount</td>
+                        <td>
+                            @if (department.EmployeeCount == 0)
+                            {
+                                @department.EmployeeCount
+                            }
+                            else
+                            {
+                                <a asp-controller="Employees" asp-action="Index" asp-route-departmentId="@department.Id"
+                                   aria-label="View the @department.EmployeeCount employees of @department.Name">@department.EmployeeCount</a>
+                            }
+                        </td>
                         <td>@department.MaxLeavePercent%</td>
                         <td>
                             <span class="status @(department.IsActive ? "status-active" : "")">@(department.IsActive ? "Active" : "Inactive")</span>

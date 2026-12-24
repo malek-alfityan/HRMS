@@ -23,7 +23,7 @@ public static class SiteMenu
     private static readonly MenuItem[] Items =
     [
         new("People", "Employees", "Search and view employee records", "Employees",
-            Permissions.ViewAllEmployees, Permissions.ViewDirectReports) { IsReady = false },
+            Permissions.ViewAllEmployees, Permissions.ViewDirectReports),
         new("Organization", "Departments", "Manage departments and their managers", "Departments",
             Permissions.ManageOrganization),
         new("Organization", "Positions", "Manage job titles and grades", "Positions",

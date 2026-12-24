@@ -1,0 +1,12 @@
+@using HRMS.Domain.Employees
+@model EmploymentStatus
+@{
+    var color = Model switch
+    {
+        EmploymentStatus.Active => "status-active",
+        EmploymentStatus.Probation => "status-probation",
+        EmploymentStatus.Suspended => "status-suspended",
+        _ => "",
+    };
+}
+<span class="status @color">@Model.ToText()</span>

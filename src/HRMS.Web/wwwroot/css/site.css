@@ -81,6 +81,8 @@ a:hover { text-decoration: underline; }
 .filters { display: flex; flex-wrap: wrap; gap: .625rem; margin-bottom: 1rem; }
 .filters .form-control { flex: 1 1 260px; width: auto; }
 .filters .form-select { flex: 0 1 auto; width: auto; }
+.pager { display: flex; flex-wrap: wrap; gap: .75rem 1rem; justify-content: space-between; align-items: center; margin-top: 1rem; color: var(--hrms-muted); }
+.pager > div { display: flex; align-items: center; gap: .75rem; }
 .empty { padding: 2rem 1rem; border: 1px solid var(--hrms-line); border-radius: .5rem; color: var(--hrms-muted); text-align: center; }
 
 /* Tables */
@@ -89,6 +91,9 @@ a:hover { text-decoration: underline; }
 .table > :not(caption) > * > * { padding: .7rem .875rem; }
 .table a { font-weight: 600; }
 .table > tbody > tr:last-child > * { border-bottom: 0; }
+.table thead a { color: inherit; }
+.table th[aria-sort]::after { content: " \2191"; }
+.table th[aria-sort="descending"]::after { content: " \2193"; }
 .table-box { border: 1px solid var(--hrms-line); border-radius: .5rem; overflow-x: auto; }
 
 /* Employment and record statuses. These colors are used for nothing else. */
@@ -105,6 +110,10 @@ a:hover { text-decoration: underline; }
 .details { display: grid; grid-template-columns: minmax(7rem, 2fr) 3fr; gap: .7rem 1.125rem; margin: 0; }
 .details dt { font-weight: 400; color: var(--hrms-muted); }
 .details dd { margin: 0; overflow-wrap: anywhere; }
+.profile-head { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; margin-bottom: 1.25rem; }
+.profile-head p { margin: .375rem 0 0; color: var(--hrms-muted); }
+.profile-head .status { margin-left: .5rem; }
+.avatar { display: flex; align-items: center; justify-content: center; width: 72px; height: 72px; border-radius: 50%; background: var(--hrms-tint); color: var(--hrms-action); font-size: 1.5rem; font-weight: 700; text-transform: uppercase; }
 .link-list { list-style: none; margin: 0; padding: 0; }
 .link-list li { border-top: 1px solid var(--hrms-line); padding: .875rem 0; }
 .link-list li:last-child { padding-bottom: 0; }

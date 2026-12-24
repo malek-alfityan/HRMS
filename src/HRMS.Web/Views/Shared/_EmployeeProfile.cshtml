@@ -1,0 +1,104 @@
+@model HRMS.Application.Employees.EmployeeProfile
+@* The record itself, the same for HR and for the employee. What each may see is decided by IEmployeeDirectory. *@
+<div class="profile-head">
+    <span class="avatar" aria-hidden="true">@Model.FirstName[0]@Model.LastName[0]</span>
+    <div>
+        <h1>@Model.FirstName @Model.LastName</h1>
+        <p>@Model.EmployeeNumber, @Model.Position <partial name="_EmployeeStatus" model="Model.Status" /></p>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-xl-7">
+        <section class="card">
+            <div class="card-body">
+                <h2>Employment</h2>
+                <dl class="details">
+                    <dt>Department</dt>
+                    <dd>@Model.Department</dd>
+                    <dt>Position</dt>
+                    <dd>@Model.Position</dd>
+                    <dt>Direct manager</dt>
+                    <dd>@(Model.Manager ?? "Not assigned")</dd>
+                    <dt>Employment type</dt>
+                    <dd>@Model.EmploymentType.ToText()</dd>
+                    <dt>Hire date</dt>
+                    <dd>@Model.HireDate.ToText()</dd>
+                    @if (Model.ContractEndDate is { } contractEndDate)
+                    {
+                        <dt>Contract end date</dt>
+                        <dd>@contractEndDate.ToText()</dd>
+                    }
+                    @if (Model.SuspensionReason is not null)
+                    {
+                        <dt>Suspension reason</dt>
+                        <dd>@Model.SuspensionReason</dd>
+                    }
+                    @if (Model.EndDate is { } endDate)
+                    {
+                        <dt>Last working day</dt>
+                        <dd>@endDate.ToText()</dd>
+                    }
+                    @if (Model.TerminationReason is { } terminationReason)
+                    {
+                        <dt>Reason for leaving</dt>
+                        <dd>@terminationReason.ToText()</dd>
+                    }
+                    @if (Model.TerminationNote is not null)
+                    {
+                        <dt>Note</dt>
+                        <dd>@Model.TerminationNote</dd>
+                    }
+                </dl>
+            </div>
+        </section>
+    </div>
+    <div class="col-xl-5">
+        <section class="card">
+            <div class="card-body">
+                <h2>Contact</h2>
+                <dl class="details">
+                    @if (Model.FirstNameAr is not null || Model.LastNameAr is not null)
+                    {
+                        <dt>Arabic name</dt>
+                        <dd><bdi lang="ar">@Model.FirstNameAr @Model.LastNameAr</bdi></dd>
+                    }
+                    <dt>Work email</dt>
+                    <dd>@Model.WorkEmail</dd>
+                    <dt>Phone</dt>
+                    <dd>@(Model.Phone ?? "Not provided")</dd>
+                    <dt>Work location</dt>
+                    <dd>@(Model.WorkLocation ?? "Not provided")</dd>
+                </dl>
+            </div>
+        </section>
+    </div>
+    <div class="col-12">
+        <h2>Employment history</h2>
+        <div class="table-box">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th scope="col">Change</th>
+                        <th scope="col">Department</th>
+                        <th scope="col">Position</th>
+                        <th scope="col">From</th>
+                        <th scope="col">To</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var period in Model.History)
+                    {
+                        <tr>
+                            <td>@period.Change.ToText()</td>
+                            <td>@period.Department</td>
+                            <td>@period.Position</td>
+                            <td class="text-nowrap">@period.From.ToShortText()</td>
+                            <td class="text-nowrap">@(period.To?.ToShortText() ?? "Current")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
