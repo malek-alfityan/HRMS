@@ -1,6 +1,7 @@
 using HRMS.Application;
 using HRMS.Application.Audit.Contracts;
 using HRMS.Application.Common;
+using HRMS.Application.Identity.Contracts;
 using HRMS.Infrastructure;
 using HRMS.Infrastructure.Persistence.Seeding;
 using HRMS.Web.Security;
@@ -42,8 +43,14 @@ builder.Services.AddControllersWithViews(options =>
 builder.Services.AddAntiforgery(options => options.Cookie.SecurePolicy = CookieSecurePolicy.Always);
 
 // Closed by default: every page needs a signed-in user unless it is marked [AllowAnonymous].
-builder.Services.AddAuthorizationBuilder()
+var authorization = builder.Services.AddAuthorizationBuilder()
     .SetFallbackPolicy(new AuthorizationPolicyBuilder().RequireAuthenticatedUser().Build());
+
+// One policy per permission, used as [Authorize(Policy = Permissions.EditEmployees)].
+foreach (var permission in Permissions.All)
+{
+    authorization.AddPolicy(permission, policy => policy.RequireRole(Permissions.RolesWith(permission)));
+}
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<ICurrentUser, HttpCurrentUser>();
 builder.Services.AddScoped<IAuditContext, HttpAuditContext>();

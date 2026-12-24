@@ -1,0 +1,34 @@
+# 0002: Roles and permissions
+
+Status: accepted (Phase 4)
+
+## Decision
+
+- A user has exactly one role. Pages ask for a permission, not a role:
+  `[Authorize(Policy = Permissions.EditEmployees)]`.
+- The matrix lives in `HRMS.Application/Identity/Contracts/Permissions.cs` and is checked cell by cell in the unit tests.
+- The role answers "may this user open this page?". A second check answers "may they see this record?":
+  `EmployeeAccess` limits every employee query to the user's scope.
+- A record outside the scope answers 404, not 403, so ids cannot be guessed.
+- Hiding a button is only for convenience. The server always checks.
+
+## Matrix
+
+| Action | Admin | HR Manager | HR Officer | Dept. Manager | Employee | Auditor |
+| --- | --- | --- | --- | --- | --- | --- |
+| Manage users and roles | Yes | - | - | - | - | - |
+| Add and edit employees | - | Yes | Yes | - | - | - |
+| Delete and restore employees | - | Yes | - | - | - | - |
+| View employees | - (accounts only) | All | All | Self and direct reports | Self | All, read-only |
+| Manage departments and positions | - | Yes | - | - | - | - |
+| Leave types and policies (Phase 5) | - | Yes | - | - | - | - |
+| Request leave (Phase 5) | - | Yes | Yes | Yes | Yes | - |
+| Approve leave (Phase 5) | - | Yes | Yes | Direct reports | - | - |
+| Correct attendance (Phase 5) | - | Yes | Yes | - | - | - |
+| View reports (Phase 6) | - | Yes | Employees and attendance | Direct reports | - | Yes |
+| View audit log (Phase 6) | Yes | HR actions only | - | - | - | Yes |
+
+## Why
+
+- Separation of duties: the Admin runs the system but does not see or change HR data.
+- "Dept. Manager" means the employees who report directly to that person, not the whole department.

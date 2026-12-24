@@ -1,0 +1,44 @@
+namespace HRMS.Application.Identity.Contracts;
+
+/// <summary>
+/// What each role may do: the approved role-permission matrix, in one place.
+/// Pages ask for a permission, never for a role, so a change to the matrix is a change to this file only.
+/// Rows for attendance, leave, reports and the audit log are added with their features.
+/// </summary>
+public static class Permissions
+{
+    public const string ManageUsers = "Users.Manage";
+
+    /// <summary>Open the employee pages. Which employees appear there is decided by the two permissions below.</summary>
+    public const string ViewEmployees = "Employees.View";
+
+    /// <summary>See every employee. Without it a user sees only their own record.</summary>
+    public const string ViewAllEmployees = "Employees.ViewAll";
+
+    /// <summary>See the employees who report directly to this user, besides their own record.</summary>
+    public const string ViewDirectReports = "Employees.ViewDirectReports";
+
+    public const string EditEmployees = "Employees.Edit";
+
+    /// <summary>Delete and restore.</summary>
+    public const string DeleteEmployees = "Employees.Delete";
+
+    /// <summary>Departments and positions.</summary>
+    public const string ManageOrganization = "Organization.Manage";
+
+    private static readonly Dictionary<string, string[]> RolesByPermission = new()
+    {
+        [ManageUsers] = [Roles.SystemAdministrator],
+        [ViewEmployees] = [Roles.HRManager, Roles.HROfficer, Roles.DepartmentManager, Roles.Employee, Roles.Auditor],
+        [ViewAllEmployees] = [Roles.HRManager, Roles.HROfficer, Roles.Auditor],
+        [ViewDirectReports] = [Roles.DepartmentManager],
+        [EditEmployees] = [Roles.HRManager, Roles.HROfficer],
+        [DeleteEmployees] = [Roles.HRManager],
+        [ManageOrganization] = [Roles.HRManager],
+    };
+
+    public static IReadOnlyCollection<string> All => RolesByPermission.Keys;
+
+    /// <summary>The roles that have this permission. An unknown permission is a mistake in the code, so it throws.</summary>
+    public static IReadOnlyList<string> RolesWith(string permission) => RolesByPermission[permission];
+}

@@ -1,7 +1,10 @@
 using HRMS.Application.Audit.Contracts;
 using HRMS.Application.Common;
+using HRMS.Application.Employees.Contracts;
 using HRMS.Application.Identity;
+using HRMS.Domain.Audit;
 using HRMS.Infrastructure.Audit;
+using HRMS.Infrastructure.Employees;
 using HRMS.Infrastructure.Identity;
 using HRMS.Infrastructure.Persistence;
 using HRMS.Infrastructure.Persistence.Interceptors;
@@ -28,6 +31,8 @@ public static class DependencyInjection
         services.AddSingleton(TimeProvider.System);
         services.AddSingleton<IExceptionTranslator, ExceptionTranslator>();
         services.AddScoped<IAuditLogger, AuditLogger>();
+        services.AddScoped<EmployeeAccess>();
+        services.AddScoped<IEmployeeAccess>(provider => provider.GetRequiredService<EmployeeAccess>());
         services.AddScoped<AuditingSaveChangesInterceptor>();
 
         services.AddDbContext<HrmsDbContext>((serviceProvider, options) => options
@@ -73,11 +78,25 @@ public static class DependencyInjection
             options.LoginPath = "/Account/Login";
 
             // Answer with a real 403 instead of a redirect; the error page explains it to the user.
-            options.Events.OnRedirectToAccessDenied = context =>
+            options.Events.OnRedirectToAccessDenied = async context =>
             {
                 context.Response.StatusCode = StatusCodes.Status403Forbidden;
-                return Task.CompletedTask;
+                await RecordAccessDeniedAsync(context.HttpContext);
             };
         });
+    }
+
+    private static Task RecordAccessDeniedAsync(HttpContext context)
+    {
+        var path = context.Request.Path.ToString();
+        var services = context.RequestServices;
+
+        return services.GetRequiredService<IAuditLogger>().RecordAsync(
+            "Auth.AccessDenied",
+            "Page",
+            path.Length <= AuditLog.EntityIdMaxLength ? path : path[..AuditLog.EntityIdMaxLength],
+            services.GetRequiredService<ICurrentUser>().UserId,
+            AuditOutcome.Failure,
+            context.RequestAborted);
     }
 }

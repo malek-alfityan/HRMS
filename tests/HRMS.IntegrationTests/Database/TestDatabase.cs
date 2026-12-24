@@ -61,6 +61,8 @@ public sealed class TestDatabase : IAsyncLifetime
     private sealed class TestCurrentUser : ICurrentUser
     {
         public string? UserId => TestUserId;
+
+        public bool HasPermission(string permission) => false;
     }
 
     private sealed class TestAuditContext : IAuditContext

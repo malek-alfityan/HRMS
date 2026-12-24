@@ -1,29 +1,19 @@
 using System.Net;
-using System.Text.RegularExpressions;
 
 using HRMS.Application.Common;
 using HRMS.Domain.Audit;
 using HRMS.Infrastructure.Identity;
 using HRMS.IntegrationTests.Database;
 
-using Microsoft.AspNetCore.Hosting;
-using Microsoft.AspNetCore.Identity;
-using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.DependencyInjection;
 
 namespace HRMS.IntegrationTests.Web;
 
 /// <summary>Signs in through the real pages, with cookies and anti-forgery tokens, like a browser does.</summary>
 [Collection(DatabaseCollection.Name)]
-public sealed partial class AccountTests(TestDatabase database) : IDisposable
+public class AccountTests(TestDatabase database) : WebTest
 {
-    private const string Password = "Correct_Pass1!";
     private const string NewPassword = "Another_Pass2!";
-
-    private readonly WebApp _app = new();
-
-    public void Dispose() => _app.Dispose();
 
     [DatabaseTheory]
     [InlineData("/")]
@@ -178,22 +168,6 @@ public sealed partial class AccountTests(TestDatabase database) : IDisposable
         Assert.Equal("Auth.PasswordChangeFailed", (await LogsOfAsync(user))[^1].Action);
     }
 
-    private HttpClient NewClient() => _app.CreateClient(new WebApplicationFactoryClientOptions
-    {
-        BaseAddress = new Uri("https://localhost"), // The login cookie is sent over HTTPS only.
-        AllowAutoRedirect = false,
-    });
-
-    private async Task<ApplicationUser> AddUserAsync(bool mustChangePassword = false)
-    {
-        using var scope = _app.Services.CreateScope();
-        var userManager = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
-        var email = $"{Guid.NewGuid():N}@test.local";
-        var user = new ApplicationUser { UserName = email, Email = email, MustChangePassword = mustChangePassword };
-        Assert.True((await userManager.CreateAsync(user, Password)).Succeeded);
-        return user;
-    }
-
     private async Task<List<AuditLog>> LogsOfAsync(ApplicationUser user)
     {
         await using var db = database.CreateContext();
@@ -203,14 +177,6 @@ public sealed partial class AccountTests(TestDatabase database) : IDisposable
             .ToListAsync();
     }
 
-    private static Task<HttpResponseMessage> SignInAsync(HttpClient client, string email, string password, string? returnUrl = null) =>
-        PostFormAsync(client, "/Account/Login", "/Account/Login", new()
-        {
-            ["Email"] = email,
-            ["Password"] = password,
-            ["ReturnUrl"] = returnUrl ?? string.Empty,
-        });
-
     private static Task<HttpResponseMessage> ChangePasswordAsync(HttpClient client, string current, string next) =>
         PostFormAsync(client, "/Account/ChangePassword", "/Account/ChangePassword", new()
         {
@@ -218,28 +184,4 @@ public sealed partial class AccountTests(TestDatabase database) : IDisposable
             ["NewPassword"] = next,
             ["ConfirmPassword"] = next,
         });
-
-    /// <summary>Opens the page, takes its anti-forgery token, then posts the form.</summary>
-    private static async Task<HttpResponseMessage> PostFormAsync(
-        HttpClient client, string pageUrl, string postUrl, Dictionary<string, string> fields)
-    {
-        var page = await client.GetStringAsync(pageUrl);
-        fields["__RequestVerificationToken"] = TokenPattern().Match(page).Groups[1].Value;
-        return await client.PostAsync(postUrl, new FormUrlEncodedContent(fields));
-    }
-
-    private static async Task<string> HtmlAsync(HttpResponseMessage response) =>
-        WebUtility.HtmlDecode(await response.Content.ReadAsStringAsync());
-
-    [GeneratedRegex("name=\"__RequestVerificationToken\" type=\"hidden\" value=\"([^\"]+)\"")]
-    private static partial Regex TokenPattern();
-
-    private sealed class WebApp : WebApplicationFactory<Program>
-    {
-        protected override void ConfigureWebHost(IWebHostBuilder builder)
-        {
-            builder.UseEnvironment("Testing"); // Not Development, so no sample data is written.
-            builder.UseSetting("ConnectionStrings:Hrms", TestDatabase.ConnectionString);
-        }
-    }
 }

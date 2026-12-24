@@ -81,6 +81,11 @@ Test accounts (all use the `Seed:DevPassword` password):
 - A failed sign-in always shows the same message. The real reason is in `AuditLogs` (`Auth.*` actions).
 - An account with `MustChangePassword = 1` can open only the change-password page until it picks a new password.
 
+## Permissions
+
+Pages ask for a permission, never a role. The matrix and the reasons are in
+`docs/decisions/0002-roles-and-permissions.md`. `EmployeeAccess` also limits which employee records a user sees.
+
 ## Error handling
 
 - Messages are in English for now; the Arabic version comes with the localization phase.
@@ -105,4 +110,4 @@ environment variable holds a connection string to another SQL Server.
 
 - Phase 2 (solution skeleton): complete.
 - Phase 3 (domain model, database, Identity): complete.
-- Phase 4 (core HR modules): in progress. Done: audit log, error handling, sign-in and passwords.
+- Phase 4 (core HR modules): in progress. Done: audit log, error handling, sign-in and passwords, permissions.

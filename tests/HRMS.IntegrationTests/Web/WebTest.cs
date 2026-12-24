@@ -1,0 +1,88 @@
+using System.Net;
+using System.Text.RegularExpressions;
+
+using HRMS.Infrastructure.Identity;
+using HRMS.IntegrationTests.Database;
+
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace HRMS.IntegrationTests.Web;
+
+/// <summary>Base for tests that use the site like a browser does: real pages, cookies and anti-forgery tokens.</summary>
+public abstract partial class WebTest : IDisposable
+{
+    protected const string Password = "Correct_Pass1!";
+
+    private readonly WebApp _app = new();
+
+    public void Dispose()
+    {
+        _app.Dispose();
+        GC.SuppressFinalize(this);
+    }
+
+    protected HttpClient NewClient() => _app.CreateClient(new WebApplicationFactoryClientOptions
+    {
+        BaseAddress = new Uri("https://localhost"), // The login cookie is sent over HTTPS only.
+        AllowAutoRedirect = false,
+    });
+
+    protected async Task<ApplicationUser> AddUserAsync(string? role = null, bool mustChangePassword = false)
+    {
+        using var scope = _app.Services.CreateScope();
+        var userManager = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
+        var email = $"{Guid.NewGuid():N}@test.local";
+        var user = new ApplicationUser { UserName = email, Email = email, MustChangePassword = mustChangePassword };
+        Assert.True((await userManager.CreateAsync(user, Password)).Succeeded);
+
+        if (role is not null)
+        {
+            var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
+            if (!await roleManager.RoleExistsAsync(role))
+            {
+                Assert.True((await roleManager.CreateAsync(new IdentityRole(role))).Succeeded);
+            }
+
+            Assert.True((await userManager.AddToRoleAsync(user, role)).Succeeded);
+        }
+
+        return user;
+    }
+
+    protected static Task<HttpResponseMessage> SignInAsync(HttpClient client, string email, string password, string? returnUrl = null) =>
+        PostFormAsync(client, "/Account/Login", "/Account/Login", new()
+        {
+            ["Email"] = email,
+            ["Password"] = password,
+            ["ReturnUrl"] = returnUrl ?? string.Empty,
+        });
+
+    /// <summary>Opens the page, takes its anti-forgery token, then posts the form.</summary>
+    protected static async Task<HttpResponseMessage> PostFormAsync(
+        HttpClient client, string pageUrl, string postUrl, Dictionary<string, string> fields)
+    {
+        var page = await client.GetStringAsync(pageUrl);
+        fields["__RequestVerificationToken"] = TokenPattern().Match(page).Groups[1].Value;
+        return await client.PostAsync(postUrl, new FormUrlEncodedContent(fields));
+    }
+
+    protected static async Task<string> HtmlAsync(HttpResponseMessage response) =>
+        WebUtility.HtmlDecode(await response.Content.ReadAsStringAsync());
+
+    [GeneratedRegex("name=\"__RequestVerificationToken\" type=\"hidden\" value=\"([^\"]+)\"")]
+    private static partial Regex TokenPattern();
+
+    private sealed class WebApp : WebApplicationFactory<Program>
+    {
+        protected override void ConfigureWebHost(IWebHostBuilder builder)
+        {
+            builder.UseEnvironment("Testing"); // Not Development, so no sample data is written.
+            builder.UseSetting("ConnectionStrings:Hrms", TestDatabase.ConnectionString);
+            builder.ConfigureServices(services =>
+                services.AddControllers().AddApplicationPart(typeof(WebTest).Assembly)); // The test controllers.
+        }
+    }
+}

@@ -7,7 +7,7 @@ using Microsoft.EntityFrameworkCore;
 namespace HRMS.Infrastructure.Persistence;
 
 /// <summary>Recognizes business rule errors and the two database errors a user can fix; everything else is unexpected.</summary>
-public sealed class ExceptionTranslator : IExceptionTranslator
+internal sealed class ExceptionTranslator : IExceptionTranslator
 {
     // SQL Server error numbers for a broken unique index and a broken unique constraint.
     private const int DuplicateIndexKey = 2601;

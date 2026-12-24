@@ -1,0 +1,26 @@
+using HRMS.Application.Identity.Contracts;
+
+namespace HRMS.UnitTests.Identity;
+
+public class PermissionsTests
+{
+    // The approved matrix, written out again on purpose: a change by mistake in Permissions.cs fails here.
+    [Theory]
+    [InlineData(Permissions.ManageUsers, Roles.SystemAdministrator)]
+    [InlineData(Permissions.ViewEmployees, Roles.HRManager, Roles.HROfficer, Roles.DepartmentManager, Roles.Employee, Roles.Auditor)]
+    [InlineData(Permissions.ViewAllEmployees, Roles.HRManager, Roles.HROfficer, Roles.Auditor)]
+    [InlineData(Permissions.ViewDirectReports, Roles.DepartmentManager)]
+    [InlineData(Permissions.EditEmployees, Roles.HRManager, Roles.HROfficer)]
+    [InlineData(Permissions.DeleteEmployees, Roles.HRManager)]
+    [InlineData(Permissions.ManageOrganization, Roles.HRManager)]
+    public void Matrix_IsAsApproved(string permission, params string[] expectedRoles)
+    {
+        Assert.Equal(expectedRoles.Order(), Permissions.RolesWith(permission).Order());
+    }
+
+    [Fact]
+    public void EveryPermission_IsCoveredByTheMatrixTest()
+    {
+        Assert.Equal(7, Permissions.All.Count);
+    }
+}

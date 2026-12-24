@@ -8,4 +8,7 @@ public interface ICurrentUser
 {
     /// <summary>The Identity user id, or null when nobody is signed in (for example during seeding).</summary>
     string? UserId { get; }
+
+    /// <summary>Whether the user's role has this permission (see Permissions). False when nobody is signed in.</summary>
+    bool HasPermission(string permission);
 }
