@@ -1,0 +1,10 @@
+@model ChangeRoleViewModel
+<form asp-action="ChangeRole" asp-route-id="@ViewContext.RouteData.Values["id"]" method="post">
+    <label asp-for="Role" class="form-label"></label>
+    <select asp-for="Role" class="form-select" aria-describedby="role-help">
+        <partial name="_RoleOptions" model="Model.Role" />
+    </select>
+    <span asp-validation-for="Role" class="field-error"></span>
+    <div id="role-help" class="form-text">Each account has one role. The user has to sign in again after a change.</div>
+    <button type="submit" class="btn btn-primary mt-3">Save role</button>
+</form>

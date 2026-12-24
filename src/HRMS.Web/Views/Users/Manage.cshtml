@@ -1,0 +1,82 @@
+@using HRMS.Application.Common
+@using HRMS.Application.Identity.Contracts
+@model HRMS.Application.Identity.AccountDetails
+@{
+    ViewData["Title"] = "Manage account";
+}
+
+<a class="back-link" asp-action="Index">Back to user accounts</a>
+<div class="page-head">
+    <div>
+        <h1 class="text-break">@Model.Email</h1>
+        <p>
+            @(Model.EmployeeName is null ? "Not linked to an employee" : $"{Model.EmployeeName}, {Model.EmployeeNumber}")
+            <partial name="_AccountStatus" model="Model.IsDisabled" />
+        </p>
+    </div>
+</div>
+
+<div class="form-page">
+    <partial name="_FormErrors" />
+
+    @if (Model.IsOwn)
+    {
+        <div class="alert alert-info">@UserMessages.OwnAccountChange</div>
+    }
+    else
+    {
+        @if (Model.IsBlockedByEmployee)
+        {
+            <div class="alert alert-warning">Nobody can sign in with this account at the moment because of the employee record. For more information, contact Human Resources.</div>
+        }
+
+        <section class="card">
+            <div class="card-body">
+                <h2>Role</h2>
+                <partial name="_RoleForm" model="new ChangeRoleViewModel { Role = Model.Role ?? string.Empty }" />
+            </div>
+        </section>
+
+        <section class="card mt-4">
+            <div class="card-body">
+                <h2>Reset password</h2>
+                <partial name="_ResetPasswordForm" model="new ResetPasswordViewModel()" />
+            </div>
+        </section>
+
+        @if (Model.CanBeLinkedAgain)
+        {
+            <section class="card mt-4">
+                <div class="card-body">
+                    <h2>Link to a new employee record</h2>
+                    <p>Use this when the employee has returned to the company. The account keeps the role shown above, so review it first.</p>
+                    <partial name="_LinkForm" model="new LinkAccountViewModel()" />
+                </div>
+            </section>
+        }
+
+        <section class="card mt-4">
+            <div class="card-body">
+                <h2>Access</h2>
+                @if (Model.IsDisabled)
+                {
+                    <p>This account is disabled, so nobody can sign in with it. After you enable it, the user signs in with the same password.</p>
+                    <form asp-action="Enable" asp-route-id="@Model.Id" method="post">
+                        <button type="submit" class="btn btn-primary">Enable account</button>
+                    </form>
+                }
+                else
+                {
+                    <p>A disabled account cannot sign in. The employee record is not affected, and you can enable the account again.</p>
+                    <form asp-action="Disable" asp-route-id="@Model.Id" method="post">
+                        <button type="submit" class="btn btn-danger">Disable account</button>
+                    </form>
+                }
+            </div>
+        </section>
+    }
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

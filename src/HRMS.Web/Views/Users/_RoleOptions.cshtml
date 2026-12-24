@@ -1,0 +1,6 @@
+@using HRMS.Application.Identity.Contracts
+@model string
+@foreach (var role in Roles.All)
+{
+    <option value="@role" selected="@(role == Model)">@Roles.DisplayName(role)</option>
+}

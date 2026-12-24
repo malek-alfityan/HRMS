@@ -16,6 +16,11 @@ public static class Roles
     public static IReadOnlyList<string> All { get; } =
         [SystemAdministrator, HRManager, HROfficer, DepartmentManager, Employee, Auditor];
 
+    /// <summary>
+    /// These two only use the system. The pages of every other role need the employee record of the user.
+    /// </summary>
+    public static bool CanHaveNoEmployee(string role) => role is SystemAdministrator or Auditor;
+
     /// <summary>The role as shown to users, for example "HR Manager".</summary>
     public static string DisplayName(string role) => role switch
     {

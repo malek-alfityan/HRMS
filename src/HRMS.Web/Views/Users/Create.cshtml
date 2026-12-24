@@ -1,0 +1,56 @@
+@model AccountCreateViewModel
+@{
+    ViewData["Title"] = "Create account";
+}
+
+<a class="back-link" asp-action="Index">Back to user accounts</a>
+<div class="page-head">
+    <h1>Create account</h1>
+</div>
+
+<form class="form-page" asp-action="Create" method="post">
+    <partial name="_FormErrors" />
+    <section class="card">
+        <div class="card-body">
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label asp-for="EmployeeId" class="form-label"></label>
+                    <select asp-for="EmployeeId" class="form-select" aria-describedby="employee-help">
+                        <option value="">No linked employee</option>
+                        <partial name="_EmployeeOptions" model="Model.EmployeeId" />
+                    </select>
+                    <span asp-validation-for="EmployeeId" class="field-error"></span>
+                    <div id="employee-help" class="form-text">Lists employees who do not have an account yet.</div>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="Role" class="form-label"></label>
+                    <select asp-for="Role" class="form-select">
+                        <option value="">Choose a role</option>
+                        <partial name="_RoleOptions" model="Model.Role" />
+                    </select>
+                    <span asp-validation-for="Role" class="field-error"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="Email" class="form-label"></label>
+                    <input asp-for="Email" class="form-control" autocomplete="off" />
+                    <span asp-validation-for="Email" class="field-error"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="TemporaryPassword" class="form-label"></label>
+                    <input asp-for="TemporaryPassword" class="form-control" autocomplete="new-password" aria-describedby="password-help" />
+                    <span asp-validation-for="TemporaryPassword" class="field-error"></span>
+                    <div id="password-help" class="form-text">At least 8 characters, with an uppercase letter, a lowercase letter, a number and a symbol. The user must choose a new password at the first sign-in.</div>
+                </div>
+            </div>
+        </div>
+    </section>
+    <div class="form-actions">
+        <button type="submit" class="btn btn-primary">Create account</button>
+        <a class="btn btn-outline-secondary" asp-action="Index">Cancel</a>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/account-email.js" asp-append-version="true"></script>
+}

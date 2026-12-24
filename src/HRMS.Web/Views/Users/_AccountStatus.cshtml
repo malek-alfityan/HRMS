@@ -1,0 +1,3 @@
+@model bool
+@* The model says whether the account is disabled. *@
+<span class="status @(Model ? "" : "status-active")">@(Model ? "Disabled" : "Active")</span>

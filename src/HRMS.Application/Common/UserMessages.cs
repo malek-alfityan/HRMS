@@ -127,6 +127,42 @@ public static class UserMessages
 
     public const string PhotoNotSupported = "The photo must be a JPG or PNG image.";
 
+    public const string AccountCreated = "The account has been created.";
+
+    public const string AccountRoleChanged = "The role has been changed.";
+
+    public const string AccountPasswordReset = "The password has been reset.";
+
+    public const string AccountDisabled = "The account has been disabled.";
+
+    public const string AccountEnabled = "The account has been enabled.";
+
+    public const string AccountLinked = "The account has been linked to the new employee record.";
+
+    public const string AccountEmailInUse =
+        "An account with this email already exists. If the employee has returned to the company, open that account and link it to the new employee record.";
+
+    public const string AccountEmailNotValid = "Please enter a valid email address.";
+
+    public const string AccountRoleNotAvailable = "Please choose a role from the list.";
+
+    public const string AccountNeedsEmployee =
+        "Please choose an employee. Only a System Administrator or an Auditor can have an account without one.";
+
+    public const string AccountRoleNeedsEmployee =
+        "This account has no linked employee, so its role can only be System Administrator or Auditor.";
+
+    public const string AccountEmployeeNotAvailable =
+        "This employee is not available. Please choose a current employee who has no account.";
+
+    public const string AccountLinkNotAllowed =
+        "This account can be linked to another record only after the service of its current employee has ended.";
+
+    public const string OwnAccountChange =
+        "You cannot manage your own account here. To change your password, use Change password in the menu.";
+
+    public const string LastAdministrator = "The system needs at least one active System Administrator.";
+
     public const string UnexpectedErrorTitle = "Something went wrong";
 
     public const string UnexpectedError =

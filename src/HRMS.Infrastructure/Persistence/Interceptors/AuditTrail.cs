@@ -2,6 +2,7 @@ using System.Text.Encodings.Web;
 using System.Text.Json;
 using System.Text.Unicode;
 
+using HRMS.Application.Audit.Contracts;
 using HRMS.Domain.Attendance;
 using HRMS.Domain.Common;
 using HRMS.Domain.Employees;
@@ -61,6 +62,10 @@ internal static class AuditTrail
         // Keeps Arabic names readable in the database instead of \u0627 codes.
         Encoder = JavaScriptEncoder.Create(UnicodeRanges.All),
     };
+
+    /// <summary>Changes described by the caller, in the same form as the ones found here.</summary>
+    public static string ToJson(IEnumerable<AuditChange> changes) =>
+        JsonSerializer.Serialize(changes.ToDictionary(c => c.Field, c => new FieldChange(c.Old, c.New)), JsonOptions);
 
     /// <summary>Call it before saving, while EF still knows the old values.</summary>
     public static List<AuditDraft> Collect(ChangeTracker changeTracker)

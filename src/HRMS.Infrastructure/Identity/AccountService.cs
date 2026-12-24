@@ -14,8 +14,6 @@ internal sealed class AccountService(
     IAuditLogger auditLogger)
     : IAccountService
 {
-    private const string EntityName = "User";
-
     public async Task<bool> SignInAsync(string email, string password)
     {
         var user = await userManager.FindByEmailAsync(email);
@@ -23,7 +21,7 @@ internal sealed class AccountService(
         if (user is null)
         {
             // The typed text is not stored: people sometimes type their password in the email box.
-            await auditLogger.RecordAsync("Auth.LoginFailed", EntityName, null, null, AuditOutcome.Failure);
+            await auditLogger.RecordAsync("Auth.LoginFailed", UserAudit.EntityName, null, null, AuditOutcome.Failure);
             return false;
         }
 
@@ -32,13 +30,13 @@ internal sealed class AccountService(
 
         if (result.Succeeded)
         {
-            await auditLogger.RecordAsync("Auth.LoginSucceeded", EntityName, user.Id, user.Id, AuditOutcome.Success);
+            await auditLogger.RecordAsync(UserAudit.LoginSucceeded, UserAudit.EntityName, user.Id, user.Id, AuditOutcome.Success);
             return true;
         }
 
         // The actor stays empty: a failed login does not prove who was typing.
         var action = result.IsLockedOut || result.IsNotAllowed ? "Auth.LoginBlocked" : "Auth.LoginFailed";
-        await auditLogger.RecordAsync(action, EntityName, user.Id, null, AuditOutcome.Failure);
+        await auditLogger.RecordAsync(action, UserAudit.EntityName, user.Id, null, AuditOutcome.Failure);
         return false;
     }
 
@@ -46,7 +44,7 @@ internal sealed class AccountService(
     {
         var userId = currentUser.UserId;
         await signInManager.SignOutAsync();
-        await auditLogger.RecordAsync("Auth.LoggedOut", EntityName, userId, userId, AuditOutcome.Success);
+        await auditLogger.RecordAsync("Auth.LoggedOut", UserAudit.EntityName, userId, userId, AuditOutcome.Success);
     }
 
     public async Task<IReadOnlyList<string>> ChangePasswordAsync(string currentPassword, string newPassword)
@@ -64,7 +62,7 @@ internal sealed class AccountService(
 
         if (!result.Succeeded)
         {
-            await auditLogger.RecordAsync("Auth.PasswordChangeFailed", EntityName, user.Id, user.Id, AuditOutcome.Failure);
+            await auditLogger.RecordAsync("Auth.PasswordChangeFailed", UserAudit.EntityName, user.Id, user.Id, AuditOutcome.Failure);
             return [.. result.Errors.Select(MessageFor)];
         }
 
@@ -79,7 +77,7 @@ internal sealed class AccountService(
             }
         }
 
-        await auditLogger.RecordAsync("Auth.PasswordChanged", EntityName, user.Id, user.Id, AuditOutcome.Success);
+        await auditLogger.RecordAsync("Auth.PasswordChanged", UserAudit.EntityName, user.Id, user.Id, AuditOutcome.Success);
 
         // Changing the password signs out this user's other devices; a new cookie keeps this one signed in.
         await signInManager.RefreshSignInAsync(user);

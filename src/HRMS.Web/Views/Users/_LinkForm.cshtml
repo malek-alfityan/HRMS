@@ -1,0 +1,19 @@
+@model LinkAccountViewModel
+<form asp-action="Link" asp-route-id="@ViewContext.RouteData.Values["id"]" method="post">
+    <div class="row g-3">
+        <div class="col-md-6">
+            <label asp-for="EmployeeId" class="form-label"></label>
+            <select asp-for="EmployeeId" class="form-select">
+                <option value="">Choose an employee</option>
+                <partial name="_EmployeeOptions" model="Model.EmployeeId" />
+            </select>
+            <span asp-validation-for="EmployeeId" class="field-error"></span>
+        </div>
+        <div class="col-md-6">
+            <label asp-for="LinkPassword" class="form-label"></label>
+            <input asp-for="LinkPassword" class="form-control" autocomplete="new-password" />
+            <span asp-validation-for="LinkPassword" class="field-error"></span>
+        </div>
+    </div>
+    <button type="submit" class="btn btn-outline-secondary mt-3">Link account</button>
+</form>

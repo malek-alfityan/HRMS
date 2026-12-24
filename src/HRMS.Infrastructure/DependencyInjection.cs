@@ -101,6 +101,7 @@ public static class DependencyInjection
         services.Configure<SecurityStampValidatorOptions>(options => options.ValidationInterval = TimeSpan.FromMinutes(5));
 
         services.AddScoped<IAccountService, AccountService>();
+        services.AddScoped<IUserAccounts, UserAccounts.UserAccounts>();
 
         services.ConfigureApplicationCookie(options =>
         {
@@ -131,6 +132,6 @@ public static class DependencyInjection
             path.Length <= AuditLog.EntityIdMaxLength ? path : path[..AuditLog.EntityIdMaxLength],
             services.GetRequiredService<ICurrentUser>().UserId,
             AuditOutcome.Failure,
-            context.RequestAborted);
+            cancellationToken: context.RequestAborted);
     }
 }

@@ -1,0 +1,6 @@
+@using HRMS.Application.Identity
+@model int?
+@foreach (var employee in (IReadOnlyList<AccountEmployeeOption>)ViewData["Employees"]!)
+{
+    <option value="@employee.EmployeeId" selected="@(employee.EmployeeId == Model)" data-email="@employee.WorkEmail">@employee.Name, @employee.EmployeeNumber</option>
+}

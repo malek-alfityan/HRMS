@@ -6,11 +6,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace HRMS.Web.Navigation;
 
 /// <param name="Permissions">The user needs at least one of these.</param>
-public sealed record MenuItem(string Group, string Title, string Description, string Controller, params string[] Permissions)
-{
-    /// <summary>False while the page is still being built, so the menu never leads to an error page.</summary>
-    public bool IsReady { get; init; } = true;
-}
+public sealed record MenuItem(string Group, string Title, string Description, string Controller, params string[] Permissions);
 
 public sealed record MenuLink(MenuItem Item, string Address);
 
@@ -29,7 +25,7 @@ public static class SiteMenu
         new("Organization", "Positions", "Manage job titles and grades", "Positions",
             Permissions.ManageOrganization),
         new("Administration", "User accounts", "Create accounts, assign roles, reset passwords and disable access", "Users",
-            Permissions.ManageUsers) { IsReady = false },
+            Permissions.ManageUsers),
     ];
 
     public static IEnumerable<MenuItem> ItemsFor(ICurrentUser user) =>
@@ -37,6 +33,5 @@ public static class SiteMenu
 
     public static IReadOnlyList<MenuLink> LinksFor(ICurrentUser user, IUrlHelper url) =>
         [.. ItemsFor(user)
-            .Where(item => item.IsReady)
             .Select(item => new MenuLink(item, url.Action("Index", item.Controller)!))];
 }
