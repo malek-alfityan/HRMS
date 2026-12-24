@@ -48,6 +48,9 @@ dotnet run --project src/HRMS.Web
 4. On the first run in Development, the app adds sample data: roles, work settings, leave types,
    departments, positions, employees and one test account per role. Running again adds nothing.
 
+The site runs on https://localhost:7235. Use HTTPS: the login cookie is never sent over plain HTTP.
+If the browser does not trust the certificate, run `dotnet dev-certs https --trust` once.
+
 Test accounts (all use the `Seed:DevPassword` password):
 
 | Email | Role |
@@ -70,6 +73,13 @@ Test accounts (all use the `Seed:DevPassword` password):
 - Every create, update, delete and restore of a business record is written to `AuditLogs` automatically,
   in the same transaction: who, when, and the old and new value of each changed field. Private fields
   (phone, reasons and notes) show only `[hidden]`; login accounts are never captured this way.
+
+## Sign-in
+
+- Every page needs a signed-in user unless it is marked `[AllowAnonymous]`.
+- Controllers use `IAccountService`; only Infrastructure talks to ASP.NET Core Identity.
+- A failed sign-in always shows the same message. The real reason is in `AuditLogs` (`Auth.*` actions).
+- An account with `MustChangePassword = 1` can open only the change-password page until it picks a new password.
 
 ## Error handling
 
@@ -95,4 +105,4 @@ environment variable holds a connection string to another SQL Server.
 
 - Phase 2 (solution skeleton): complete.
 - Phase 3 (domain model, database, Identity): complete.
-- Phase 4 (core HR modules): in progress. Done: audit log, error handling.
+- Phase 4 (core HR modules): in progress. Done: audit log, error handling, sign-in and passwords.

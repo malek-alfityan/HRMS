@@ -3,7 +3,11 @@ using HRMS.Application.Audit.Contracts;
 using HRMS.Application.Common;
 using HRMS.Infrastructure;
 using HRMS.Infrastructure.Persistence.Seeding;
+using HRMS.Web.Security;
 using HRMS.Web.Services;
+
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -29,7 +33,17 @@ else
 }
 
 // Add services to the container.
-builder.Services.AddControllersWithViews();
+builder.Services.AddControllersWithViews(options =>
+{
+    // Every form post must carry the anti-forgery token (CSRF protection), without repeating it per action.
+    options.Filters.Add(new AutoValidateAntiforgeryTokenAttribute());
+    options.Filters.Add<PasswordChangeFilter>();
+});
+builder.Services.AddAntiforgery(options => options.Cookie.SecurePolicy = CookieSecurePolicy.Always);
+
+// Closed by default: every page needs a signed-in user unless it is marked [AllowAnonymous].
+builder.Services.AddAuthorizationBuilder()
+    .SetFallbackPolicy(new AuthorizationPolicyBuilder().RequireAuthenticatedUser().Build());
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<ICurrentUser, HttpCurrentUser>();
 builder.Services.AddScoped<IAuditContext, HttpAuditContext>();
@@ -65,7 +79,7 @@ app.UseRouting();
 app.UseAuthentication(); // Reads the login cookie: who is the user?
 app.UseAuthorization();  // Checks roles and policies: may they do this?
 
-app.MapStaticAssets();
+app.MapStaticAssets().AllowAnonymous(); // The login page needs its styles.
 
 app.MapControllerRoute(
     name: "default",

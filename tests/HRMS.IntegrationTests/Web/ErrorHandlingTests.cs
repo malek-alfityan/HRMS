@@ -4,6 +4,7 @@ using HRMS.Application.Common;
 using HRMS.Domain.Common;
 using HRMS.Web.Controllers;
 
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Testing;
@@ -51,7 +52,7 @@ public class ErrorHandlingTests(ErrorHandlingTests.WebApp app) : IClassFixture<E
     }
 
     [Theory]
-    [InlineData("/no-such-page", HttpStatusCode.NotFound, UserMessages.NotFound)]
+    [InlineData("/test-errors/status/404", HttpStatusCode.NotFound, UserMessages.NotFound)]
     [InlineData("/Error", HttpStatusCode.NotFound, UserMessages.NotFound)]
     [InlineData("/test-errors/status/403", HttpStatusCode.Forbidden, UserMessages.AccessDenied)]
     [InlineData("/test-errors/status/400", HttpStatusCode.BadRequest, UserMessages.InvalidRequest)]
@@ -104,6 +105,8 @@ public class ErrorHandlingTests(ErrorHandlingTests.WebApp app) : IClassFixture<E
 
 /// <summary>Fails on purpose in every way the app must handle.</summary>
 [Route("test-errors")]
+[AllowAnonymous]
+[IgnoreAntiforgeryToken]
 public class TestErrorsController(IExceptionTranslator exceptionTranslator) : AppController(exceptionTranslator)
 {
     [HttpGet("{kind}")]

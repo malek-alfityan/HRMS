@@ -1,6 +1,8 @@
 using HRMS.Application.Common;
 using HRMS.Web.Models;
+using HRMS.Web.Security;
 
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 
@@ -10,6 +12,8 @@ namespace HRMS.Web.Controllers;
 /// The only place that shows errors outside a form. The user sees a clear message and a reference number;
 /// the technical details go to the logs under the same number.
 /// </summary>
+[AllowAnonymous]
+[AllowDuringPasswordChange]
 [IgnoreAntiforgeryToken] // A failed form post is re-run here, and it must not be rejected a second time.
 [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
 public class ErrorController(IExceptionTranslator exceptionTranslator, ILogger<ErrorController> logger) : Controller

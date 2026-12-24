@@ -12,6 +12,16 @@ public static class UserMessages
     public const string DuplicateValue =
         "A record with the same details already exists. Please review the code, number, or email address and try again.";
 
+    // The same text for an unknown email, a wrong password and a locked account, so it reveals nothing.
+    public const string SignInFailed =
+        "We could not sign you in. Please check your email address and password. After several unsuccessful attempts, access is locked for 15 minutes.";
+
+    public const string CurrentPasswordIncorrect = "The current password is incorrect.";
+
+    public const string NewPasswordSameAsCurrent = "The new password must be different from the current password.";
+
+    public const string PasswordChanged = "Your password has been changed.";
+
     public const string UnexpectedErrorTitle = "Something went wrong";
 
     public const string UnexpectedError =

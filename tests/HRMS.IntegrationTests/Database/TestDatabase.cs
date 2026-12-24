@@ -27,9 +27,11 @@ public sealed class TestDatabase : IAsyncLifetime
     /// <summary>LocalDB exists only on Windows; elsewhere the tests need HRMS_TEST_DB.</summary>
     public static bool IsAvailable => OperatingSystem.IsWindows() || CustomConnectionString is not null;
 
+    public static string ConnectionString => CustomConnectionString ?? LocalDbConnectionString;
+
     public HrmsDbContext CreateContext() =>
         new(new DbContextOptionsBuilder<HrmsDbContext>()
-            .UseSqlServer(CustomConnectionString ?? LocalDbConnectionString)
+            .UseSqlServer(ConnectionString)
             .AddInterceptors(new AuditingSaveChangesInterceptor(new TestCurrentUser(), new TestAuditContext(), TimeProvider.System))
             .Options);
 
@@ -86,4 +88,10 @@ public sealed class DatabaseFactAttribute : FactAttribute
             Skip = $"Needs SQL Server LocalDB (Windows) or the {TestDatabase.ConnectionStringVariable} environment variable.";
         }
     }
+}
+
+/// <summary>Same as DatabaseFact, for a test with several inputs.</summary>
+public sealed class DatabaseTheoryAttribute : TheoryAttribute
+{
+    public DatabaseTheoryAttribute() => Skip = new DatabaseFactAttribute().Skip;
 }

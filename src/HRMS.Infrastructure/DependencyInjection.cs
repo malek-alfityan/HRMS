@@ -1,4 +1,7 @@
+using HRMS.Application.Audit.Contracts;
 using HRMS.Application.Common;
+using HRMS.Application.Identity;
+using HRMS.Infrastructure.Audit;
 using HRMS.Infrastructure.Identity;
 using HRMS.Infrastructure.Persistence;
 using HRMS.Infrastructure.Persistence.Interceptors;
@@ -24,6 +27,7 @@ public static class DependencyInjection
 
         services.AddSingleton(TimeProvider.System);
         services.AddSingleton<IExceptionTranslator, ExceptionTranslator>();
+        services.AddScoped<IAuditLogger, AuditLogger>();
         services.AddScoped<AuditingSaveChangesInterceptor>();
 
         services.AddDbContext<HrmsDbContext>((serviceProvider, options) => options
@@ -54,7 +58,10 @@ public static class DependencyInjection
                 options.SignIn.RequireConfirmedAccount = false;
             })
             .AddEntityFrameworkStores<HrmsDbContext>()
+            .AddClaimsPrincipalFactory<ApplicationUserClaimsFactory>()
             .AddDefaultTokenProviders();
+
+        services.AddScoped<IAccountService, AccountService>();
 
         services.ConfigureApplicationCookie(options =>
         {
@@ -64,7 +71,13 @@ public static class DependencyInjection
             options.ExpireTimeSpan = TimeSpan.FromHours(8); // One working day.
             options.SlidingExpiration = true;
             options.LoginPath = "/Account/Login";
-            options.AccessDeniedPath = "/Account/AccessDenied";
+
+            // Answer with a real 403 instead of a redirect; the error page explains it to the user.
+            options.Events.OnRedirectToAccessDenied = context =>
+            {
+                context.Response.StatusCode = StatusCodes.Status403Forbidden;
+                return Task.CompletedTask;
+            };
         });
     }
 }
