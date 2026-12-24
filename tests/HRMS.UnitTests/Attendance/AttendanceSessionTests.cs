@@ -24,7 +24,7 @@ public class AttendanceSessionTests
     {
         var local = new DateTime(2026, 12, 21, 8, 0, 0, DateTimeKind.Local);
 
-        Assert.Throws<DomainException>(() => AttendanceSession.CheckIn(1, Day, local, false));
+        Assert.Throws<ArgumentException>(() => AttendanceSession.CheckIn(1, Day, local, false));
     }
 
     [Fact]

@@ -1,0 +1,34 @@
+namespace HRMS.Application.Common;
+
+/// <summary>
+/// General messages shown to users, in one place so the Arabic version can be added later.
+/// They never mention technical details such as tables, exceptions or SQL.
+/// </summary>
+public static class UserMessages
+{
+    public const string RecordChangedByAnotherUser =
+        "This record was updated by another user after you opened it. Please reload the page, review the latest information, and try again.";
+
+    public const string DuplicateValue =
+        "A record with the same details already exists. Please review the code, number, or email address and try again.";
+
+    public const string UnexpectedErrorTitle = "Something went wrong";
+
+    public const string UnexpectedError =
+        "We were unable to complete your request. Please try again. If the problem continues, contact your system administrator and provide the reference number below.";
+
+    public const string RequestNotCompletedTitle = "Request not completed";
+
+    public const string InvalidRequest =
+        "Your request could not be processed. Please refresh the page and try again.";
+
+    public const string AccessDeniedTitle = "Access denied";
+
+    public const string AccessDenied =
+        "You do not have permission to view this page or perform this action. If you believe you should have access, contact your system administrator.";
+
+    public const string NotFoundTitle = "Page not found";
+
+    public const string NotFound =
+        "The page or record you requested could not be found. It may have been moved or removed.";
+}

@@ -1,0 +1,28 @@
+using HRMS.Application.Common;
+
+using Microsoft.AspNetCore.Mvc;
+
+namespace HRMS.Web.Controllers;
+
+/// <summary>Base class for controllers with forms.</summary>
+public abstract class AppController(IExceptionTranslator exceptionTranslator) : Controller
+{
+    /// <summary>
+    /// Runs a use case from a form. When it fails for a reason the user can fix, the message is added to the
+    /// form and the result is false, so the action shows the form again with what the user typed.
+    /// Any other exception continues to the general error page.
+    /// </summary>
+    protected async Task<bool> TryRunAsync(Func<Task> useCase)
+    {
+        try
+        {
+            await useCase();
+            return true;
+        }
+        catch (Exception exception) when (exceptionTranslator.Translate(exception) is { } error)
+        {
+            ModelState.AddModelError(string.Empty, error.Message);
+            return false;
+        }
+    }
+}

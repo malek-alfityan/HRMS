@@ -1,3 +1,4 @@
+using HRMS.Application.Common;
 using HRMS.Domain.Employees;
 using HRMS.Domain.Organization;
 using HRMS.Infrastructure.Persistence;
@@ -30,7 +31,11 @@ public class EmployeePersistenceTests(TestDatabase database)
 
         db.Employees.Add(NewEmployee(number, $"{number}-b@test.local", departmentId, positionId));
 
-        await Assert.ThrowsAsync<DbUpdateException>(() => db.SaveChangesAsync());
+        var exception = await Assert.ThrowsAsync<DbUpdateException>(() => db.SaveChangesAsync());
+
+        // What the user sees: a clear message, without the index name or SQL text.
+        var error = new ExceptionTranslator().Translate(exception);
+        Assert.Equal(new UserError(UserErrorKind.Duplicate, UserMessages.DuplicateValue), error);
     }
 
     [DatabaseFact]

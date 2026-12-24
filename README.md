@@ -71,6 +71,15 @@ Test accounts (all use the `Seed:DevPassword` password):
   in the same transaction: who, when, and the old and new value of each changed field. Private fields
   (phone, reasons and notes) show only `[hidden]`; login accounts are never captured this way.
 
+## Error handling
+
+- Messages are in English for now; the Arabic version comes with the localization phase.
+- Business rule errors, "changed by another user" and duplicate values appear inside the form
+  (`AppController.TryRunAsync`), so the user keeps what they typed.
+- Anything else shows one general error page with a reference number. The technical details are only in
+  the logs, under the same number; `AuditLogs.CorrelationId` holds it too.
+- This is the same in Development: look at the console window for the full exception.
+
 ## Tests
 
 ```
@@ -86,3 +95,4 @@ environment variable holds a connection string to another SQL Server.
 
 - Phase 2 (solution skeleton): complete.
 - Phase 3 (domain model, database, Identity): complete.
+- Phase 4 (core HR modules): in progress. Done: audit log, error handling.

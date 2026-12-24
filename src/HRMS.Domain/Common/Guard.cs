@@ -28,11 +28,14 @@ internal static class Guard
 
     /// <summary>Rejects an id that cannot point to a saved row.</summary>
     public static int ValidId(int id, string fieldName) =>
-        id > 0 ? id : throw new DomainException($"{fieldName} must point to an existing record.");
+        id > 0 ? id : throw new DomainException($"Please select a valid {fieldName.ToLowerInvariant()}.");
 
-    /// <summary>Rejects a time that is not marked as UTC, so local and UTC times are never mixed.</summary>
+    /// <summary>
+    /// Rejects a time that is not marked as UTC, so local and UTC times are never mixed.
+    /// This is a programming mistake, not something a user can fix, so it is not a DomainException.
+    /// </summary>
     public static DateTime Utc(DateTime value, string fieldName) =>
-        value.Kind == DateTimeKind.Utc ? value : throw new DomainException($"{fieldName} must be in UTC.");
+        value.Kind == DateTimeKind.Utc ? value : throw new ArgumentException($"{fieldName} must be in UTC.");
 
     private static string MaxLength(string value, int maxLength, string fieldName) =>
         value.Length <= maxLength

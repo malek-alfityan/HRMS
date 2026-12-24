@@ -1,5 +1,4 @@
 using HRMS.Domain.Audit;
-using HRMS.Domain.Common;
 
 namespace HRMS.UnitTests.Audit;
 
@@ -33,7 +32,7 @@ public class AuditLogTests
     {
         var local = new DateTime(2026, 12, 21, 10, 0, 0, DateTimeKind.Local);
 
-        Assert.Throws<DomainException>(() =>
+        Assert.Throws<ArgumentException>(() =>
             AuditLog.Record("user-1", "Employee.Created", "Employee", "1", local, AuditOutcome.Success, AuditSource.Web));
     }
 }

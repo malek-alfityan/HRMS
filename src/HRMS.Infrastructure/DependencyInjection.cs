@@ -1,3 +1,4 @@
+using HRMS.Application.Common;
 using HRMS.Infrastructure.Identity;
 using HRMS.Infrastructure.Persistence;
 using HRMS.Infrastructure.Persistence.Interceptors;
@@ -22,6 +23,7 @@ public static class DependencyInjection
             ?? throw new InvalidOperationException("Connection string 'Hrms' is missing from configuration.");
 
         services.AddSingleton(TimeProvider.System);
+        services.AddSingleton<IExceptionTranslator, ExceptionTranslator>();
         services.AddScoped<AuditingSaveChangesInterceptor>();
 
         services.AddDbContext<HrmsDbContext>((serviceProvider, options) => options

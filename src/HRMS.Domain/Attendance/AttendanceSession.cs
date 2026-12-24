@@ -121,5 +121,5 @@ public sealed class AttendanceSession : AuditableEntity
             : throw new DomainException("Check-out must be after check-in.");
 
     private static DateTime EnsureUtc(DateTime value) =>
-        value.Kind == DateTimeKind.Utc ? value : throw new DomainException("Attendance times must be in UTC.");
+        Guard.Utc(value, "Attendance time");
 }

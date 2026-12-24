@@ -137,6 +137,6 @@ public class LeaveRequestTests
         var request = NewRequest();
         var local = new DateTime(2026, 12, 21, 10, 0, 0, DateTimeKind.Local);
 
-        Assert.Throws<DomainException>(() => request.ApproveByManager(Manager, null, local));
+        Assert.Throws<ArgumentException>(() => request.ApproveByManager(Manager, null, local));
     }
 }

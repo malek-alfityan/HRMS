@@ -20,7 +20,7 @@ public sealed class TestDatabase : IAsyncLifetime
     public const string TestCorrelationId = "test-request";
 
     private const string LocalDbConnectionString =
-        "Server=(localdb)\\MSSQLLocalDB;Database=HrmsTests;Trusted_Connection=True;MultipleActiveResultSets=true";
+        "Server=(localdb)\\MSSQLLocalDB;Database=HrmsTests;Trusted_Connection=True";
 
     private static readonly string? CustomConnectionString = Environment.GetEnvironmentVariable(ConnectionStringVariable);
 
