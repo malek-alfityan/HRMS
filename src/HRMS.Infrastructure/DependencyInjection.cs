@@ -17,6 +17,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
 
 namespace HRMS.Infrastructure;
 
@@ -34,6 +35,10 @@ public static class DependencyInjection
         var timeZoneId = configuration["Hrms:TimeZoneId"]
             ?? throw new InvalidOperationException("Setting 'Hrms:TimeZoneId' is missing from configuration.");
 
+        // Inside the project folder, or anywhere else when the setting is a full path.
+        var photoFolder = configuration["Hrms:PhotoFolder"]
+            ?? throw new InvalidOperationException("Setting 'Hrms:PhotoFolder' is missing from configuration.");
+
         services.AddSingleton(TimeProvider.System);
         services.AddSingleton(provider => new CompanyClock(
             provider.GetRequiredService<TimeProvider>(), TimeZoneInfo.FindSystemTimeZoneById(timeZoneId)));
@@ -43,6 +48,10 @@ public static class DependencyInjection
         services.AddScoped<IEmployeeAccess>(provider => provider.GetRequiredService<EmployeeAccess>());
         services.AddScoped<IEmployeeSummaries, EmployeeSummaries>();
         services.AddScoped<IEmployeeDirectory, EmployeeDirectory>();
+        services.AddScoped<IEmployeeService, EmployeeService>();
+        services.AddScoped<IEmployeePhotos, EmployeePhotos>();
+        services.AddSingleton(provider => new PhotoStore(
+            Path.Combine(provider.GetRequiredService<IHostEnvironment>().ContentRootPath, photoFolder)));
         services.AddScoped<IDepartmentService, DepartmentService>();
         services.AddScoped<IPositionService, PositionService>();
         services.AddScoped<AuditingSaveChangesInterceptor>();

@@ -44,6 +44,7 @@ dotnet run --project src/HRMS.Web
 
 1. `dotnet tool restore` installs the `dotnet-ef` tool version pinned in `dotnet-tools.json`.
 2. `dotnet ef database update` creates the `HrmsDev` database from the migrations.
+   Run it again after pulling a change that adds a migration.
 3. The user secret is the password of the test accounts. It stays on your machine and is never committed.
 4. On the first run in Development, the app adds sample data: roles, work settings, leave types,
    departments, positions, employees and one test account per role. Running again adds nothing.
@@ -69,6 +70,8 @@ Test accounts (all use the `Seed:DevPassword` password):
   `dotnet ef migrations add <Name> --project src/HRMS.Infrastructure --startup-project src/HRMS.Web`
 - Employees, departments, positions and leave types are soft deleted (hidden, never removed).
   See `docs/decisions/0001-deletion-policy.md`.
+- Employee photos are files in `src/HRMS.Web/App_Data/photos` (setting `Hrms:PhotoFolder`), not in the database.
+  They are not in Git, and only people who may see the employee can open them.
 - Created/updated columns are filled automatically, and every DateTime is stored in UTC.
 - Every create, update, delete and restore of a business record is written to `AuditLogs` automatically,
   in the same transaction: who, when, and the old and new value of each changed field. Private fields
@@ -110,4 +113,4 @@ environment variable holds a connection string to another SQL Server.
 
 - Phase 2 (solution skeleton): complete.
 - Phase 3 (domain model, database, Identity): complete.
-- Phase 4 (core HR modules): in progress. Done: audit log, error handling, sign-in and passwords, permissions, site layout, departments, positions, employee list and profile.
+- Phase 4 (core HR modules): in progress. Done: audit log, error handling, sign-in and passwords, permissions, site layout, departments, positions, employee list and profile, adding and editing employees.

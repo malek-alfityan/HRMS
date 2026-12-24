@@ -11,6 +11,8 @@ public sealed record PositionDetails(
 public sealed record PositionInput(
     string Code, string TitleEn, string? TitleAr, string? Description, string? Grade, int? DepartmentId);
 
+public sealed record PositionOption(int Id, string Title);
+
 /// <summary>Job positions (FR-04). A broken rule throws DomainException with a message for the user.</summary>
 public interface IPositionService
 {
@@ -19,6 +21,9 @@ public interface IPositionService
     /// <param name="isActive">Null shows active and inactive positions.</param>
     Task<IReadOnlyList<PositionListItem>> ListAsync(
         string? search, int? departmentId, bool? isActive, CancellationToken cancellationToken = default);
+
+    /// <summary>The active positions that an employee of this department can be given.</summary>
+    Task<IReadOnlyList<PositionOption>> ListOptionsAsync(int departmentId, CancellationToken cancellationToken = default);
 
     /// <returns>Null when there is no such position.</returns>
     Task<PositionDetails?> FindAsync(int id, CancellationToken cancellationToken = default);

@@ -55,6 +55,29 @@ public static class UserMessages
     public const string PositionInUse =
         "This position cannot be deleted because employees have been linked to it. You can make it inactive instead.";
 
+    public const string EmployeeAdded = "The employee has been added.";
+
+    public const string EmployeeSaved = "The employee has been saved.";
+
+    public const string WorkEmailInUse = "This work email is already used by another employee.";
+
+    public const string HireDateNotValid = "Please enter a hire date that is no more than one year from today.";
+
+    public const string ContractEndDateRequired = "Please enter the contract end date.";
+
+    public const string ContractEndDateNotValid = "The contract end date must be after the hire date.";
+
+    public const string EmployeeDepartmentNotAvailable = "This department is not available. Please choose an active department.";
+
+    public const string EmployeePositionNotAvailable = "This position is not available in the chosen department. Please choose another position.";
+
+    public const string EmployeeManagerNotAvailable =
+        "The direct manager must be a current employee of the chosen department. Please choose another employee.";
+
+    public const string PhotoTooLarge = "The photo must be 2 MB or smaller.";
+
+    public const string PhotoNotSupported = "The photo must be a JPG or PNG image.";
+
     public const string UnexpectedErrorTitle = "Something went wrong";
 
     public const string UnexpectedError =

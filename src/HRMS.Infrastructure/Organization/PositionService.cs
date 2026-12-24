@@ -45,6 +45,13 @@ internal sealed class PositionService(HrmsDbContext db) : IPositionService
             .ToListAsync(cancellationToken);
     }
 
+    public async Task<IReadOnlyList<PositionOption>> ListOptionsAsync(int departmentId, CancellationToken cancellationToken = default) =>
+        await db.Positions
+            .Where(p => p.IsActive && (p.DepartmentId == null || p.DepartmentId == departmentId))
+            .OrderBy(p => p.TitleEn)
+            .Select(p => new PositionOption(p.Id, p.TitleEn))
+            .ToListAsync(cancellationToken);
+
     public Task<PositionDetails?> FindAsync(int id, CancellationToken cancellationToken = default) =>
         db.Positions
             .Where(p => p.Id == id)

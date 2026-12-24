@@ -114,6 +114,8 @@ a:hover { text-decoration: underline; }
 .profile-head p { margin: .375rem 0 0; color: var(--hrms-muted); }
 .profile-head .status { margin-left: .5rem; }
 .avatar { display: flex; align-items: center; justify-content: center; width: 72px; height: 72px; border-radius: 50%; background: var(--hrms-tint); color: var(--hrms-action); font-size: 1.5rem; font-weight: 700; text-transform: uppercase; }
+img.avatar { object-fit: cover; }
+.photo-field { display: flex; flex-wrap: wrap; gap: 1rem; align-items: flex-start; }
 .link-list { list-style: none; margin: 0; padding: 0; }
 .link-list li { border-top: 1px solid var(--hrms-line); padding: .875rem 0; }
 .link-list li:last-child { padding-bottom: 0; }

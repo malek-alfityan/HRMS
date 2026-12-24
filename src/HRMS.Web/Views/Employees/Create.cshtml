@@ -1,0 +1,101 @@
+@using HRMS.Application.Organization
+@using HRMS.Domain.Employees
+@model EmployeeAddViewModel
+@{
+    ViewData["Title"] = "Add employee";
+    var departments = (IReadOnlyList<DepartmentOption>)ViewData["Departments"]!;
+    var assignment = (AssignmentOptionsViewModel)ViewData["Assignment"]!;
+}
+
+<a class="back-link" asp-action="Index">Back to employees</a>
+<div class="page-head">
+    <div>
+        <h1>Add employee</h1>
+        <p>The employee number is created automatically.</p>
+    </div>
+</div>
+
+<form class="form-page" asp-action="Create" method="post" enctype="multipart/form-data">
+    <partial name="_FormErrors" />
+    <partial name="_PersonalFields" />
+    <section class="card mt-4">
+        <div class="card-body">
+            <h2>Employment</h2>
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label asp-for="HireDate" class="form-label"></label>
+                <input asp-for="HireDate" class="form-control" type="date" asp-format="{0:yyyy-MM-dd}" />
+                <span asp-validation-for="HireDate" class="field-error"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="Status" class="form-label"></label>
+                <select asp-for="Status" class="form-select">
+                    <option value="@EmploymentStatus.Probation">Probation</option>
+                    <option value="@EmploymentStatus.Active">Active</option>
+                </select>
+                <span asp-validation-for="Status" class="field-error"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="EmploymentType" class="form-label"></label>
+                <select asp-for="EmploymentType" class="form-select">
+                    @foreach (var type in Enum.GetValues<EmploymentType>())
+                    {
+                        <option value="@type">@type.ToText()</option>
+                    }
+                </select>
+                <span asp-validation-for="EmploymentType" class="field-error"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="ContractEndDate" class="form-label"></label>
+                <input asp-for="ContractEndDate" class="form-control" type="date" asp-format="{0:yyyy-MM-dd}" aria-describedby="contractenddate-help" />
+                <span asp-validation-for="ContractEndDate" class="field-error"></span>
+                <div id="contractenddate-help" class="form-text">Required for the Contract type. Otherwise leave it empty if there is no end date.</div>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="DepartmentId" class="form-label"></label>
+                <select asp-for="DepartmentId" class="form-select" data-options-url="@Url.Action("AssignmentOptions")">
+                    <option value="">Choose a department</option>
+                    @foreach (var department in departments)
+                    {
+                        <option value="@department.Id">@department.Name</option>
+                    }
+                </select>
+                <span asp-validation-for="DepartmentId" class="field-error"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="PositionId" class="form-label"></label>
+                <select asp-for="PositionId" class="form-select" aria-describedby="positionid-help">
+                    <option value="">Choose a position</option>
+                    @foreach (var option in assignment.Positions)
+                    {
+                        <option value="@option.Id">@option.Text</option>
+                    }
+                </select>
+                <span asp-validation-for="PositionId" class="field-error"></span>
+                <div id="positionid-help" class="form-text">Lists positions of the chosen department.</div>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="ManagerEmployeeId" class="form-label"></label> <span class="optional">(optional)</span>
+                <select asp-for="ManagerEmployeeId" class="form-select" aria-describedby="manageremployeeid-help">
+                    <option value="">No manager</option>
+                    @foreach (var option in assignment.Managers)
+                    {
+                        <option value="@option.Id">@option.Text</option>
+                    }
+                </select>
+                <span asp-validation-for="ManagerEmployeeId" class="field-error"></span>
+                <div id="manageremployeeid-help" class="form-text">Lists employees of the chosen department.</div>
+            </div>
+        </div>
+        </div>
+    </section>
+    <div class="form-actions">
+        <button type="submit" class="btn btn-primary">Add employee</button>
+        <a class="btn btn-outline-secondary" asp-action="Index">Cancel</a>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/assignment.js" asp-append-version="true"></script>
+}

@@ -1,7 +1,14 @@
 @model HRMS.Application.Employees.EmployeeProfile
 @* The record itself, the same for HR and for the employee. What each may see is decided by IEmployeeDirectory. *@
 <div class="profile-head">
-    <span class="avatar" aria-hidden="true">@Model.FirstName[0]@Model.LastName[0]</span>
+    @if (Model.HasPhoto)
+    {
+        <img class="avatar" src="@Url.Action("Photo", "Employees", new { id = Model.Id })" alt="" />
+    }
+    else
+    {
+        <span class="avatar" aria-hidden="true">@Model.FirstName[0]@Model.LastName[0]</span>
+    }
     <div>
         <h1>@Model.FirstName @Model.LastName</h1>
         <p>@Model.EmployeeNumber, @Model.Position <partial name="_EmployeeStatus" model="Model.Status" /></p>

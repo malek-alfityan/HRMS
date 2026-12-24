@@ -91,7 +91,7 @@ public sealed class Employee : AuditableEntity, ISoftDeletable
 
     public string? WorkLocation { get; private set; }
 
-    /// <summary>Path of the photo file on disk; the image itself is not stored in the database.</summary>
+    /// <summary>Name of the photo file in the private photo folder; the image itself is not stored in the database.</summary>
     public string? PhotoPath { get; private set; }
 
     /// <summary>The login account of this employee, if they use the system (at most one).</summary>
@@ -161,6 +161,7 @@ public sealed class Employee : AuditableEntity, ISoftDeletable
         EmploymentType employmentType,
         string? workLocation)
     {
+        EnsureNotTerminated();
         FirstNameEn = Guard.Required(firstNameEn, NameMaxLength, "English first name");
         LastNameEn = Guard.Required(lastNameEn, NameMaxLength, "English last name");
         FirstNameAr = Guard.Optional(firstNameAr, NameMaxLength, "Arabic first name");
@@ -251,6 +252,21 @@ public sealed class Employee : AuditableEntity, ISoftDeletable
         SuspensionReason = null;
         EndDate = lastWorkingDay;
         _history.Single(h => h.IsCurrent).Close(lastWorkingDay);
+    }
+
+    /// <summary>Gives an employee who had no contract end date a first one, for example when they move to a fixed contract.</summary>
+    public void SetFirstContractEndDate(DateOnly contractEndDate)
+    {
+        EnsureNotTerminated();
+
+        if (ContractEndDate is not null)
+        {
+            throw new DomainException("This employee already has a contract end date. Please renew the contract instead.");
+        }
+
+        ContractEndDate = contractEndDate > HireDate
+            ? contractEndDate
+            : throw new DomainException("The contract end date must be after the hire date.");
     }
 
     /// <summary>

@@ -135,7 +135,8 @@ internal sealed class EmployeeDirectory(HrmsDbContext db, EmployeeAccess access,
                 employee.EndDate,
                 canSeeReasons ? employee.SuspensionReason : null,
                 canSeeReasons ? employee.TerminationReason : null,
-                canSeeReasons ? employee.TerminationNote : null))
+                canSeeReasons ? employee.TerminationNote : null,
+                employee.PhotoPath != null))
             .SingleOrDefaultAsync(cancellationToken);
 
         return profile is null

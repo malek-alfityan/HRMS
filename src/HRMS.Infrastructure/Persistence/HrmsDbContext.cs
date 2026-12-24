@@ -61,6 +61,9 @@ public sealed class HrmsDbContext : IdentityDbContext<ApplicationUser>
 
     public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
 
+    /// <summary>The database counter behind employee numbers. Two people adding employees at once never get the same number.</summary>
+    public const string EmployeeNumberSequence = "EmployeeNumbers";
+
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
     {
         // All DateTime values are UTC (see UtcDateTimeConverter).
@@ -70,6 +73,7 @@ public sealed class HrmsDbContext : IdentityDbContext<ApplicationUser>
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
+        modelBuilder.HasSequence<int>(EmployeeNumberSequence);
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(HrmsDbContext).Assembly);
     }
 }

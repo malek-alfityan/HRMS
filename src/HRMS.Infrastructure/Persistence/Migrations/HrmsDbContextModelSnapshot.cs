@@ -22,6 +22,8 @@ namespace HRMS.Infrastructure.Persistence.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
+            modelBuilder.HasSequence<int>("EmployeeNumbers");
+
             modelBuilder.Entity("HRMS.Domain.Attendance.AttendanceSession", b =>
                 {
                     b.Property<int>("Id")

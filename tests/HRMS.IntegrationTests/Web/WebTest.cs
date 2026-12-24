@@ -16,11 +16,21 @@ public abstract partial class WebTest : IDisposable
 {
     protected const string Password = "Correct_Pass1!";
 
-    private readonly WebApp _app = new();
+    private readonly WebApp _app;
+
+    protected WebTest() => _app = new WebApp(PhotoFolder);
+
+    /// <summary>Photos uploaded by the test, away from the real ones.</summary>
+    protected string PhotoFolder { get; } = Path.Combine(Path.GetTempPath(), $"hrms-tests-{Guid.NewGuid():N}");
 
     public void Dispose()
     {
         _app.Dispose();
+        if (Directory.Exists(PhotoFolder))
+        {
+            Directory.Delete(PhotoFolder, recursive: true);
+        }
+
         GC.SuppressFinalize(this);
     }
 
@@ -75,12 +85,13 @@ public abstract partial class WebTest : IDisposable
     [GeneratedRegex("name=\"__RequestVerificationToken\" type=\"hidden\" value=\"([^\"]+)\"")]
     private static partial Regex TokenPattern();
 
-    private sealed class WebApp : WebApplicationFactory<Program>
+    private sealed class WebApp(string photoFolder) : WebApplicationFactory<Program>
     {
         protected override void ConfigureWebHost(IWebHostBuilder builder)
         {
             builder.UseEnvironment("Testing"); // Not Development, so no sample data is written.
             builder.UseSetting("ConnectionStrings:Hrms", TestDatabase.ConnectionString);
+            builder.UseSetting("Hrms:PhotoFolder", photoFolder);
             builder.ConfigureServices(services =>
                 services.AddControllers().AddApplicationPart(typeof(WebTest).Assembly)); // The test controllers.
         }

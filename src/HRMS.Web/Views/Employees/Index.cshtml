@@ -1,5 +1,7 @@
 @using HRMS.Application.Employees
+@using HRMS.Application.Identity.Contracts
 @model EmployeeListViewModel
+@inject HRMS.Application.Common.ICurrentUser CurrentUser
 @{
     ViewData["Title"] = "Employees";
     var query = Model.Query;
@@ -32,6 +34,10 @@
         <h1>Employees</h1>
         <p>@employees.TotalCount @(employees.TotalCount == 1 ? "employee" : "employees")@(Model.IsFiltered ? " found" : "")</p>
     </div>
+    @if (CurrentUser.HasPermission(Permissions.EditEmployees))
+    {
+        <a class="btn btn-primary" asp-action="Create">Add employee</a>
+    }
 </div>
 
 <form class="filters" method="get" asp-action="Index" role="search">

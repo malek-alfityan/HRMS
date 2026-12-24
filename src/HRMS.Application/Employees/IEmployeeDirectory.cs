@@ -66,7 +66,8 @@ public sealed record EmployeeProfile(
     DateOnly? EndDate,
     string? SuspensionReason,
     TerminationReason? TerminationReason,
-    string? TerminationNote)
+    string? TerminationNote,
+    bool HasPhoto)
 {
     public IReadOnlyList<EmploymentPeriod> History { get; init; } = [];
 }
