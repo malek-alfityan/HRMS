@@ -176,10 +176,10 @@ internal sealed class EmployeeService(HrmsDbContext db, AssignmentRules rules, P
         }
     }
 
-    // The unique index is the real guarantee; this check gives a clearer message next to the field.
+    // The unique index would refuse it too; this check gives a clearer message next to the field.
     private async Task EnsureEmailIsFreeAsync(Employee employee, CancellationToken cancellationToken)
     {
-        if (await db.Employees.AnyAsync(e => e.WorkEmail == employee.WorkEmail && e.Id != employee.Id, cancellationToken))
+        if (await WorkEmailRule.IsUsedByAnotherAsync(db, employee, cancellationToken))
         {
             throw new DomainException(UserMessages.WorkEmailInUse, nameof(EmployeeDetailsInput.WorkEmail));
         }

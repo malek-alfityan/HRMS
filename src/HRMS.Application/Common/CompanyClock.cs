@@ -8,4 +8,8 @@ public sealed class CompanyClock(TimeProvider timeProvider, TimeZoneInfo timeZon
 {
     public DateOnly Today =>
         DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(timeProvider.GetUtcNow(), timeZone).DateTime);
+
+    /// <summary>A stored UTC time as the clock at the company showed it.</summary>
+    public DateTime ToCompanyTime(DateTime utc) =>
+        TimeZoneInfo.ConvertTimeFromUtc(DateTime.SpecifyKind(utc, DateTimeKind.Utc), timeZone);
 }

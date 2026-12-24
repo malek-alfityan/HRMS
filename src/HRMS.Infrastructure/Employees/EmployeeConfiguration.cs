@@ -36,7 +36,7 @@ internal sealed class EmployeeConfiguration : IEntityTypeConfiguration<Employee>
 
         // Employee numbers are never reused, so this index includes deleted employees on purpose.
         builder.HasIndex(e => e.EmployeeNumber).IsUnique();
-        builder.HasIndex(e => e.WorkEmail).IsUnique().HasFilter(EntityTypeBuilderExtensions.NotDeletedFilter);
+        builder.HasIndex(e => e.WorkEmail).IsUnique().HasFilter(WorkEmailRule.IndexFilter);
 
         // One login account belongs to at most one employee.
         builder.HasIndex(e => e.IdentityUserId).IsUnique().HasFilter("[IdentityUserId] IS NOT NULL");

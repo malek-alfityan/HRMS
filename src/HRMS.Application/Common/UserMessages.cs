@@ -102,6 +102,27 @@ public static class UserMessages
 
     public const string TerminationNoteRequired = "Please enter a note. It is optional only for retirement.";
 
+    public const string EmployeeDeleted = "The employee record has been deleted.";
+
+    public const string EmployeeRestored = "The employee record has been restored.";
+
+    public const string EmployeeRestoredWithoutManager =
+        "The employee record has been restored without a direct manager, because the previous one is no longer available. Please choose a new manager.";
+
+    public const string DeleteTimePassed =
+        "This record can no longer be deleted because the allowed time has passed. If the employee has left the company, please end the service instead.";
+
+    public const string OwnRecordDelete = "You cannot delete your own record. Please ask another HR Manager.";
+
+    public const string DepartmentManagerDelete =
+        "This record cannot be deleted because the employee manages a department. Please choose another department manager first.";
+
+    public const string ManagerWithReportsDelete =
+        "This record cannot be deleted because other employees report to this employee. Please choose another direct manager for them first.";
+
+    public const string RestoreEmailInUse =
+        "This record cannot be restored because its work email is now used by another employee.";
+
     public const string PhotoTooLarge = "The photo must be 2 MB or smaller.";
 
     public const string PhotoNotSupported = "The photo must be a JPG or PNG image.";

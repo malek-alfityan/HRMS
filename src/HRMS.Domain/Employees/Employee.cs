@@ -327,6 +327,22 @@ public sealed class Employee : AuditableEntity, ISoftDeletable
     public void SetPhoto(string? photoPath) =>
         PhotoPath = Guard.Optional(photoPath, PhotoPathMaxLength, "Photo path");
 
+    /// <summary>
+    /// Brings back a record that was deleted by mistake. It is not for a former employee who returns:
+    /// that person gets a new record, because each period of service has its own dates.
+    /// </summary>
+    public void Restore()
+    {
+        if (!IsDeleted)
+        {
+            throw new DomainException("This employee record is not deleted.");
+        }
+
+        IsDeleted = false;
+        DeletedAtUtc = null;
+        DeletedByUserId = null;
+    }
+
     // The history must say what really happened.
     private void EnsureReasonFits(EmploymentChangeReason reason, int departmentId, int positionId)
     {

@@ -12,6 +12,7 @@ public class CompanyClockTests
         var clock = new CompanyClock(new FixedTime(DateTimeOffset.Parse(utcNow)), TimeZoneInfo.FindSystemTimeZoneById("Asia/Amman"));
 
         Assert.Equal(DateOnly.Parse(expected), clock.Today);
+        Assert.Equal(clock.Today, DateOnly.FromDateTime(clock.ToCompanyTime(DateTimeOffset.Parse(utcNow).UtcDateTime)));
     }
 
     private sealed class FixedTime(DateTimeOffset now) : TimeProvider

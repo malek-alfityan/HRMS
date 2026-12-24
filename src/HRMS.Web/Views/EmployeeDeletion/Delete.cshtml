@@ -1,0 +1,29 @@
+@model HRMS.Application.Employees.DeletionCandidate
+@{
+    ViewData["Title"] = "Delete employee";
+    ViewData["MenuSection"] = "Employees";
+    var id = ViewContext.RouteData.Values["id"];
+}
+
+<a class="back-link" asp-controller="Employees" asp-action="Details" asp-route-id="@id">Back to profile</a>
+<div class="page-head">
+    <div>
+        <h1>Delete this record?</h1>
+        <p>@Model.Name, @Model.EmployeeNumber</p>
+    </div>
+</div>
+
+<form class="form-page" asp-action="Delete" asp-route-id="@id" method="post">
+    <partial name="_ActionErrors" />
+    <input type="hidden" name="RowVersion" value="@Convert.ToBase64String(Model.RowVersion)" />
+    <div class="card">
+        <div class="card-body">
+            <p>Use this only for a record added by mistake in the last @Model.WindowHours hours. It will be removed from all lists, and an HR Manager can restore it later.</p>
+            <p class="mb-0">If the employee has left the company, use End service instead.</p>
+        </div>
+    </div>
+    <div class="form-actions">
+        <button type="submit" class="btn btn-danger">Delete record</button>
+        <a class="btn btn-outline-secondary" asp-controller="Employees" asp-action="Details" asp-route-id="@id">Cancel</a>
+    </div>
+</form>

@@ -85,11 +85,11 @@ public partial class EmployeeStatusTests(TestDatabase database) : WebTest(checkS
             Assert.Null((await db.Departments.SingleAsync(d => d.Id == home.DepartmentId)).ManagerEmployeeId);
         }
 
-        // Closed for good: no buttons, no pages, no sign-in.
+        // Closed for good: no links, no pages, no sign-in.
         var profile = await HtmlAsync(await client.GetAsync($"/Employees/Details/{head}"));
-        Assert.DoesNotContain(">Actions<", profile);
-        foreach (var page in new[] { "Activate", "Suspend", "EndService", "RenewContract" })
+        foreach (var page in new[] { "Activate", "Suspend", "EndService", "RenewContract", "Transfer", "Edit" })
         {
+            Assert.DoesNotContain($"/Employees/{page}/{head}\"", profile);
             Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync($"/Employees/{page}/{head}")).StatusCode);
         }
 
@@ -169,7 +169,7 @@ public partial class EmployeeStatusTests(TestDatabase database) : WebTest(checkS
     {
         var employee = await AddEmployeeAsync(await AddDepartmentAsync());
         var client = await SignedInAsync(Roles.HRManager);
-        var opened = RowVersionPattern().Match(await client.GetStringAsync($"/Employees/EndService/{employee}")).Groups[1].Value;
+        var opened = RowVersionPattern().Match(await HtmlAsync(await client.GetAsync($"/Employees/EndService/{employee}"))).Groups[1].Value;
         await SaveAsync(client, "Suspend", employee, new() { ["Reason"] = "Internal review" }, UserMessages.EmployeeSuspended);
 
         var url = $"/Employees/EndService/{employee}";

@@ -1,24 +1,31 @@
 @using HRMS.Domain.Employees
 @model HRMS.Application.Employees.EmployeeProfile
-@* Only the actions that fit the current status. The pages and the use cases check it again. *@
+@* Only the actions that fit the user, the status and the age of the record. The pages and the use cases check it again. *@
 <section class="card mt-4">
     <div class="card-body">
         <h2>Actions</h2>
         <div class="d-flex flex-wrap gap-2">
-            <a class="btn btn-outline-secondary" asp-controller="EmployeeTransfer" asp-action="Index" asp-route-id="@Model.Id">Transfer or promote</a>
-            @if (Model.Status != EmploymentStatus.Active)
+            @if (ViewData["CanChange"] is true)
             {
-                <a class="btn btn-outline-secondary" asp-controller="EmployeeStatus" asp-action="Activate" asp-route-id="@Model.Id">Activate</a>
+                <a class="btn btn-outline-secondary" asp-controller="EmployeeTransfer" asp-action="Index" asp-route-id="@Model.Id">Transfer or promote</a>
+                @if (Model.Status != EmploymentStatus.Active)
+                {
+                    <a class="btn btn-outline-secondary" asp-controller="EmployeeStatus" asp-action="Activate" asp-route-id="@Model.Id">Activate</a>
+                }
+                @if (Model.ContractEndDate is not null)
+                {
+                    <a class="btn btn-outline-secondary" asp-controller="EmployeeStatus" asp-action="RenewContract" asp-route-id="@Model.Id">Renew contract</a>
+                }
+                @if (Model.Status != EmploymentStatus.Suspended)
+                {
+                    <a class="btn btn-outline-secondary" asp-controller="EmployeeStatus" asp-action="Suspend" asp-route-id="@Model.Id">Suspend</a>
+                }
+                <a class="btn btn-outline-secondary" asp-controller="EmployeeStatus" asp-action="EndService" asp-route-id="@Model.Id">End service</a>
             }
-            @if (Model.ContractEndDate is not null)
+            @if (ViewData["CanDelete"] is true)
             {
-                <a class="btn btn-outline-secondary" asp-controller="EmployeeStatus" asp-action="RenewContract" asp-route-id="@Model.Id">Renew contract</a>
+                <a class="btn btn-outline-secondary" asp-controller="EmployeeDeletion" asp-action="Delete" asp-route-id="@Model.Id">Delete record</a>
             }
-            @if (Model.Status != EmploymentStatus.Suspended)
-            {
-                <a class="btn btn-outline-secondary" asp-controller="EmployeeStatus" asp-action="Suspend" asp-route-id="@Model.Id">Suspend</a>
-            }
-            <a class="btn btn-outline-secondary" asp-controller="EmployeeStatus" asp-action="EndService" asp-route-id="@Model.Id">End service</a>
         </div>
     </div>
 </section>

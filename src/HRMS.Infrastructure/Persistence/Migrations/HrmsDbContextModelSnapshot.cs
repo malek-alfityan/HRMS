@@ -379,7 +379,7 @@ namespace HRMS.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("WorkEmail")
                         .IsUnique()
-                        .HasFilter("[IsDeleted] = 0");
+                        .HasFilter("[IsDeleted] = 0 AND [EmploymentStatus] <> 'Terminated'");
 
                     b.ToTable("Employees", null, t =>
                         {

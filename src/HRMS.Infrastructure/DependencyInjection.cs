@@ -39,6 +39,9 @@ public static class DependencyInjection
         var photoFolder = configuration["Hrms:PhotoFolder"]
             ?? throw new InvalidOperationException("Setting 'Hrms:PhotoFolder' is missing from configuration.");
 
+        var deleteWindowHours = configuration.GetValue<int?>("Hrms:EmployeeDeleteWindowHours")
+            ?? throw new InvalidOperationException("Setting 'Hrms:EmployeeDeleteWindowHours' is missing from configuration.");
+
         services.AddSingleton(TimeProvider.System);
         services.AddSingleton(provider => new CompanyClock(
             provider.GetRequiredService<TimeProvider>(), TimeZoneInfo.FindSystemTimeZoneById(timeZoneId)));
@@ -53,6 +56,8 @@ public static class DependencyInjection
         services.AddScoped<DepartmentHandover>();
         services.AddScoped<IEmployeeAssignments, EmployeeAssignments>();
         services.AddScoped<IEmployeeStatusChanges, EmployeeStatusChanges>();
+        services.AddSingleton(new EmployeeDeletionSettings(deleteWindowHours));
+        services.AddScoped<IEmployeeDeletion, EmployeeDeletion>();
         services.AddScoped<IEmployeePhotos, EmployeePhotos>();
         services.AddSingleton(provider => new PhotoStore(
             Path.Combine(provider.GetRequiredService<IHostEnvironment>().ContentRootPath, photoFolder)));

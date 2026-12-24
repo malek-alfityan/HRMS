@@ -34,10 +34,16 @@
         <h1>Employees</h1>
         <p>@employees.TotalCount @(employees.TotalCount == 1 ? "employee" : "employees")@(Model.IsFiltered ? " found" : "")</p>
     </div>
-    @if (CurrentUser.HasPermission(Permissions.EditEmployees))
-    {
-        <a class="btn btn-primary" asp-action="Create">Add employee</a>
-    }
+    <div class="d-flex flex-wrap gap-2">
+        @if (CurrentUser.HasPermission(Permissions.DeleteEmployees))
+        {
+            <a class="btn btn-outline-secondary" asp-controller="EmployeeDeletion" asp-action="Deleted">Deleted employees</a>
+        }
+        @if (CurrentUser.HasPermission(Permissions.EditEmployees))
+        {
+            <a class="btn btn-primary" asp-action="Create">Add employee</a>
+        }
+    </div>
 </div>
 
 <form class="filters" method="get" asp-action="Index" role="search">

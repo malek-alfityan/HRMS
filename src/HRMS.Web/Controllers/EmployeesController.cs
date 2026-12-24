@@ -16,6 +16,7 @@ public class EmployeesController(
     IEmployeeDirectory directory,
     IEmployeeService employees,
     IEmployeePhotos photos,
+    IEmployeeDeletion deletion,
     IDepartmentService departments,
     AssignmentOptions assignmentOptions,
     ICurrentUser currentUser,
@@ -39,8 +40,17 @@ public class EmployeesController(
     }
 
     [HttpGet]
-    public async Task<IActionResult> Details(int id, CancellationToken cancellationToken) =>
-        await directory.FindAsync(id, cancellationToken) is { } profile ? View(profile) : NotFound();
+    public async Task<IActionResult> Details(int id, CancellationToken cancellationToken)
+    {
+        if (await directory.FindAsync(id, cancellationToken) is not { } profile)
+        {
+            return NotFound();
+        }
+
+        ViewData["CanDelete"] = currentUser.HasPermission(Permissions.DeleteEmployees)
+            && await deletion.FindCandidateAsync(id, cancellationToken) is { IsInTime: true };
+        return View(profile);
+    }
 
     [HttpGet]
     [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]

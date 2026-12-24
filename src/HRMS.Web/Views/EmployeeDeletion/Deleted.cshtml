@@ -1,0 +1,55 @@
+@model IReadOnlyList<HRMS.Application.Employees.DeletedEmployee>
+@{
+    ViewData["Title"] = "Deleted employees";
+    ViewData["MenuSection"] = "Employees";
+}
+
+<a class="back-link" asp-controller="Employees" asp-action="Index">Back to employees</a>
+<div class="page-head">
+    <div>
+        <h1>Deleted employees</h1>
+        <p>Records removed because they were added by mistake.</p>
+    </div>
+</div>
+
+<partial name="_FormErrors" />
+
+@if (Model.Count == 0)
+{
+    <p class="empty">There are no deleted employees.</p>
+}
+else
+{
+    <div class="table-box">
+        <table class="table table-hover">
+            <thead>
+                <tr>
+                    <th scope="col">Number</th>
+                    <th scope="col">Name</th>
+                    <th scope="col">Department</th>
+                    <th scope="col">Deleted on</th>
+                    <th scope="col">Deleted by</th>
+                    <th scope="col"><span class="visually-hidden">Action</span></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var employee in Model)
+                {
+                    <tr>
+                        <td>@employee.EmployeeNumber</td>
+                        <td>@employee.Name</td>
+                        <td>@employee.Department</td>
+                        <td class="text-nowrap">@employee.DeletedAt.ToText()</td>
+                        <td>@(employee.DeletedBy ?? "Not available")</td>
+                        <td>
+                            <form asp-action="Restore" asp-route-id="@employee.Id" method="post">
+                                <input type="hidden" name="RowVersion" value="@Convert.ToBase64String(employee.RowVersion)" />
+                                <button type="submit" class="btn btn-link p-0" aria-label="Restore @employee.Name">Restore</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

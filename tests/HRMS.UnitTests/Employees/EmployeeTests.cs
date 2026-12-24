@@ -226,6 +226,10 @@ public class EmployeeTests
     }
 
     [Fact]
+    public void Restore_RejectsARecordThatIsNotDeleted() =>
+        Assert.Throws<DomainException>(NewEmployee().Restore);
+
+    [Fact]
     public void Activate_EndsProbation()
     {
         var employee = NewEmployee(EmploymentStatus.Probation);

@@ -89,12 +89,14 @@ a:hover { text-decoration: underline; }
 .table { --bs-table-hover-bg: var(--hrms-hover); margin-bottom: 0; vertical-align: middle; }
 .table > thead th { background: var(--hrms-tint); color: var(--hrms-sidebar); font-size: .85rem; white-space: nowrap; }
 .table > :not(caption) > * > * { padding: .7rem .875rem; }
-.table a { font-weight: 600; }
+.table a, .table .btn-link { font-weight: 600; }
+.table .btn-link { --bs-btn-color: rgb(var(--bs-link-color-rgb)); --bs-btn-hover-color: rgb(var(--bs-link-hover-color-rgb)); text-decoration: none; }
+.table .btn-link:hover { text-decoration: underline; }
 .table > tbody > tr:last-child > * { border-bottom: 0; }
 .table thead a { color: inherit; }
 .table th[aria-sort]::after { content: " \2191"; }
 .table th[aria-sort="descending"]::after { content: " \2193"; }
-.table-box { border: 1px solid var(--hrms-line); border-radius: .5rem; overflow-x: auto; }
+.table-box { position: relative; border: 1px solid var(--hrms-line); border-radius: .5rem; overflow-x: auto; }
 
 /* Employment and record statuses. These colors are used for nothing else. */
 .status { display: inline-block; padding: .2rem .55rem; border-radius: .25rem; font-size: .8125rem; font-weight: 600; background: #e5e8ed; color: #3d4653; }

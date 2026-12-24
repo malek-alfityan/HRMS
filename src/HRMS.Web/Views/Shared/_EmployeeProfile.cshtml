@@ -79,7 +79,7 @@
                 </dl>
             </div>
         </section>
-        @if (ViewData["ShowActions"] is true)
+        @if (ViewData["CanChange"] is true || ViewData["CanDelete"] is true)
         {
             <partial name="_EmployeeActions" />
         }
