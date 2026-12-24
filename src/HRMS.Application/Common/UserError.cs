@@ -13,4 +13,5 @@ public enum UserErrorKind
 }
 
 /// <summary>A problem the user can understand and fix. The message is safe to show on screen.</summary>
-public sealed record UserError(UserErrorKind Kind, string Message);
+/// <param name="Field">The input the message is about, or null for the form as a whole.</param>
+public sealed record UserError(UserErrorKind Kind, string Message, string? Field = null);

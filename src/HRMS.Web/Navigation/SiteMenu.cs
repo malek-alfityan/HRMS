@@ -25,7 +25,7 @@ public static class SiteMenu
         new("People", "Employees", "Search and view employee records", "Employees",
             Permissions.ViewAllEmployees, Permissions.ViewDirectReports) { IsReady = false },
         new("Organization", "Departments", "Manage departments and their managers", "Departments",
-            Permissions.ManageOrganization) { IsReady = false },
+            Permissions.ManageOrganization),
         new("Organization", "Positions", "Manage job titles and grades", "Positions",
             Permissions.ManageOrganization) { IsReady = false },
         new("Administration", "User accounts", "Create accounts, assign roles, reset passwords and disable access", "Users",

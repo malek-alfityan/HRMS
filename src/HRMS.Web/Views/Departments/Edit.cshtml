@@ -1,0 +1,50 @@
+@using HRMS.Application.Organization
+@model DepartmentFormViewModel
+@{
+    ViewData["Title"] = "Edit department";
+    var managers = (IReadOnlyList<ManagerOption>)ViewData["Managers"]!;
+}
+
+<a class="back-link" asp-action="Index">Back to departments</a>
+<div class="page-head">
+    <h1>Edit department</h1>
+</div>
+
+<form class="form-page" asp-action="Edit" method="post">
+    <partial name="_FormErrors" />
+    <div class="card">
+        <div class="card-body row g-3">
+            <partial name="_Fields" />
+            <div class="col-md-6">
+                <label asp-for="ManagerEmployeeId" class="form-label"></label>
+                <select asp-for="ManagerEmployeeId" class="form-select" aria-describedby="manager-help">
+                    <option value="">No manager</option>
+                    @foreach (var manager in managers)
+                    {
+                        <option value="@manager.EmployeeId">@manager.Name, @manager.EmployeeNumber</option>
+                    }
+                </select>
+                <span asp-validation-for="ManagerEmployeeId" class="field-error"></span>
+                <div id="manager-help" class="form-text">Only employees of this department are listed.</div>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="IsActive" class="form-label"></label>
+                <select asp-for="IsActive" class="form-select" aria-describedby="status-help">
+                    <option value="true">Active</option>
+                    <option value="false">Inactive</option>
+                </select>
+                <span asp-validation-for="IsActive" class="field-error"></span>
+                <div id="status-help" class="form-text">A department that still has employees cannot be made inactive.</div>
+            </div>
+        </div>
+    </div>
+    <div class="form-actions">
+        <button type="submit" class="btn btn-primary">Save changes</button>
+        <a class="btn btn-outline-secondary" asp-action="Index">Cancel</a>
+        <a class="btn btn-link text-danger ms-sm-auto" asp-action="Delete" asp-route-id="@ViewContext.RouteData.Values["id"]">Delete department</a>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

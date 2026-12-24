@@ -9,7 +9,7 @@ public abstract class AppController(IExceptionTranslator exceptionTranslator) : 
 {
     /// <summary>
     /// Runs a use case from a form. When it fails for a reason the user can fix, the message is added to the
-    /// form and the result is false, so the action shows the form again with what the user typed.
+    /// form (next to its field when it has one) and the result is false, so the action shows the form again with what the user typed.
     /// Any other exception continues to the general error page.
     /// </summary>
     protected async Task<bool> TryRunAsync(Func<Task> useCase)
@@ -21,7 +21,7 @@ public abstract class AppController(IExceptionTranslator exceptionTranslator) : 
         }
         catch (Exception exception) when (exceptionTranslator.Translate(exception) is { } error)
         {
-            ModelState.AddModelError(string.Empty, error.Message);
+            ModelState.AddModelError(error.Field ?? string.Empty, error.Message);
             return false;
         }
     }

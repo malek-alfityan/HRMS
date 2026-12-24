@@ -1,0 +1,28 @@
+@model DepartmentFormViewModel
+@* The fields that the add and edit forms share. *@
+<div class="col-md-6">
+    <label asp-for="Code" class="form-label"></label>
+    <input asp-for="Code" class="form-control" />
+    <span asp-validation-for="Code" class="field-error"></span>
+</div>
+<div class="col-md-6">
+    <label asp-for="MaxLeavePercent" class="form-label"></label>
+    <input asp-for="MaxLeavePercent" class="form-control" aria-describedby="max-leave-help" />
+    <span asp-validation-for="MaxLeavePercent" class="field-error"></span>
+    <div id="max-leave-help" class="form-text">The highest share of the department that may be on leave on the same day.</div>
+</div>
+<div class="col-md-6">
+    <label asp-for="NameEn" class="form-label"></label>
+    <input asp-for="NameEn" class="form-control" />
+    <span asp-validation-for="NameEn" class="field-error"></span>
+</div>
+<div class="col-md-6">
+    <label asp-for="NameAr" class="form-label"></label> <span class="optional">(optional)</span>
+    <input asp-for="NameAr" class="form-control" dir="rtl" lang="ar" />
+    <span asp-validation-for="NameAr" class="field-error"></span>
+</div>
+<div class="col-12 order-last">
+    <label asp-for="Description" class="form-label"></label> <span class="optional">(optional)</span>
+    <textarea asp-for="Description" class="form-control" rows="3"></textarea>
+    <span asp-validation-for="Description" class="field-error"></span>
+</div>

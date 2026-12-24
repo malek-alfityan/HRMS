@@ -16,7 +16,7 @@ internal sealed class ExceptionTranslator : IExceptionTranslator
     public UserError? Translate(Exception exception) => exception switch
     {
         // The Domain writes its messages for users, so they are shown as they are.
-        DomainException => new UserError(UserErrorKind.RuleViolation, exception.Message),
+        DomainException rule => new UserError(UserErrorKind.RuleViolation, rule.Message, rule.Field),
 
         DbUpdateConcurrencyException => new UserError(UserErrorKind.Conflict, UserMessages.RecordChangedByAnotherUser),
 

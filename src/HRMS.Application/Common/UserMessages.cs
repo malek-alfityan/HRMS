@@ -22,6 +22,23 @@ public static class UserMessages
 
     public const string PasswordChanged = "Your password has been changed.";
 
+    public const string DepartmentAdded = "The department has been added.";
+
+    public const string DepartmentSaved = "The department has been saved.";
+
+    public const string DepartmentDeleted = "The department has been deleted.";
+
+    public const string DepartmentCodeInUse = "This code is already used by another department.";
+
+    public const string DepartmentManagerNotInDepartment =
+        "The manager must be a current employee of this department. Please choose another employee.";
+
+    public const string DepartmentHasEmployees =
+        "This department still has employees. Please transfer them to another department before making it inactive.";
+
+    public const string DepartmentInUse =
+        "This department cannot be deleted because employees or positions have been linked to it. You can make it inactive instead.";
+
     public const string UnexpectedErrorTitle = "Something went wrong";
 
     public const string UnexpectedError =

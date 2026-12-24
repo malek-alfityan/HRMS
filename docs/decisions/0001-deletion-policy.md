@@ -15,7 +15,7 @@ written to the audit log.
 | Table | When delete is allowed |
 | --- | --- |
 | Employee | Only to fix a data-entry mistake: within 24 hours of creation (configurable) **and** the employee has no linked records (attendance, leave requests, balances), is not a department manager and is not anyone's direct manager. Otherwise end the service instead (status Terminated, with a reason such as Resignation). |
-| Department | Created by mistake, with no active employees or positions linked to it. |
+| Department | Created by mistake: no employee or position was ever linked to it. A used department is deactivated (`IsActive = false`) instead. |
 | Position | Created by mistake, not assigned to any employee. |
 | LeaveType | Never used by a request. A used type is deactivated (`IsActive = false`) instead. |
 

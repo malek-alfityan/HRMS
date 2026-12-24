@@ -1,0 +1,29 @@
+@model DepartmentFormViewModel
+@{
+    ViewData["Title"] = "Add department";
+}
+
+<a class="back-link" asp-action="Index">Back to departments</a>
+<div class="page-head">
+    <div>
+        <h1>Add department</h1>
+        <p>You can choose a manager after employees join the department.</p>
+    </div>
+</div>
+
+<form class="form-page" asp-action="Create" method="post">
+    <partial name="_FormErrors" />
+    <div class="card">
+        <div class="card-body row g-3">
+            <partial name="_Fields" />
+        </div>
+    </div>
+    <div class="form-actions">
+        <button type="submit" class="btn btn-primary">Add department</button>
+        <a class="btn btn-outline-secondary" asp-action="Index">Cancel</a>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

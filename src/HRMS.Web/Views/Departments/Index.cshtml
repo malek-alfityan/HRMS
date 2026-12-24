@@ -1,0 +1,74 @@
+@model DepartmentListViewModel
+@{
+    ViewData["Title"] = "Departments";
+    var isFiltered = !string.IsNullOrWhiteSpace(Model.Search) || Model.IsActive is not null;
+}
+
+<div class="page-head">
+    <div>
+        <h1>Departments</h1>
+        <p>@Model.Departments.Count @(Model.Departments.Count == 1 ? "department" : "departments")@(isFiltered ? " found" : "")</p>
+    </div>
+    <a class="btn btn-primary" asp-action="Create">Add department</a>
+</div>
+
+<form class="filters" method="get" asp-action="Index" role="search">
+    <input class="form-control" type="search" name="search" value="@Model.Search" maxlength="100"
+           placeholder="Search by code or name" aria-label="Search by code or name" />
+    <select class="form-select" name="isActive" aria-label="Status">
+        <option value="">All statuses</option>
+        <option value="true" selected="@(Model.IsActive == true)">Active</option>
+        <option value="false" selected="@(Model.IsActive == false)">Inactive</option>
+    </select>
+    <button type="submit" class="btn btn-outline-secondary">Search</button>
+    @if (isFiltered)
+    {
+        <a class="btn btn-link" asp-action="Index">Clear</a>
+    }
+</form>
+
+@if (Model.Departments.Count == 0)
+{
+    <p class="empty">@(isFiltered ? "No departments match your search." : "No departments have been added yet.")</p>
+}
+else
+{
+    <div class="table-box">
+        <table class="table table-hover">
+            <thead>
+                <tr>
+                    <th scope="col">Code</th>
+                    <th scope="col">Name</th>
+                    <th scope="col">Manager</th>
+                    <th scope="col">Employees</th>
+                    <th scope="col">Maximum on leave</th>
+                    <th scope="col">Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var department in Model.Departments)
+                {
+                    <tr>
+                        <td>@department.Code</td>
+                        <td><a asp-action="Edit" asp-route-id="@department.Id">@department.Name</a></td>
+                        <td>
+                            @if (department.Manager is null)
+                            {
+                                <span class="text-secondary">Not assigned</span>
+                            }
+                            else
+                            {
+                                @department.Manager
+                            }
+                        </td>
+                        <td>@department.EmployeeCount</td>
+                        <td>@department.MaxLeavePercent%</td>
+                        <td>
+                            <span class="status @(department.IsActive ? "status-active" : "")">@(department.IsActive ? "Active" : "Inactive")</span>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
