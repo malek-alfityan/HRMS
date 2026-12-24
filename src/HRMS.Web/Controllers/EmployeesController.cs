@@ -3,6 +3,7 @@ using HRMS.Application.Employees;
 using HRMS.Application.Identity.Contracts;
 using HRMS.Application.Organization;
 using HRMS.Web.Models;
+using HRMS.Web.Services;
 
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -16,7 +17,7 @@ public class EmployeesController(
     IEmployeeService employees,
     IEmployeePhotos photos,
     IDepartmentService departments,
-    IPositionService positions,
+    AssignmentOptions assignmentOptions,
     ICurrentUser currentUser,
     IExceptionTranslator exceptionTranslator)
     : AppController(exceptionTranslator)
@@ -104,15 +105,15 @@ public class EmployeesController(
     /// <summary>What the form can offer after the user chooses a department (see assignment.js).</summary>
     [HttpGet]
     [Authorize(Policy = Permissions.EditEmployees)]
-    public async Task<IActionResult> AssignmentOptions(int departmentId, CancellationToken cancellationToken) =>
-        Json(await LoadAssignmentOptionsAsync(departmentId, cancellationToken));
+    public async Task<IActionResult> AssignmentOptions(int departmentId, int? exceptEmployeeId, CancellationToken cancellationToken) =>
+        Json(await assignmentOptions.LoadAsync(departmentId, exceptEmployeeId, cancellationToken));
 
     private async Task<IActionResult> CreateFormAsync(EmployeeAddViewModel model)
     {
         var options = await departments.ListOptionsAsync(HttpContext.RequestAborted);
         ViewData["Departments"] = options.Where(d => d.IsActive).ToList();
         ViewData["Assignment"] = model.DepartmentId is { } departmentId
-            ? await LoadAssignmentOptionsAsync(departmentId, HttpContext.RequestAborted)
+            ? await assignmentOptions.LoadAsync(departmentId, exceptEmployeeId: null, HttpContext.RequestAborted)
             : AssignmentOptionsViewModel.Empty;
         AskForPhotoAgain(model);
         return View(model);
@@ -123,15 +124,6 @@ public class EmployeesController(
         ViewData["Employee"] = employee;
         AskForPhotoAgain(model);
         return View(model);
-    }
-
-    private async Task<AssignmentOptionsViewModel> LoadAssignmentOptionsAsync(int departmentId, CancellationToken cancellationToken)
-    {
-        var positionOptions = await positions.ListOptionsAsync(departmentId, cancellationToken);
-        var managerOptions = await departments.ListManagerOptionsAsync(departmentId, cancellationToken);
-        return new AssignmentOptionsViewModel(
-            [.. positionOptions.Select(p => new SelectOption(p.Id, p.Title))],
-            [.. managerOptions.Select(m => new SelectOption(m.EmployeeId, $"{m.Name}, {m.EmployeeNumber}"))]);
     }
 
     // A browser never sends a chosen file back to the page, so after an error the user has to choose it again.

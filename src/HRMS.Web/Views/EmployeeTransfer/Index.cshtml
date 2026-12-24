@@ -1,0 +1,149 @@
+@using HRMS.Application.Employees
+@using HRMS.Application.Organization
+@using HRMS.Domain.Employees
+@model TransferViewModel
+@{
+    ViewData["Title"] = "Transfer or promote";
+    ViewData["MenuSection"] = "Employees";
+    var id = ViewContext.RouteData.Values["id"];
+    var current = (CurrentAssignment)ViewData["Current"]!;
+    var departments = (IReadOnlyList<DepartmentOption>)ViewData["Departments"]!;
+    var assignment = (AssignmentOptionsViewModel)ViewData["Assignment"]!;
+    var reportsManagers = (IReadOnlyList<ReportsManagerOption>)ViewData["ReportsManagers"]!;
+    var reports = current.DirectReportCount == 1 ? "1 employee reports" : $"{current.DirectReportCount} employees report";
+    var staysInDepartment = Model.DepartmentId is null || Model.DepartmentId == current.DepartmentId;
+}
+
+<a class="back-link" asp-controller="Employees" asp-action="Details" asp-route-id="@id">Back to profile</a>
+<div class="page-head">
+    <div>
+        <h1>Transfer or promote</h1>
+        <p>@current.Name, @current.EmployeeNumber</p>
+    </div>
+</div>
+
+<form class="form-page" asp-action="Index" asp-route-id="@id" method="post">
+    <partial name="_FormErrors" />
+    @if (ViewData.ModelState[string.Empty] is { Errors.Count: > 0 })
+    {
+        <p><a asp-action="Index" asp-route-id="@id">Reload the latest information</a></p>
+    }
+    <input type="hidden" asp-for="RowVersion" />
+
+    <section class="card">
+        <div class="card-body">
+            <h2>Current assignment</h2>
+            <dl class="details">
+                <dt>Department</dt>
+                <dd>@current.Department</dd>
+                <dt>Position</dt>
+                <dd>@current.Position</dd>
+                <dt>Direct manager</dt>
+                <dd>@(current.Manager ?? "Not assigned")</dd>
+                <dt>Since</dt>
+                <dd>@current.Since.ToText()</dd>
+            </dl>
+        </div>
+    </section>
+
+    <section class="card mt-4">
+        <div class="card-body">
+            <h2>New assignment</h2>
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label asp-for="Reason" class="form-label"></label>
+                    <select asp-for="Reason" class="form-select">
+                        <option value="">Choose a type</option>
+                        <option value="@EmploymentChangeReason.Transfer">Transfer to another department</option>
+                        <option value="@EmploymentChangeReason.Promotion">Promotion to another position</option>
+                        <option value="@EmploymentChangeReason.ManagerChange">Change of direct manager only</option>
+                    </select>
+                    <span asp-validation-for="Reason" class="field-error"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="EffectiveDate" class="form-label"></label>
+                    <input asp-for="EffectiveDate" class="form-control" type="date" asp-format="{0:yyyy-MM-dd}" aria-describedby="effectivedate-help" />
+                    <span asp-validation-for="EffectiveDate" class="field-error"></span>
+                    <div id="effectivedate-help" class="form-text">After @current.Since.ToText(), and not later than today.</div>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="DepartmentId" class="form-label"></label>
+                    <select asp-for="DepartmentId" class="form-select"
+                            data-options-url="@Url.Action("AssignmentOptions", "Employees", new { exceptEmployeeId = id })"
+                            data-current="@current.DepartmentId">
+                        <option value="">Choose a department</option>
+                        @foreach (var department in departments)
+                        {
+                            <option value="@department.Id">@department.Name</option>
+                        }
+                    </select>
+                    <span asp-validation-for="DepartmentId" class="field-error"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="PositionId" class="form-label"></label>
+                    <select asp-for="PositionId" class="form-select">
+                        <option value="">Choose a position</option>
+                        @foreach (var option in assignment.Positions)
+                        {
+                            <option value="@option.Id">@option.Text</option>
+                        }
+                    </select>
+                    <span asp-validation-for="PositionId" class="field-error"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="ManagerEmployeeId" class="form-label"></label> <span class="optional">(optional)</span>
+                    <select asp-for="ManagerEmployeeId" class="form-select" aria-describedby="manageremployeeid-help">
+                        <option value="">No manager</option>
+                        @foreach (var option in assignment.Managers)
+                        {
+                            <option value="@option.Id">@option.Text</option>
+                        }
+                    </select>
+                    <span asp-validation-for="ManagerEmployeeId" class="field-error"></span>
+                    <div id="manageremployeeid-help" class="form-text">Lists employees of the chosen department.</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    @if (current.IsDepartmentManager || current.DirectReportCount > 0)
+    {
+        <section class="card mt-4" id="leaving-department" hidden="@staysInDepartment">
+            <div class="card-body">
+                <h2>Leaving @current.Department</h2>
+                @if (current.IsDepartmentManager)
+                {
+                    <p>@current.Name manages this department. After the transfer it has no manager until you choose another one.</p>
+                }
+                @if (current.DirectReportCount > 0)
+                {
+                    <p>@reports directly to @current.Name and will stay in the department.</p>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label asp-for="ReportsManagerEmployeeId" class="form-label"></label>
+                            <select asp-for="ReportsManagerEmployeeId" class="form-select">
+                                <option value="">Choose a manager</option>
+                                <option value="@AssignmentChange.NoManager">No manager for now</option>
+                                @foreach (var option in reportsManagers)
+                                {
+                                    <option value="@option.EmployeeId">@option.Name, @option.EmployeeNumber</option>
+                                }
+                            </select>
+                            <span asp-validation-for="ReportsManagerEmployeeId" class="field-error"></span>
+                        </div>
+                    </div>
+                }
+            </div>
+        </section>
+    }
+
+    <div class="form-actions">
+        <button type="submit" class="btn btn-primary">Save change</button>
+        <a class="btn btn-outline-secondary" asp-controller="Employees" asp-action="Details" asp-route-id="@id">Cancel</a>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/assignment.js" asp-append-version="true"></script>
+}

@@ -89,6 +89,7 @@
                         <th scope="col">Change</th>
                         <th scope="col">Department</th>
                         <th scope="col">Position</th>
+                        <th scope="col">Direct manager</th>
                         <th scope="col">From</th>
                         <th scope="col">To</th>
                     </tr>
@@ -100,6 +101,7 @@
                             <td>@period.Change.ToText()</td>
                             <td>@period.Department</td>
                             <td>@period.Position</td>
+                            <td>@(period.Manager ?? "None")</td>
                             <td class="text-nowrap">@period.From.ToShortText()</td>
                             <td class="text-nowrap">@(period.To?.ToShortText() ?? "Current")</td>
                         </tr>

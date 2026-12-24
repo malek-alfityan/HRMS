@@ -10,7 +10,10 @@
     <a class="back-link" asp-action="Index">Back to employees</a>
     @if (CurrentUser.HasPermission(Permissions.EditEmployees) && Model.Status != EmploymentStatus.Terminated)
     {
-        <a class="btn btn-primary" asp-action="Edit" asp-route-id="@Model.Id">Edit</a>
+        <div class="d-flex flex-wrap gap-2 justify-content-end">
+            <a class="btn btn-outline-secondary" asp-controller="EmployeeTransfer" asp-action="Index" asp-route-id="@Model.Id">Transfer or promote</a>
+            <a class="btn btn-primary" asp-action="Edit" asp-route-id="@Model.Id">Edit</a>
+        </div>
     }
 </div>
 <partial name="_EmployeeProfile" />

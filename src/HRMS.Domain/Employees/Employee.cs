@@ -173,7 +173,7 @@ public sealed class Employee : AuditableEntity, ISoftDeletable
     }
 
     /// <summary>
-    /// Transfer or promotion (UC-10): closes the current history row the day before
+    /// Transfer, promotion or change of manager (UC-10): closes the current history row the day before
     /// <paramref name="effectiveDate"/> and opens a new one.
     /// </summary>
     public void ChangeAssignment(
@@ -187,7 +187,7 @@ public sealed class Employee : AuditableEntity, ISoftDeletable
 
         if (reason == EmploymentChangeReason.Hire)
         {
-            throw new DomainException("Use Promotion or Transfer for a change after hiring.");
+            throw new DomainException("Please choose a transfer, a promotion or a manager change.");
         }
 
         ValidEnum(reason, "Change reason");
@@ -195,16 +195,18 @@ public sealed class Employee : AuditableEntity, ISoftDeletable
         Guard.ValidId(positionId, "Position");
         ValidManagerId(managerEmployeeId, Id);
 
+        EnsureReasonFits(reason, departmentId, positionId);
+
         if (departmentId == DepartmentId && positionId == PositionId && managerEmployeeId == ManagerEmployeeId)
         {
-            throw new DomainException("The new assignment is the same as the current one.");
+            throw new DomainException("This is already the direct manager. Please choose another one.", nameof(managerEmployeeId));
         }
 
         var current = _history.Single(h => h.IsCurrent);
 
         if (effectiveDate <= current.StartDate)
         {
-            throw new DomainException("The change date must be after the start of the current assignment.");
+            throw new DomainException("The change date must be after the start of the current assignment.", nameof(effectiveDate));
         }
 
         current.Close(effectiveDate.AddDays(-1));
@@ -305,6 +307,26 @@ public sealed class Employee : AuditableEntity, ISoftDeletable
 
     public void SetPhoto(string? photoPath) =>
         PhotoPath = Guard.Optional(photoPath, PhotoPathMaxLength, "Photo path");
+
+    // The history must say what really happened.
+    private void EnsureReasonFits(EmploymentChangeReason reason, int departmentId, int positionId)
+    {
+        var problem = reason switch
+        {
+            EmploymentChangeReason.Transfer when departmentId == DepartmentId =>
+                "A transfer needs a different department.",
+            EmploymentChangeReason.Promotion when positionId == PositionId =>
+                "A promotion needs a different position.",
+            EmploymentChangeReason.ManagerChange when departmentId != DepartmentId || positionId != PositionId =>
+                "A manager change keeps the department and the position. Please choose a transfer or a promotion instead.",
+            _ => null,
+        };
+
+        if (problem is not null)
+        {
+            throw new DomainException(problem, nameof(reason));
+        }
+    }
 
     private void EnsureNotTerminated()
     {

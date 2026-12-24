@@ -74,7 +74,7 @@ public sealed record EmployeeProfile(
 
 /// <param name="To">Null while the period is current.</param>
 public sealed record EmploymentPeriod(
-    EmploymentChangeReason Change, string Department, string Position, DateOnly From, DateOnly? To);
+    EmploymentChangeReason Change, string Department, string Position, string? Manager, DateOnly From, DateOnly? To);
 
 /// <summary>Finding and reading employee records (FR-02). Everything here is limited to what the signed-in user may see.</summary>
 public interface IEmployeeDirectory

@@ -215,7 +215,8 @@ public sealed class EmployeeServiceTests : IAsyncDisposable
         Assert.False(await Service().UpdateAsync(int.MaxValue, details, null, false, version));
     }
 
-    private EmployeeService Service(HrmsDbContext? db = null) => new(db ?? _db, new PhotoStore(_folder), _clock);
+    private EmployeeService Service(HrmsDbContext? db = null) =>
+        new(db ?? _db, new AssignmentRules(db ?? _db), new PhotoStore(_folder), _clock);
 
     /// <summary>Opens the record and saves it, like one user with one form.</summary>
     private async Task SaveAsync(int id, EmployeeDetailsInput details, PhotoUpload? photo = null, bool removePhoto = false)

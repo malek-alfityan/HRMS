@@ -3,7 +3,8 @@
 @inject HRMS.Application.Common.ICurrentUser CurrentUser
 @* Everything here comes from the login cookie, so the menu also works on the error page when the database is down. *@
 @{
-    var current = ViewContext.RouteData.Values["controller"] as string;
+    // A page that belongs to another section of the menu says so in MenuSection.
+    var current = ViewData["MenuSection"] as string ?? ViewContext.RouteData.Values["controller"] as string;
     var role = User.FindFirstValue(ClaimTypes.Role);
 }
 

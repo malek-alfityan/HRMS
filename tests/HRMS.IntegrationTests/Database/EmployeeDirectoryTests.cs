@@ -144,8 +144,8 @@ public sealed class EmployeeDirectoryTests : IAsyncDisposable
             (profile.Department, profile.Position, profile.Manager));
         Assert.Equal(
             [
-                new(EmploymentChangeReason.Transfer, newTeam.Department.NameEn, newTeam.Position.TitleEn, new(2025, 6, 1), null),
-                new EmploymentPeriod(EmploymentChangeReason.Hire, team.Department.NameEn, team.Position.TitleEn, new(2025, 1, 1), new(2025, 5, 31)),
+                new(EmploymentChangeReason.Transfer, newTeam.Department.NameEn, newTeam.Position.TitleEn, "Lina Saleh", new(2025, 6, 1), null),
+                new EmploymentPeriod(EmploymentChangeReason.Hire, team.Department.NameEn, team.Position.TitleEn, null, new(2025, 1, 1), new(2025, 5, 31)),
             ],
             profile.History);
 

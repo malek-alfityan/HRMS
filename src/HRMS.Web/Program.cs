@@ -54,6 +54,7 @@ foreach (var permission in Permissions.All)
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<ICurrentUser, HttpCurrentUser>();
 builder.Services.AddScoped<IAuditContext, HttpAuditContext>();
+builder.Services.AddScoped<AssignmentOptions>();
 builder.Services.AddApplication();
 builder.Services.AddInfrastructure(builder.Configuration);
 

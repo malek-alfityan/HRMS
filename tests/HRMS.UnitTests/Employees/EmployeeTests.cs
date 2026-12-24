@@ -93,6 +93,21 @@ public class EmployeeTests
             employee.ChangeAssignment(1, 2, 5, new DateOnly(2026, 6, 1), EmploymentChangeReason.Promotion));
     }
 
+    [Theory]
+    [InlineData(EmploymentChangeReason.Transfer, 1, 4)] // Same department.
+    [InlineData(EmploymentChangeReason.Promotion, 3, 2)] // Same position.
+    [InlineData(EmploymentChangeReason.ManagerChange, 3, 2)]
+    [InlineData(EmploymentChangeReason.ManagerChange, 1, 4)]
+    public void ChangeAssignment_RejectsAReasonThatDoesNotDescribeTheChange(
+        EmploymentChangeReason reason, int departmentId, int positionId)
+    {
+        var employee = NewEmployee();
+
+        Assert.Throws<DomainException>(() =>
+            employee.ChangeAssignment(departmentId, positionId, null, new DateOnly(2026, 6, 1), reason));
+        Assert.Single(employee.History);
+    }
+
     [Fact]
     public void ChangeAssignment_RejectsHireAsReason()
     {

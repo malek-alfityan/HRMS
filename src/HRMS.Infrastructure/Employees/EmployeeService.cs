@@ -10,16 +10,16 @@ using Microsoft.EntityFrameworkCore;
 
 namespace HRMS.Infrastructure.Employees;
 
-internal sealed class EmployeeService(HrmsDbContext db, PhotoStore photos, CompanyClock clock) : IEmployeeService
+internal sealed class EmployeeService(HrmsDbContext db, AssignmentRules rules, PhotoStore photos, CompanyClock clock) : IEmployeeService
 {
     public async Task<int> CreateAsync(
         EmployeeDetailsInput details, EmployeeStartInput start, PhotoUpload? photo, CancellationToken cancellationToken = default)
     {
         EnsureHireDateIsReasonable(start.HireDate);
         EnsureContractEndDateIsValid(details, start.HireDate, currentEndDate: null);
-        await EnsureDepartmentIsActiveAsync(start.DepartmentId, cancellationToken);
-        await EnsurePositionFitsAsync(start.PositionId, start.DepartmentId, cancellationToken);
-        await EnsureManagerFitsAsync(start.ManagerEmployeeId, start.DepartmentId, cancellationToken);
+        await rules.EnsureDepartmentIsActiveAsync(start.DepartmentId, cancellationToken);
+        await rules.EnsurePositionFitsAsync(start.PositionId, start.DepartmentId, cancellationToken);
+        await rules.EnsureManagerFitsAsync(start.ManagerEmployeeId, start.DepartmentId, cancellationToken);
 
         var employee = Employee.Create(
             await NextNumberAsync(cancellationToken),
@@ -175,37 +175,6 @@ internal sealed class EmployeeService(HrmsDbContext db, PhotoStore photos, Compa
         if (await db.Employees.AnyAsync(e => e.WorkEmail == employee.WorkEmail && e.Id != employee.Id, cancellationToken))
         {
             throw new DomainException(UserMessages.WorkEmailInUse, nameof(EmployeeDetailsInput.WorkEmail));
-        }
-    }
-
-    private async Task EnsureDepartmentIsActiveAsync(int departmentId, CancellationToken cancellationToken)
-    {
-        if (!await db.Departments.AnyAsync(d => d.Id == departmentId && d.IsActive, cancellationToken))
-        {
-            throw new DomainException(UserMessages.EmployeeDepartmentNotAvailable, nameof(EmployeeStartInput.DepartmentId));
-        }
-    }
-
-    private async Task EnsurePositionFitsAsync(int positionId, int departmentId, CancellationToken cancellationToken)
-    {
-        if (!await db.Positions.AnyAsync(
-                p => p.Id == positionId && p.IsActive && (p.DepartmentId == null || p.DepartmentId == departmentId),
-                cancellationToken))
-        {
-            throw new DomainException(UserMessages.EmployeePositionNotAvailable, nameof(EmployeeStartInput.PositionId));
-        }
-    }
-
-    private async Task EnsureManagerFitsAsync(int? managerId, int departmentId, CancellationToken cancellationToken)
-    {
-        if (managerId is not null
-            && !await db.Employees.AnyAsync(
-                e => e.Id == managerId
-                    && e.DepartmentId == departmentId
-                    && e.EmploymentStatus != EmploymentStatus.Terminated,
-                cancellationToken))
-        {
-            throw new DomainException(UserMessages.EmployeeManagerNotAvailable, nameof(EmployeeStartInput.ManagerEmployeeId));
         }
     }
 }

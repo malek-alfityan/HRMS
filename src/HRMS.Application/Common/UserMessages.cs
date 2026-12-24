@@ -74,6 +74,18 @@ public static class UserMessages
     public const string EmployeeManagerNotAvailable =
         "The direct manager must be a current employee of the chosen department. Please choose another employee.";
 
+    public const string AssignmentChanged = "The change has been saved.";
+
+    public const string EffectiveDateInFuture = "The effective date cannot be in the future, because the change applies immediately.";
+
+    public const string ManagerReportsToEmployee =
+        "This person reports to the employee, directly or through others. Please choose another manager.";
+
+    public const string ReportsNeedAManager = "Please choose who will manage the employees who stay in the department.";
+
+    public const string ReportsManagerNotAvailable =
+        "The new manager must be a current employee of the department. Please choose another employee.";
+
     public const string PhotoTooLarge = "The photo must be 2 MB or smaller.";
 
     public const string PhotoNotSupported = "The photo must be a JPG or PNG image.";

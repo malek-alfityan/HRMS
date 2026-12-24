@@ -48,7 +48,9 @@ public static class DependencyInjection
         services.AddScoped<IEmployeeAccess>(provider => provider.GetRequiredService<EmployeeAccess>());
         services.AddScoped<IEmployeeSummaries, EmployeeSummaries>();
         services.AddScoped<IEmployeeDirectory, EmployeeDirectory>();
+        services.AddScoped<AssignmentRules>();
         services.AddScoped<IEmployeeService, EmployeeService>();
+        services.AddScoped<IEmployeeAssignments, EmployeeAssignments>();
         services.AddScoped<IEmployeePhotos, EmployeePhotos>();
         services.AddSingleton(provider => new PhotoStore(
             Path.Combine(provider.GetRequiredService<IHostEnvironment>().ContentRootPath, photoFolder)));

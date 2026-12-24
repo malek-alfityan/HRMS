@@ -146,13 +146,22 @@ internal sealed class EmployeeDirectory(HrmsDbContext db, EmployeeAccess access,
 
     private async Task<IReadOnlyList<EmploymentPeriod>> LoadHistoryAsync(int employeeId, CancellationToken cancellationToken) =>
         await (
-            from period in db.EmploymentHistory
+            // Deleted rows too: the history keeps the name of a manager who was deleted later.
+            from period in db.EmploymentHistory.IgnoreQueryFilters()
             join department in db.Departments on period.DepartmentId equals department.Id
             join position in db.Positions on period.PositionId equals position.Id
             where period.EmployeeId == employeeId
             orderby period.StartDate descending
             select new EmploymentPeriod(
-                period.ChangeReason, department.NameEn, position.TitleEn, period.StartDate, period.EndDate))
+                period.ChangeReason,
+                department.NameEn,
+                position.TitleEn,
+                db.Employees
+                    .Where(manager => manager.Id == period.ManagerEmployeeId)
+                    .Select(manager => manager.FirstNameEn + " " + manager.LastNameEn)
+                    .SingleOrDefault(),
+                period.StartDate,
+                period.EndDate))
             .ToListAsync(cancellationToken);
 
     private sealed class Row
