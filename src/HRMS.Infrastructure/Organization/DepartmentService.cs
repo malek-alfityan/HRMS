@@ -44,6 +44,12 @@ internal sealed class DepartmentService(HrmsDbContext db) : IDepartmentService
             .ToListAsync(cancellationToken);
     }
 
+    public async Task<IReadOnlyList<DepartmentOption>> ListOptionsAsync(CancellationToken cancellationToken = default) =>
+        await db.Departments
+            .OrderBy(d => d.NameEn)
+            .Select(d => new DepartmentOption(d.Id, d.NameEn, d.IsActive))
+            .ToListAsync(cancellationToken);
+
     public Task<DepartmentDetails?> FindAsync(int id, CancellationToken cancellationToken = default) =>
         db.Departments
             .Where(d => d.Id == id)

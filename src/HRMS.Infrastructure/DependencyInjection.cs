@@ -42,6 +42,7 @@ public static class DependencyInjection
         services.AddScoped<IEmployeeAccess>(provider => provider.GetRequiredService<EmployeeAccess>());
         services.AddScoped<IEmployeeSummaries, EmployeeSummaries>();
         services.AddScoped<IDepartmentService, DepartmentService>();
+        services.AddScoped<IPositionService, PositionService>();
         services.AddScoped<AuditingSaveChangesInterceptor>();
 
         services.AddDbContext<HrmsDbContext>((serviceProvider, options) => options

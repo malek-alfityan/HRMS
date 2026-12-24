@@ -1,0 +1,43 @@
+@using HRMS.Application.Organization
+@model PositionFormViewModel
+@* The fields that the add and edit forms share. *@
+@{
+    var departments = (IReadOnlyList<DepartmentOption>)ViewData["Departments"]!;
+}
+<div class="col-md-6">
+    <label asp-for="Code" class="form-label"></label>
+    <input asp-for="Code" class="form-control" />
+    <span asp-validation-for="Code" class="field-error"></span>
+</div>
+<div class="col-md-6">
+    <label asp-for="Grade" class="form-label"></label> <span class="optional">(optional)</span>
+    <input asp-for="Grade" class="form-control" placeholder="For example, G3" />
+    <span asp-validation-for="Grade" class="field-error"></span>
+</div>
+<div class="col-md-6">
+    <label asp-for="TitleEn" class="form-label"></label>
+    <input asp-for="TitleEn" class="form-control" />
+    <span asp-validation-for="TitleEn" class="field-error"></span>
+</div>
+<div class="col-md-6">
+    <label asp-for="TitleAr" class="form-label"></label> <span class="optional">(optional)</span>
+    <input asp-for="TitleAr" class="form-control" dir="rtl" lang="ar" />
+    <span asp-validation-for="TitleAr" class="field-error"></span>
+</div>
+<div class="col-md-6">
+    <label asp-for="DepartmentId" class="form-label"></label>
+    <select asp-for="DepartmentId" class="form-select" aria-describedby="department-help">
+        <option value="">Any department</option>
+        @foreach (var department in departments)
+        {
+            <option value="@department.Id">@department.Name</option>
+        }
+    </select>
+    <span asp-validation-for="DepartmentId" class="field-error"></span>
+    <div id="department-help" class="form-text">Choose a department only if this title exists in that department alone.</div>
+</div>
+<div class="col-12 order-last">
+    <label asp-for="Description" class="form-label"></label> <span class="optional">(optional)</span>
+    <textarea asp-for="Description" class="form-control" rows="3"></textarea>
+    <span asp-validation-for="Description" class="field-error"></span>
+</div>

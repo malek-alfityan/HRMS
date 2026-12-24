@@ -1,0 +1,70 @@
+@model PositionListViewModel
+@{
+    ViewData["Title"] = "Positions";
+    var isFiltered = !string.IsNullOrWhiteSpace(Model.Search) || Model.DepartmentId is not null || Model.IsActive is not null;
+}
+
+<div class="page-head">
+    <div>
+        <h1>Positions</h1>
+        <p>@Model.Positions.Count @(Model.Positions.Count == 1 ? "position" : "positions")@(isFiltered ? " found" : "")</p>
+    </div>
+    <a class="btn btn-primary" asp-action="Create">Add position</a>
+</div>
+
+<form class="filters" method="get" asp-action="Index" role="search">
+    <input class="form-control" type="search" name="search" value="@Model.Search" maxlength="100"
+           placeholder="Search by code or title" aria-label="Search by code or title" />
+    <select class="form-select" name="departmentId" aria-label="Department">
+        <option value="">All departments</option>
+        @foreach (var department in Model.Departments)
+        {
+            <option value="@department.Id" selected="@(department.Id == Model.DepartmentId)">@department.Name</option>
+        }
+    </select>
+    <select class="form-select" name="isActive" aria-label="Status">
+        <option value="">All statuses</option>
+        <option value="true" selected="@(Model.IsActive == true)">Active</option>
+        <option value="false" selected="@(Model.IsActive == false)">Inactive</option>
+    </select>
+    <button type="submit" class="btn btn-outline-secondary">Search</button>
+    @if (isFiltered)
+    {
+        <a class="btn btn-link" asp-action="Index">Clear</a>
+    }
+</form>
+
+@if (Model.Positions.Count == 0)
+{
+    <p class="empty">@(isFiltered ? "No positions match your search." : "No positions have been added yet.")</p>
+}
+else
+{
+    <div class="table-box">
+        <table class="table table-hover">
+            <thead>
+                <tr>
+                    <th scope="col">Code</th>
+                    <th scope="col">Title</th>
+                    <th scope="col">Grade</th>
+                    <th scope="col">Department</th>
+                    <th scope="col">Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var position in Model.Positions)
+                {
+                    <tr>
+                        <td>@position.Code</td>
+                        <td><a asp-action="Edit" asp-route-id="@position.Id">@position.Title</a></td>
+                        <td>@position.Grade</td>
+                        <td>@(position.Department ?? "Any department")</td>
+                        <td>
+                            <span class="status @(position.IsActive ? "status-active" : "")">@(position.IsActive ? "Active" : "Inactive")</span>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

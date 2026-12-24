@@ -39,6 +39,22 @@ public static class UserMessages
     public const string DepartmentInUse =
         "This department cannot be deleted because employees or positions have been linked to it. You can make it inactive instead.";
 
+    public const string PositionAdded = "The position has been added.";
+
+    public const string PositionSaved = "The position has been saved.";
+
+    public const string PositionDeleted = "The position has been deleted.";
+
+    public const string PositionCodeInUse = "This code is already used by another position.";
+
+    public const string PositionDepartmentNotAvailable = "This department is not available. Please choose an active department.";
+
+    public const string PositionUsedInOtherDepartment =
+        "Employees in other departments hold this position. Please choose Any department.";
+
+    public const string PositionInUse =
+        "This position cannot be deleted because employees have been linked to it. You can make it inactive instead.";
+
     public const string UnexpectedErrorTitle = "Something went wrong";
 
     public const string UnexpectedError =

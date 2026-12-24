@@ -27,7 +27,7 @@ public static class SiteMenu
         new("Organization", "Departments", "Manage departments and their managers", "Departments",
             Permissions.ManageOrganization),
         new("Organization", "Positions", "Manage job titles and grades", "Positions",
-            Permissions.ManageOrganization) { IsReady = false },
+            Permissions.ManageOrganization),
         new("Administration", "User accounts", "Create accounts, assign roles, reset passwords and disable access", "Users",
             Permissions.ManageUsers) { IsReady = false },
     ];

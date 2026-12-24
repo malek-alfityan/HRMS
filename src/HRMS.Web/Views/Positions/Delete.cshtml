@@ -1,0 +1,26 @@
+@model HRMS.Application.Organization.PositionDetails
+@{
+    ViewData["Title"] = "Delete position";
+}
+
+<a class="back-link" asp-action="Edit" asp-route-id="@Model.Id">Back to position</a>
+<div class="page-head">
+    <div>
+        <h1>Delete this position?</h1>
+        <p>@Model.TitleEn, @Model.Code</p>
+    </div>
+</div>
+
+<form class="form-page" asp-action="Delete" asp-route-id="@Model.Id" method="post">
+    <partial name="_FormErrors" />
+    <div class="card">
+        <div class="card-body">
+            <p>Delete a position only if it was added by mistake. It will be removed from all lists.</p>
+            <p class="mb-0">If the position is no longer used, make it inactive instead.</p>
+        </div>
+    </div>
+    <div class="form-actions">
+        <button type="submit" class="btn btn-danger">Delete position</button>
+        <a class="btn btn-outline-secondary" asp-action="Edit" asp-route-id="@Model.Id">Cancel</a>
+    </div>
+</form>

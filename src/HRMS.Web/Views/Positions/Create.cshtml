@@ -1,0 +1,26 @@
+@model PositionFormViewModel
+@{
+    ViewData["Title"] = "Add position";
+}
+
+<a class="back-link" asp-action="Index">Back to positions</a>
+<div class="page-head">
+    <h1>Add position</h1>
+</div>
+
+<form class="form-page" asp-action="Create" method="post">
+    <partial name="_FormErrors" />
+    <div class="card">
+        <div class="card-body row g-3">
+            <partial name="_Fields" />
+        </div>
+    </div>
+    <div class="form-actions">
+        <button type="submit" class="btn btn-primary">Add position</button>
+        <a class="btn btn-outline-secondary" asp-action="Index">Cancel</a>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -76,6 +76,8 @@ a:hover { text-decoration: underline; }
 .back-link { display: inline-block; margin-bottom: .5rem; font-weight: 600; font-size: .875rem; }
 
 /* Lists */
+.table-box td:first-child { white-space: nowrap; } /* Codes and numbers stay on one line on a phone. */
+
 .filters { display: flex; flex-wrap: wrap; gap: .625rem; margin-bottom: 1rem; }
 .filters .form-control { flex: 1 1 260px; width: auto; }
 .filters .form-select { flex: 0 1 auto; width: auto; }

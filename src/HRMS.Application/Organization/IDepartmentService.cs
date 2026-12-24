@@ -14,12 +14,17 @@ public sealed record DepartmentInput(
 
 public sealed record ManagerOption(int EmployeeId, string Name, string EmployeeNumber);
 
+public sealed record DepartmentOption(int Id, string Name, bool IsActive);
+
 /// <summary>Departments (FR-03). A broken rule throws DomainException with a message for the user.</summary>
 public interface IDepartmentService
 {
     /// <param name="search">Part of the code or the name; null shows all.</param>
     /// <param name="isActive">Null shows active and inactive departments.</param>
     Task<IReadOnlyList<DepartmentListItem>> ListAsync(string? search, bool? isActive, CancellationToken cancellationToken = default);
+
+    /// <summary>All departments by name, for the lists where the user picks one.</summary>
+    Task<IReadOnlyList<DepartmentOption>> ListOptionsAsync(CancellationToken cancellationToken = default);
 
     /// <returns>Null when there is no such department.</returns>
     Task<DepartmentDetails?> FindAsync(int id, CancellationToken cancellationToken = default);
