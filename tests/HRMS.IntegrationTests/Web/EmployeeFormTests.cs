@@ -36,7 +36,7 @@ public partial class EmployeeFormTests(TestDatabase database) : WebTest
         var editUrl = profileUrl.Replace("Details", "Edit");
         fields["FirstNameEn"] = "Samir";
         fields["RemovePhoto"] = "true";
-        var editPage = await client.GetStringAsync(editUrl);
+        var editPage = await HtmlAsync(await client.GetAsync(editUrl));
         Assert.Contains($"src=\"{profileUrl.Replace("Details", "Photo")}\"", editPage);
         fields["RowVersion"] = RowVersionPattern().Match(editPage).Groups[1].Value;
         await PostAsync(client, editUrl, fields);
