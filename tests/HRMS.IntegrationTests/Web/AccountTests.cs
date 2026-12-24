@@ -42,9 +42,9 @@ public class AccountTests(TestDatabase database) : WebTest
         var user = await AddUserAsync();
         var client = NewClient();
 
-        var response = await SignInAsync(client, user.Email!, Password, returnUrl: "/Home/Privacy");
+        var response = await SignInAsync(client, user.Email!, Password, returnUrl: "/Account/ChangePassword");
 
-        Assert.Equal("/Home/Privacy", response.Headers.Location!.OriginalString);
+        Assert.Equal("/Account/ChangePassword", response.Headers.Location!.OriginalString);
         Assert.Equal(HttpStatusCode.OK, (await client.GetAsync("/")).StatusCode);
         var log = Assert.Single(await LogsOfAsync(user));
         Assert.Equal("Auth.LoginSucceeded", log.Action);

@@ -15,4 +15,14 @@ public static class Roles
 
     public static IReadOnlyList<string> All { get; } =
         [SystemAdministrator, HRManager, HROfficer, DepartmentManager, Employee, Auditor];
+
+    /// <summary>The role as shown to users, for example "HR Manager".</summary>
+    public static string DisplayName(string role) => role switch
+    {
+        SystemAdministrator => "System Administrator",
+        HRManager => "HR Manager",
+        HROfficer => "HR Officer",
+        DepartmentManager => "Department Manager",
+        _ => role,
+    };
 }

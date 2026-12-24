@@ -1,31 +1,151 @@
-html {
-  font-size: 14px;
+/* The HRMS look, on top of Bootstrap. Change a color here and it changes everywhere. */
+:root {
+  --hrms-navy: #112b5d;       /* logo, dark end of the sign-in background */
+  --hrms-sky: #038bca;        /* logo, light end of the sign-in background */
+  --hrms-sidebar: #1d3f6e;
+  --hrms-sidebar-active: #36609a;
+  --hrms-action: #1e44a8;     /* buttons and links: blue means "you can click this" */
+  --hrms-action-dark: #183788;
+  --hrms-tint: #e6edf5;       /* table headers */
+  --hrms-hover: #f1f5fa;
+  --hrms-text: #1c2430;
+  --hrms-muted: #566173;
+  --hrms-line: #d3dde9;
+  --hrms-field-line: #aab8c9;
+  --hrms-danger: #a32a1e;
+
+  --bs-body-color: var(--hrms-text);
+  --bs-body-font-size: .9375rem;
+  --bs-link-color-rgb: 30, 68, 168;
+  --bs-link-hover-color-rgb: 24, 55, 136;
+  --bs-secondary-color: var(--hrms-muted);
+  --bs-border-color: var(--hrms-line);
 }
 
-@media (min-width: 768px) {
-  html {
-    font-size: 16px;
-  }
+h1 { font-size: 1.625rem; font-weight: 700; margin: 0; }
+h2 { font-size: 1.0625rem; font-weight: 700; margin: 0 0 1rem; }
+a { text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+/* Buttons: blue for the main action, outlined for the others, red for actions that are hard to undo. */
+.btn {
+  --bs-btn-font-size: .9375rem;
+  --bs-btn-font-weight: 600;
+  --bs-btn-padding-x: 1.125rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+}
+.btn:hover { text-decoration: none; }
+.btn-primary {
+  --bs-btn-bg: var(--hrms-action);
+  --bs-btn-border-color: var(--hrms-action);
+  --bs-btn-hover-bg: var(--hrms-action-dark);
+  --bs-btn-hover-border-color: var(--hrms-action-dark);
+  --bs-btn-active-bg: var(--hrms-action-dark);
+  --bs-btn-active-border-color: var(--hrms-action-dark);
+  --bs-btn-focus-shadow-rgb: 30, 68, 168;
+}
+.btn-outline-secondary {
+  --bs-btn-color: var(--hrms-text);
+  --bs-btn-border-color: var(--hrms-field-line);
+  --bs-btn-hover-color: var(--hrms-text);
+  --bs-btn-hover-bg: var(--hrms-hover);
+  --bs-btn-hover-border-color: var(--hrms-field-line);
+  --bs-btn-active-color: var(--hrms-text);
+  --bs-btn-active-bg: var(--hrms-tint);
+  --bs-btn-active-border-color: var(--hrms-field-line);
+}
+.btn-danger {
+  --bs-btn-bg: var(--hrms-danger);
+  --bs-btn-border-color: var(--hrms-danger);
 }
 
-.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
-  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
+/* Forms */
+.form-label { font-weight: 600; margin-bottom: .375rem; }
+.form-control, .form-select { min-height: 44px; font-size: 1rem; border-color: var(--hrms-field-line); }
+.form-control:focus, .form-select:focus { border-color: var(--hrms-action); box-shadow: 0 0 0 .2rem rgba(30, 68, 168, .2); }
+.form-control.input-validation-error, .form-select.input-validation-error { border-color: var(--hrms-danger); }
+.form-text { color: var(--hrms-muted); }
+.field-error { color: var(--hrms-danger); font-size: .875rem; }
+
+/* Tables */
+.table { --bs-table-hover-bg: var(--hrms-hover); margin-bottom: 0; vertical-align: middle; }
+.table > thead th { background: var(--hrms-tint); color: var(--hrms-sidebar); font-size: .85rem; white-space: nowrap; }
+.table > :not(caption) > * > * { padding: .7rem .875rem; }
+.table a { font-weight: 600; }
+.table > tbody > tr:last-child > * { border-bottom: 0; }
+.table-box { border: 1px solid var(--hrms-line); border-radius: .5rem; overflow-x: auto; }
+
+/* Employment and record statuses. These colors are used for nothing else. */
+.status { display: inline-block; padding: .2rem .55rem; border-radius: .25rem; font-size: .8125rem; font-weight: 600; background: #e5e8ed; color: #3d4653; }
+.status-active { background: #e0f2e7; color: #14532f; }
+.status-probation { background: #fdf0d5; color: #704700; }
+.status-suspended { background: #fbe3e1; color: #8f2318; }
+
+/* Blocks used on many pages */
+.page-head { display: flex; flex-wrap: wrap; gap: 1rem; justify-content: space-between; align-items: flex-start; margin-bottom: 1.25rem; }
+.page-head p { margin: .25rem 0 0; color: var(--hrms-muted); }
+.card { --bs-card-border-color: var(--hrms-line); --bs-card-border-radius: .5rem; --bs-card-spacer-x: 1.375rem; --bs-card-spacer-y: 1.375rem; }
+.card p { color: var(--hrms-muted); }
+.details { display: grid; grid-template-columns: minmax(7rem, 2fr) 3fr; gap: .7rem 1.125rem; margin: 0; }
+.details dt { font-weight: 400; color: var(--hrms-muted); }
+.details dd { margin: 0; overflow-wrap: anywhere; }
+.link-list { list-style: none; margin: 0; padding: 0; }
+.link-list li { border-top: 1px solid var(--hrms-line); padding: .875rem 0; }
+.link-list li:last-child { padding-bottom: 0; }
+.link-list a { font-weight: 600; font-size: 1rem; }
+.link-list span { display: block; color: var(--hrms-muted); }
+.error-page { max-width: 37.5rem; }
+.error-page p { margin: 1rem 0; }
+.error-page h1 { font-size: 1.75rem; }
+
+/* Signed-in pages: menu beside the page; on small screens a top bar that opens the menu. */
+.app-shell { min-height: 100vh; }
+.app-content { padding: 1.5rem 1rem 2.5rem; min-width: 0; }
+.app-content:focus { outline: 0; }
+.app-sidebar { background: var(--hrms-sidebar); }
+.sidebar-topbar { display: flex; justify-content: space-between; align-items: center; min-height: 56px; padding: 0 .5rem 0 1rem; }
+.sidebar-topbar button { min-height: 44px; padding: 0 .75rem; border: 0; background: none; color: #fff; font-weight: 600; }
+.sidebar { --bs-offcanvas-bg: var(--hrms-sidebar); --bs-offcanvas-width: 300px; display: flex; flex-direction: column; padding: 1.25rem .75rem; overflow-y: auto; }
+.sidebar-head { display: flex; justify-content: space-between; align-items: center; padding: .25rem .75rem 1.125rem; }
+.sidebar-group { padding: 1.125rem .75rem .5rem; color: #bfd0e4; font-size: .8125rem; }
+.sidebar-link { display: flex; align-items: center; min-height: 44px; margin-bottom: .25rem; padding: 0 .75rem; border-radius: .375rem; color: #e3ecf6; }
+.sidebar-link:hover { background: rgba(255, 255, 255, .08); color: #fff; text-decoration: none; }
+.sidebar-link[aria-current] { background: var(--hrms-sidebar-active); color: #fff; font-weight: 600; }
+.sidebar-user { margin-top: auto; padding: 1rem .75rem 0; border-top: 1px solid #45699b; font-size: .9rem; }
+.sidebar-user strong { display: block; color: #fff; overflow-wrap: anywhere; }
+.sidebar-user span { display: block; color: #bfd0e4; margin-bottom: .375rem; }
+.sidebar-user a, .sidebar-user button { display: flex; align-items: center; min-height: 36px; padding: 0; border: 0; background: none; color: #e3ecf6; }
+.sidebar-user a:hover, .sidebar-user button:hover { color: #fff; text-decoration: underline; }
+.app-sidebar :focus-visible { outline: 2px solid #fff; outline-offset: 2px; box-shadow: none; }
+
+@media (min-width: 992px) {
+  .app-shell { display: grid; grid-template-columns: 236px minmax(0, 1fr); }
+  .app-content { padding: 2rem 2.5rem 2.5rem; }
+  .sidebar-topbar { display: none; }
+  .sidebar { position: sticky; top: 0; height: 100vh; }
 }
 
-html {
-  position: relative;
-  min-height: 100%;
-}
+.skip-link { position: absolute; left: -999px; z-index: 2000; padding: .75rem 1rem; background: #fff; }
+.skip-link:focus { left: 1rem; top: 1rem; }
 
-body {
-  margin-bottom: 60px;
+/* Pages without the menu: a white box on the logo's colors, dark at the bottom. */
+.centered-page {
+  min-height: 100vh;
+  display: flex;
+  padding: 2rem 1rem;
+  background: linear-gradient(to top, var(--hrms-navy), #0b5a94 55%, var(--hrms-sky)) fixed;
 }
-
-.form-floating > .form-control-plaintext::placeholder, .form-floating > .form-control::placeholder {
-  color: var(--bs-secondary-color);
-  text-align: end;
+.centered-box {
+  width: 100%;
+  max-width: 430px;
+  margin: auto; /* Centers the box, and still lets a tall one scroll. */
+  padding: 2rem;
+  background: #fff;
+  border-radius: .625rem;
+  box-shadow: 0 12px 32px rgba(11, 31, 58, .28);
 }
-
-.form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
-  text-align: start;
-}
+.centered-box h1 { font-size: 1.4375rem; margin-bottom: 1.25rem; }
+.centered-logo { display: block; margin: 0 auto 1.5rem; }

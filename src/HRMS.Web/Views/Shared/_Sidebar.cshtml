@@ -1,0 +1,46 @@
+@using System.Security.Claims
+@using HRMS.Application.Identity.Contracts
+@inject HRMS.Application.Common.ICurrentUser CurrentUser
+@* Everything here comes from the login cookie, so the menu also works on the error page when the database is down. *@
+@{
+    var current = ViewContext.RouteData.Values["controller"] as string;
+    var role = User.FindFirstValue(ClaimTypes.Role);
+}
+
+<div class="app-sidebar">
+    <div class="sidebar-topbar">
+        <img src="~/images/hrms-logo-light.png" asp-append-version="true" alt="HRMS" width="92" height="29" />
+        <button type="button" data-bs-toggle="offcanvas" data-bs-target="#sidebar" aria-controls="sidebar">Menu</button>
+    </div>
+
+    <div id="sidebar" class="sidebar offcanvas-lg offcanvas-start" tabindex="-1" aria-label="Menu">
+        <div class="sidebar-head">
+            <img src="~/images/hrms-logo-light.png" asp-append-version="true" alt="HRMS" width="116" height="37" />
+            <button type="button" class="btn-close btn-close-white d-lg-none" data-bs-dismiss="offcanvas" data-bs-target="#sidebar" aria-label="Close"></button>
+        </div>
+
+        <nav aria-label="Main">
+            <a class="sidebar-link" asp-controller="Home" asp-action="Index" aria-current="@(current == "Home" ? "page" : null)">Home</a>
+            @foreach (var group in SiteMenu.LinksFor(CurrentUser, Url).GroupBy(link => link.Item.Group))
+            {
+                <div class="sidebar-group">@group.Key</div>
+                @foreach (var link in group)
+                {
+                    <a class="sidebar-link" href="@link.Address" aria-current="@(current == link.Item.Controller ? "page" : null)">@link.Item.Title</a>
+                }
+            }
+        </nav>
+
+        <div class="sidebar-user">
+            <strong>@(User.FindFirstValue(AppClaims.FullName) ?? User.Identity?.Name)</strong>
+            @if (role is not null)
+            {
+                <span>@Roles.DisplayName(role)</span>
+            }
+            <a asp-controller="Account" asp-action="ChangePassword">Change password</a>
+            <form asp-controller="Account" asp-action="Logout" method="post">
+                <button type="submit">Sign out</button>
+            </form>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,15 @@
+@* One white box in the middle of the screen, without the menu: sign in, change password, errors for visitors. *@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <partial name="_Head" />
+</head>
+<body class="centered-page">
+    <main class="centered-box">
+        <img class="centered-logo" src="~/images/hrms-logo.png" asp-append-version="true" alt="HRMS" width="150" height="48" />
+        @RenderBody()
+    </main>
+    <partial name="_Scripts" />
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

@@ -1,3 +1,4 @@
-﻿@{
-    Layout = "_Layout";
+@{
+    // Visitors have no menu, so the sign-in page and the errors they see use the centered box.
+    Layout = User.Identity?.IsAuthenticated == true ? "_Layout" : "_CenteredLayout";
 }

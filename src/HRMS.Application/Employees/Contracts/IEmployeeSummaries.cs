@@ -1,0 +1,20 @@
+namespace HRMS.Application.Employees.Contracts;
+
+/// <summary>The main facts about one employee, with names instead of ids, ready to show.</summary>
+public sealed record EmployeeSummary(
+    string EmployeeNumber,
+    string FirstName,
+    string LastName,
+    string Department,
+    string Position,
+    string? Manager,
+    DateOnly HireDate)
+{
+    public string FullName => $"{FirstName} {LastName}";
+}
+
+public interface IEmployeeSummaries
+{
+    /// <returns>The employee who owns this login account, or null (the Admin and the Auditor may have no employee record).</returns>
+    Task<EmployeeSummary?> FindByUserIdAsync(string userId, CancellationToken cancellationToken = default);
+}

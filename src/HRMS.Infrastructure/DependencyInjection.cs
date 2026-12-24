@@ -28,11 +28,17 @@ public static class DependencyInjection
         var connectionString = configuration.GetConnectionString("Hrms")
             ?? throw new InvalidOperationException("Connection string 'Hrms' is missing from configuration.");
 
+        var timeZoneId = configuration["Hrms:TimeZoneId"]
+            ?? throw new InvalidOperationException("Setting 'Hrms:TimeZoneId' is missing from configuration.");
+
         services.AddSingleton(TimeProvider.System);
+        services.AddSingleton(provider => new CompanyClock(
+            provider.GetRequiredService<TimeProvider>(), TimeZoneInfo.FindSystemTimeZoneById(timeZoneId)));
         services.AddSingleton<IExceptionTranslator, ExceptionTranslator>();
         services.AddScoped<IAuditLogger, AuditLogger>();
         services.AddScoped<EmployeeAccess>();
         services.AddScoped<IEmployeeAccess>(provider => provider.GetRequiredService<EmployeeAccess>());
+        services.AddScoped<IEmployeeSummaries, EmployeeSummaries>();
         services.AddScoped<AuditingSaveChangesInterceptor>();
 
         services.AddDbContext<HrmsDbContext>((serviceProvider, options) => options

@@ -3,36 +3,28 @@
     ViewData["Title"] = "Sign in";
 }
 
-<div class="row justify-content-center py-4">
-    <div class="col-sm-10 col-md-7 col-lg-5">
-        <div class="card shadow-sm">
-            <div class="card-body p-4">
-                <h1 class="h4 mb-4">Sign in to HRMS</h1>
+<h1>Sign in</h1>
 
-                <form asp-action="Login" method="post">
-                    <partial name="_FormErrors" />
-                    <input type="hidden" asp-for="ReturnUrl" />
+<form asp-action="Login" method="post">
+    <partial name="_FormErrors" />
+    <input type="hidden" asp-for="ReturnUrl" />
 
-                    <div class="mb-3">
-                        <label asp-for="Email" class="form-label"></label>
-                        <input asp-for="Email" class="form-control" autocomplete="username" autofocus />
-                        <span asp-validation-for="Email" class="text-danger"></span>
-                    </div>
-
-                    <div class="mb-4">
-                        <label asp-for="Password" class="form-label"></label>
-                        <input asp-for="Password" class="form-control" autocomplete="current-password" />
-                        <span asp-validation-for="Password" class="text-danger"></span>
-                    </div>
-
-                    <button type="submit" class="btn btn-primary w-100">Sign in</button>
-                </form>
-
-                <p class="text-secondary small mt-3 mb-0">Forgot your password? Contact your system administrator to reset it.</p>
-            </div>
-        </div>
+    <div class="mb-3">
+        <label asp-for="Email" class="form-label"></label>
+        <input asp-for="Email" class="form-control" autocomplete="username" autofocus />
+        <span asp-validation-for="Email" class="field-error"></span>
     </div>
-</div>
+
+    <div class="mb-4">
+        <label asp-for="Password" class="form-label"></label>
+        <input asp-for="Password" class="form-control" autocomplete="current-password" />
+        <span asp-validation-for="Password" class="field-error"></span>
+    </div>
+
+    <button type="submit" class="btn btn-primary w-100">Sign in</button>
+</form>
+
+<p class="form-text mt-3 mb-0">Forgot your password? Contact your system administrator to reset it.</p>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
