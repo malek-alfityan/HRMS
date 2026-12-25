@@ -24,8 +24,12 @@ public static class SiteMenu
             Permissions.ManageOrganization),
         new("Organization", "Positions", "Manage job titles and grades", "Positions",
             Permissions.ManageOrganization),
+        new("Attendance and leave", "Public holidays", "Set the days that are not counted as working days", "PublicHolidays",
+            Permissions.ManageLeavePolicies),
         new("Administration", "User accounts", "Create accounts, assign roles, reset passwords and disable access", "Users",
             Permissions.ManageUsers),
+        new("Administration", "Work settings", "Set the work hours, the late limit and the weekend", "WorkSettings",
+            Permissions.ManageWorkSettings),
     ];
 
     public static IEnumerable<MenuItem> ItemsFor(ICurrentUser user) =>

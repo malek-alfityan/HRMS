@@ -1,5 +1,4 @@
 using HRMS.Application.Identity.Contracts;
-using HRMS.Domain.Attendance;
 using HRMS.Domain.Employees;
 using HRMS.Domain.LeaveManagement;
 using HRMS.Domain.Organization;
@@ -30,7 +29,6 @@ internal sealed class DevelopmentDataSeeder(
     public async Task SeedAsync(CancellationToken cancellationToken = default)
     {
         await SeedRolesAsync();
-        await SeedWorkSettingsAsync(cancellationToken);
         await SeedLeaveTypesAsync(cancellationToken);
         await SeedOrganizationAsync(cancellationToken);
         await SeedEmployeesAndAccountsAsync(cancellationToken);
@@ -45,17 +43,6 @@ internal sealed class DevelopmentDataSeeder(
                 ThrowIfFailed(await roleManager.CreateAsync(new IdentityRole(role)), $"role {role}");
             }
         }
-    }
-
-    private async Task SeedWorkSettingsAsync(CancellationToken cancellationToken)
-    {
-        if (await db.WorkSettings.AnyAsync(cancellationToken))
-        {
-            return;
-        }
-
-        db.WorkSettings.Add(WorkSettings.CreateDefault());
-        await db.SaveChangesAsync(cancellationToken);
     }
 
     private async Task SeedLeaveTypesAsync(CancellationToken cancellationToken)

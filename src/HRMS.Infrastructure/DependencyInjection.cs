@@ -1,3 +1,5 @@
+using HRMS.Application.Attendance;
+using HRMS.Application.Attendance.Contracts;
 using HRMS.Application.Audit.Contracts;
 using HRMS.Application.Common;
 using HRMS.Application.Employees;
@@ -5,6 +7,7 @@ using HRMS.Application.Employees.Contracts;
 using HRMS.Application.Identity;
 using HRMS.Application.Organization;
 using HRMS.Domain.Audit;
+using HRMS.Infrastructure.Attendance;
 using HRMS.Infrastructure.Audit;
 using HRMS.Infrastructure.Employees;
 using HRMS.Infrastructure.Identity;
@@ -63,6 +66,9 @@ public static class DependencyInjection
             Path.Combine(provider.GetRequiredService<IHostEnvironment>().ContentRootPath, photoFolder)));
         services.AddScoped<IDepartmentService, DepartmentService>();
         services.AddScoped<IPositionService, PositionService>();
+        services.AddScoped<IWorkSettingsService, WorkSettingsService>();
+        services.AddScoped<IPublicHolidayService, PublicHolidayService>();
+        services.AddScoped<IWorkCalendar, WorkCalendar>();
         services.AddScoped<AuditingSaveChangesInterceptor>();
 
         services.AddDbContext<HrmsDbContext>((serviceProvider, options) => options

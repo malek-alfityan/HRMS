@@ -1,0 +1,12 @@
+@model HolidayNameViewModel
+@* The fields that the add and edit forms share. *@
+<div class="col-md-6">
+    <label asp-for="NameEn" class="form-label"></label>
+    <input asp-for="NameEn" class="form-control" />
+    <span asp-validation-for="NameEn" class="field-error"></span>
+</div>
+<div class="col-md-6">
+    <label asp-for="NameAr" class="form-label"></label> <span class="optional">(optional)</span>
+    <input asp-for="NameAr" class="form-control" dir="rtl" lang="ar" />
+    <span asp-validation-for="NameAr" class="field-error"></span>
+</div>

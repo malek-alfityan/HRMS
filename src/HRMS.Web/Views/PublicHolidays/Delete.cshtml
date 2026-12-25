@@ -1,0 +1,25 @@
+@model HRMS.Application.Attendance.HolidayItem
+@{
+    ViewData["Title"] = "Delete public holiday";
+}
+
+<a class="back-link" asp-action="Edit" asp-route-id="@Model.Id">Back to public holiday</a>
+<div class="page-head">
+    <div>
+        <h1>Delete this public holiday?</h1>
+        <p>@Model.NameEn, @Model.Date.ToText()</p>
+    </div>
+</div>
+
+<form class="form-page" asp-action="Delete" asp-route-id="@Model.Id" method="post">
+    <partial name="_FormErrors" />
+    <div class="card">
+        <div class="card-body">
+            <p class="mb-0">Only this day will be deleted. It will be counted as a normal day, and this cannot be undone.</p>
+        </div>
+    </div>
+    <div class="form-actions">
+        <button type="submit" class="btn btn-danger">Delete public holiday</button>
+        <a class="btn btn-outline-secondary" asp-action="Edit" asp-route-id="@Model.Id">Cancel</a>
+    </div>
+</form>

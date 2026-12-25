@@ -16,8 +16,8 @@ namespace HRMS.IntegrationTests.Web;
 public partial class LayoutTests(TestDatabase database) : WebTest
 {
     [Theory]
-    [InlineData(Roles.SystemAdministrator, "User accounts")]
-    [InlineData(Roles.HRManager, "Employees", "Departments", "Positions")]
+    [InlineData(Roles.SystemAdministrator, "User accounts", "Work settings")]
+    [InlineData(Roles.HRManager, "Employees", "Departments", "Positions", "Public holidays")]
     [InlineData(Roles.HROfficer, "Employees")]
     [InlineData(Roles.DepartmentManager, "Employees")]
     [InlineData(Roles.Auditor, "Employees")]

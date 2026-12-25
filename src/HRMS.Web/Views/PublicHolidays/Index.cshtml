@@ -1,0 +1,53 @@
+@model HolidayListViewModel
+@{
+    ViewData["Title"] = "Public holidays";
+}
+
+<div class="page-head">
+    <div>
+        <h1>Public holidays</h1>
+        <p>@Model.Holidays.Count @(Model.Holidays.Count == 1 ? "day" : "days") in @Model.Year. These days are not counted as leave.</p>
+    </div>
+    <a class="btn btn-primary" asp-action="Create">Add public holiday</a>
+</div>
+
+<form class="filters" method="get" asp-action="Index">
+    <select class="form-select" name="year" aria-label="Year">
+        @foreach (var year in Model.Years)
+        {
+            <option value="@year" selected="@(year == Model.Year)">@year</option>
+        }
+    </select>
+    <button type="submit" class="btn btn-outline-secondary">Show</button>
+</form>
+
+@if (Model.Holidays.Count == 0)
+{
+    <p class="empty">No public holidays have been added for @Model.Year.</p>
+}
+else
+{
+    <div class="table-box">
+        <table class="table table-hover">
+            <thead>
+                <tr>
+                    <th scope="col">Date</th>
+                    <th scope="col">Day</th>
+                    <th scope="col">English name</th>
+                    <th scope="col">Arabic name</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var holiday in Model.Holidays)
+                {
+                    <tr>
+                        <td>@holiday.Date.ToShortText()</td>
+                        <td>@holiday.Date.DayOfWeek</td>
+                        <td><a asp-action="Edit" asp-route-id="@holiday.Id" aria-label="Edit @holiday.NameEn, @holiday.Date.ToText()">@holiday.NameEn</a></td>
+                        <td><span dir="rtl" lang="ar">@holiday.NameAr</span></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

@@ -21,11 +21,13 @@ public class PermissionTests(TestDatabase database) : WebTest
         ["edit"] = "/Employees/Create",
         ["delete"] = "/Employees/Deleted",
         ["organization"] = "/Departments",
+        ["work settings"] = "/WorkSettings",
+        ["leave policies"] = "/PublicHolidays",
     };
 
     [DatabaseTheory]
-    [InlineData(Roles.SystemAdministrator, "users")]
-    [InlineData(Roles.HRManager, "employees", "edit", "delete", "organization")]
+    [InlineData(Roles.SystemAdministrator, "users", "work settings")]
+    [InlineData(Roles.HRManager, "employees", "edit", "delete", "organization", "leave policies")]
     [InlineData(Roles.HROfficer, "employees", "edit")]
     [InlineData(Roles.DepartmentManager, "employees")]
     [InlineData(Roles.Employee, "employees")]

@@ -163,6 +163,23 @@ public static class UserMessages
 
     public const string LastAdministrator = "The system needs at least one active System Administrator.";
 
+    public const string WorkSettingsSaved = "The work settings have been saved.";
+
+    public const string HolidayAdded = "The public holiday has been added.";
+
+    public const string HolidaySaved = "The public holiday has been saved.";
+
+    public const string HolidayDeleted = "The public holiday has been deleted.";
+
+    public const string HolidayDateInUse =
+        "One or more of these dates is already a public holiday. Please review the list and choose other dates.";
+
+    public const string HolidayDateNotValid = "Please enter a date from last year up to two years ahead.";
+
+    public const string HolidayEndBeforeStart = "The last day cannot be before the first day.";
+
+    public const string HolidayTooLong = "Up to 14 days can be added at once. Please check the dates.";
+
     public const string UnexpectedErrorTitle = "Something went wrong";
 
     public const string UnexpectedError =

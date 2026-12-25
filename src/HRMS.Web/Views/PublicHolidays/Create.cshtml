@@ -1,0 +1,37 @@
+@model HolidayCreateViewModel
+@{
+    ViewData["Title"] = "Add public holiday";
+}
+
+<a class="back-link" asp-action="Index">Back to public holidays</a>
+<div class="page-head">
+    <h1>Add public holiday</h1>
+</div>
+
+<form class="form-page" asp-action="Create" method="post">
+    <partial name="_FormErrors" />
+    <div class="card">
+        <div class="card-body row g-3">
+            <partial name="_NameFields" />
+            <div class="col-md-6">
+                <label asp-for="From" class="form-label"></label>
+                <input asp-for="From" class="form-control" type="date" asp-format="{0:yyyy-MM-dd}" />
+                <span asp-validation-for="From" class="field-error"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="To" class="form-label"></label> <span class="optional">(optional)</span>
+                <input asp-for="To" class="form-control" type="date" asp-format="{0:yyyy-MM-dd}" aria-describedby="to-help" />
+                <span asp-validation-for="To" class="field-error"></span>
+                <div id="to-help" class="form-text">Leave it empty for a holiday of one day.</div>
+            </div>
+        </div>
+    </div>
+    <div class="form-actions">
+        <button type="submit" class="btn btn-primary">Add public holiday</button>
+        <a class="btn btn-outline-secondary" asp-action="Index">Cancel</a>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

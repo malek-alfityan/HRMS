@@ -21,7 +21,8 @@ Status: accepted (Phase 4)
 | Delete and restore employees | - | Yes | - | - | - | - |
 | View employees | - (accounts only) | All | All | Self and direct reports | Self | All, read-only |
 | Manage departments and positions | - | Yes | - | - | - | - |
-| Leave types and policies (Phase 5) | - | Yes | - | - | - | - |
+| Work hours and weekend | Yes | - | - | - | - | - |
+| Public holidays, leave types and balances | - | Yes | - | - | - | - |
 | Request leave (Phase 5) | - | Yes | Yes | Yes | Yes | - |
 | Approve leave (Phase 5) | - | Yes | Yes | Direct reports | - | - |
 | Correct attendance (Phase 5) | - | Yes | Yes | - | - | - |

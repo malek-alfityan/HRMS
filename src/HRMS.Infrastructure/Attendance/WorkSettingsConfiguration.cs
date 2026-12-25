@@ -20,6 +20,6 @@ internal sealed class WorkSettingsConfiguration : IEntityTypeConfiguration<WorkS
         // Flags such as Friday | Saturday are stored as one number (32 + 64 = 96).
         builder.Property(s => s.WeekendDays).HasConversion<int>();
 
-        builder.HasAuditColumns();
+        builder.HasAuditColumns().HasRowVersion();
     }
 }

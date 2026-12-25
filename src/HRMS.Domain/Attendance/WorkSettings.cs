@@ -41,22 +41,22 @@ public sealed class WorkSettings : AuditableEntity
     {
         if (workEnd <= workStart)
         {
-            throw new DomainException("Work end must be after work start.");
+            throw new DomainException("The end of the work day must be after its start.", nameof(WorkEnd));
         }
 
         if (lateGraceMinutes is < 0 or > MaxLateGraceMinutes)
         {
-            throw new DomainException($"Late grace must be between 0 and {MaxLateGraceMinutes} minutes.");
+            throw new DomainException($"Late grace must be between 0 and {MaxLateGraceMinutes} minutes.", nameof(LateGraceMinutes));
         }
 
         if (earlyArrivalMinutes is < 0 or > MaxEarlyArrivalMinutes)
         {
-            throw new DomainException($"Early arrival must be between 0 and {MaxEarlyArrivalMinutes} minutes.");
+            throw new DomainException($"Early arrival must be between 0 and {MaxEarlyArrivalMinutes} minutes.", nameof(EarlyArrivalMinutes));
         }
 
         if ((weekendDays & ~WeekDays.All) != 0 || weekendDays == WeekDays.All)
         {
-            throw new DomainException("Weekend days are not valid; at least one working day is needed.");
+            throw new DomainException("Please leave at least one working day in the week.", nameof(WeekendDays));
         }
 
         WorkStart = workStart;
