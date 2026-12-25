@@ -5,12 +5,16 @@ using HRMS.Application.Common;
 using HRMS.Application.Employees;
 using HRMS.Application.Employees.Contracts;
 using HRMS.Application.Identity;
+using HRMS.Application.Identity.Contracts;
+using HRMS.Application.Notifications;
+using HRMS.Application.Notifications.Contracts;
 using HRMS.Application.Organization;
 using HRMS.Domain.Audit;
 using HRMS.Infrastructure.Attendance;
 using HRMS.Infrastructure.Audit;
 using HRMS.Infrastructure.Employees;
 using HRMS.Infrastructure.Identity;
+using HRMS.Infrastructure.Notifications;
 using HRMS.Infrastructure.Organization;
 using HRMS.Infrastructure.Persistence;
 using HRMS.Infrastructure.Persistence.Interceptors;
@@ -45,6 +49,9 @@ public static class DependencyInjection
         var deleteWindowHours = configuration.GetValue<int?>("Hrms:EmployeeDeleteWindowHours")
             ?? throw new InvalidOperationException("Setting 'Hrms:EmployeeDeleteWindowHours' is missing from configuration.");
 
+        var scanMinutes = configuration.GetValue<int?>("Hrms:MissingCheckOutScanMinutes")
+            ?? throw new InvalidOperationException("Setting 'Hrms:MissingCheckOutScanMinutes' is missing from configuration.");
+
         services.AddSingleton(TimeProvider.System);
         services.AddSingleton(provider => new CompanyClock(
             provider.GetRequiredService<TimeProvider>(), TimeZoneInfo.FindSystemTimeZoneById(timeZoneId)));
@@ -66,7 +73,12 @@ public static class DependencyInjection
             Path.Combine(provider.GetRequiredService<IHostEnvironment>().ContentRootPath, photoFolder)));
         services.AddScoped<IDepartmentService, DepartmentService>();
         services.AddScoped<IPositionService, PositionService>();
+        services.AddScoped<INotificationSender, NotificationSender>();
+        services.AddScoped<IMyNotifications, MyNotifications>();
         services.AddScoped<IMyAttendance, MyAttendance>();
+        services.AddScoped<MissingCheckOuts>();
+        services.AddSingleton(new MissingCheckOutSettings(scanMinutes));
+        services.AddHostedService<MissingCheckOutWorker>();
         services.AddScoped<IWorkSettingsService, WorkSettingsService>();
         services.AddScoped<IPublicHolidayService, PublicHolidayService>();
         services.AddScoped<IWorkCalendar, WorkCalendar>();
@@ -109,6 +121,7 @@ public static class DependencyInjection
 
         services.AddScoped<IAccountService, AccountService>();
         services.AddScoped<IUserAccounts, UserAccounts.UserAccounts>();
+        services.AddScoped<IUserDirectory, UserAccounts.UserDirectory>();
 
         services.ConfigureApplicationCookie(options =>
         {

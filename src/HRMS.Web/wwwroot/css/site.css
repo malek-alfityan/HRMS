@@ -121,6 +121,13 @@ img.avatar { object-fit: cover; }
 .card-top { display: flex; flex-wrap: wrap; gap: .25rem 1rem; justify-content: space-between; align-items: baseline; }
 .card-top a { font-weight: 600; font-size: .875rem; }
 
+/* Notifications */
+.notifications { list-style: none; margin: 0; padding: 0; border: 1px solid var(--hrms-line); border-radius: .5rem; }
+.notifications li { display: flex; flex-wrap: wrap; gap: .25rem 1.5rem; justify-content: space-between; align-items: center; padding: .875rem 1.125rem; border-left: 4px solid transparent; }
+.notifications li + li { border-top: 1px solid var(--hrms-line); }
+.notifications .unread { border-left-color: var(--hrms-action); font-weight: 600; }
+.notifications time { display: block; color: var(--hrms-muted); font-size: .875rem; font-weight: 400; }
+
 /* Home page */
 .attendance-now strong { display: block; font-size: 1.25rem; }
 .attendance-now p { margin: .25rem 0 1rem; }
@@ -150,6 +157,7 @@ img.avatar { object-fit: cover; }
 .sidebar-link { display: flex; align-items: center; min-height: 44px; margin-bottom: .25rem; padding: 0 .75rem; border-radius: .375rem; color: #e3ecf6; }
 .sidebar-link:hover { background: rgba(255, 255, 255, .08); color: #fff; text-decoration: none; }
 .sidebar-link[aria-current] { background: var(--hrms-sidebar-active); color: #fff; font-weight: 600; }
+.unread-count { margin-left: auto; min-width: 1.5rem; padding: .1rem .4rem; border-radius: 1rem; background: #fff; color: var(--hrms-sidebar); font-size: .8125rem; font-weight: 700; text-align: center; }
 .sidebar-user { margin-top: auto; padding: 1rem .75rem 0; border-top: 1px solid #45699b; font-size: .9rem; }
 .sidebar-user strong { display: block; color: #fff; overflow-wrap: anywhere; }
 .sidebar-user span { display: block; color: #bfd0e4; margin-bottom: .375rem; }

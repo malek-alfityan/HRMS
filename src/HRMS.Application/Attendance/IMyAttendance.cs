@@ -29,7 +29,7 @@ public interface IMyAttendance
     /// <returns>Null when the user is not an employee who works now, such as the Admin.</returns>
     Task<AttendanceDay?> FindTodayAsync(CancellationToken cancellationToken = default);
 
-    /// <summary>Opens a session. One left open on an earlier day is marked as missing its check-out, for HR to correct.</summary>
+    /// <summary>Opens a session. One left open on an earlier day is marked as missing its check-out, and HR is notified.</summary>
     /// <returns>False when the user is not an employee who works now.</returns>
     Task<bool> CheckInAsync(CancellationToken cancellationToken = default);
 

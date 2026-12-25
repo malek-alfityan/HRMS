@@ -3,7 +3,7 @@ namespace HRMS.Application.Identity.Contracts;
 /// <summary>
 /// What each role may do: the approved role-permission matrix, in one place.
 /// Pages ask for a permission, never for a role, so a change to the matrix is a change to this file only.
-/// Rows for recording attendance, leave requests, reports and the audit log are added with their features.
+/// Rows for leave requests, reports and the audit log are added with their features.
 /// </summary>
 public static class Permissions
 {
@@ -26,6 +26,9 @@ public static class Permissions
     /// <summary>Departments and positions.</summary>
     public const string ManageOrganization = "Organization.Manage";
 
+    /// <summary>Fix the times of a session or add a forgotten one.</summary>
+    public const string CorrectAttendance = "Attendance.Correct";
+
     /// <summary>Work hours and weekend.</summary>
     public const string ManageWorkSettings = "Attendance.ManageSettings";
 
@@ -41,6 +44,7 @@ public static class Permissions
         [EditEmployees] = [Roles.HRManager, Roles.HROfficer],
         [DeleteEmployees] = [Roles.HRManager],
         [ManageOrganization] = [Roles.HRManager],
+        [CorrectAttendance] = [Roles.HRManager, Roles.HROfficer],
         [ManageWorkSettings] = [Roles.SystemAdministrator],
         [ManageLeavePolicies] = [Roles.HRManager],
     };

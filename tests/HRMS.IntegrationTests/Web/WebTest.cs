@@ -111,6 +111,7 @@ public abstract partial class WebTest : IDisposable
             builder.UseEnvironment("Testing"); // Not Development, so no sample data is written.
             builder.UseSetting("ConnectionStrings:Hrms", TestDatabase.ConnectionString);
             builder.UseSetting("Hrms:PhotoFolder", photoFolder);
+            builder.UseSetting("Hrms:MissingCheckOutScanMinutes", "0"); // Tests run the search themselves.
             builder.ConfigureServices(services =>
                 services.AddControllers().AddApplicationPart(typeof(WebTest).Assembly)); // The test controllers.
 

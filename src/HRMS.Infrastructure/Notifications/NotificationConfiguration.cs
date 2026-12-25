@@ -13,6 +13,7 @@ internal sealed class NotificationConfiguration : IEntityTypeConfiguration<Notif
     {
         builder.Property(n => n.RecipientUserId).HasMaxLength(Notification.UserIdMaxLength);
         builder.Property(n => n.MessageKey).HasMaxLength(Notification.MessageKeyMaxLength);
+        builder.Property(n => n.EmployeeName).HasMaxLength(Notification.EmployeeNameMaxLength);
         builder.Property(n => n.RelatedEntity).HasMaxLength(Notification.RelatedEntityMaxLength);
         builder.Property(n => n.Type).AsText();
 

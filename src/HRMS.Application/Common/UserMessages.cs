@@ -177,6 +177,8 @@ public static class UserMessages
     public const string CheckOutDayPassed =
         "You checked in on an earlier day, so you can no longer check out. Please contact Human Resources to correct it.";
 
+    public const string NotificationsRead = "All notifications have been marked as read.";
+
     public const string WorkSettingsSaved = "The work settings have been saved.";
 
     public const string HolidayAdded = "The public holiday has been added.";

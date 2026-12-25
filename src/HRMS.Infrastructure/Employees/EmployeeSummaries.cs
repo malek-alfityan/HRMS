@@ -33,6 +33,15 @@ internal sealed class EmployeeSummaries(HrmsDbContext db) : IEmployeeSummaries
             .Select(e => (int?)e.Id)
             .SingleOrDefaultAsync(cancellationToken);
 
+    public Task<EmployeeContacts> GetContactsAsync(int employeeId, CancellationToken cancellationToken = default) =>
+        db.Employees
+            .Where(e => e.Id == employeeId)
+            .Select(e => new EmployeeContacts(
+                e.FirstNameEn + " " + e.LastNameEn,
+                e.IdentityUserId,
+                db.Employees.Where(m => m.Id == e.ManagerEmployeeId).Select(m => m.IdentityUserId).SingleOrDefault()))
+            .SingleAsync(cancellationToken);
+
     public Task<bool> IsSignInBlockedAsync(string userId, CancellationToken cancellationToken = default) =>
         db.Employees
             .IgnoreQueryFilters()

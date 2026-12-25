@@ -11,7 +11,7 @@ public class NotificationTests
     public void Create_StartsUnread()
     {
         var notification = Notification.Create("user-1", NotificationType.LeaveRequestSubmitted, "Leave.Submitted", Now,
-            "LeaveRequest", 42);
+            relatedEntity: "LeaveRequest", relatedId: 42);
 
         Assert.False(notification.IsRead);
         Assert.Equal(42, notification.RelatedId);

@@ -22,7 +22,7 @@ public class PageSecurityTests : WebTest
     private static readonly string[] PublicPages = ["Account.Login", "Error.Unhandled", "Error.Status"];
 
     /// <summary>Open to every signed-in user, whatever their role: only their own data.</summary>
-    private static readonly string[] PersonalControllers = ["Home", "Account", "MyProfile", "Error"];
+    private static readonly string[] PersonalControllers = ["Home", "Account", "MyProfile", "Notifications", "Error"];
 
     [DatabaseFact]
     public async Task Visitor_CanOpenOnlyThePublicPages()

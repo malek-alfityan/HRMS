@@ -10,7 +10,11 @@ using Microsoft.EntityFrameworkCore;
 namespace HRMS.Infrastructure.Attendance;
 
 internal sealed class MyAttendance(
-    HrmsDbContext db, IEmployeeSummaries employees, ICurrentUser currentUser, CompanyClock clock)
+    HrmsDbContext db,
+    IEmployeeSummaries employees,
+    MissingCheckOuts missingCheckOuts,
+    ICurrentUser currentUser,
+    CompanyClock clock)
     : IMyAttendance
 {
     public async Task<AttendanceDay?> FindTodayAsync(CancellationToken cancellationToken = default)
@@ -65,7 +69,7 @@ internal sealed class MyAttendance(
             }
 
             // Saved before the new session is added: the database allows one open session for each employee.
-            open.MarkMissingCheckOut();
+            await missingCheckOuts.MarkAsync(open, cancellationToken);
             await db.SaveChangesAsync(cancellationToken);
         }
 

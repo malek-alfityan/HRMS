@@ -1,0 +1,44 @@
+@model HRMS.Application.Common.PagedList<HRMS.Application.Notifications.NotificationItem>
+@{
+    ViewData["Title"] = "Notifications";
+}
+
+<div class="page-head">
+    <h1>Notifications</h1>
+    @if (Model.TotalCount > 0)
+    {
+        <form asp-action="MarkAllAsRead" method="post">
+            <button type="submit" class="btn btn-outline-secondary">Mark all as read</button>
+        </form>
+    }
+</div>
+
+@if (Model.TotalCount == 0)
+{
+    <p class="empty">You have no notifications.</p>
+}
+else
+{
+    <ul class="notifications">
+        @foreach (var item in Model.Items)
+        {
+            <li class="@(item.IsRead ? null : "unread")">
+                <div>
+                    @if (!item.IsRead)
+                    {
+                        <span class="visually-hidden">Unread: </span>
+                    }
+                    @NotificationText.For(item)
+                    <time datetime="@item.CreatedAt.ToString("yyyy-MM-ddTHH:mm")">@item.CreatedAt.ToText()</time>
+                </div>
+                @if (!item.IsRead)
+                {
+                    <form asp-action="MarkAsRead" asp-route-id="@item.Id" asp-route-page="@Model.Page" method="post">
+                        <button type="submit" class="btn btn-link p-0" aria-label="Mark as read: @NotificationText.For(item)">Mark as read</button>
+                    </form>
+                }
+            </li>
+        }
+    </ul>
+    <partial name="_Pager" model="@(new PagerViewModel(Model.FirstRow, Model.LastRow, Model.TotalCount, Model.Page, Model.PageCount, "notification", "notifications", page => Url.Action("Index", new { page })!))" />
+}

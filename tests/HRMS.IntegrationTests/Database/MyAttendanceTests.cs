@@ -1,10 +1,13 @@
 using HRMS.Application.Attendance;
 using HRMS.Application.Common;
+using HRMS.Application.Notifications.Contracts;
 using HRMS.Domain.Attendance;
 using HRMS.Domain.Common;
 using HRMS.Domain.Employees;
 using HRMS.Infrastructure.Attendance;
 using HRMS.Infrastructure.Employees;
+using HRMS.Infrastructure.Notifications;
+using HRMS.Infrastructure.UserAccounts;
 
 using Microsoft.EntityFrameworkCore;
 
@@ -106,6 +109,10 @@ public class MyAttendanceTests(TestDatabase database)
         Assert.Equal([AttendanceStatus.MissingCheckOut, AttendanceStatus.Open], sessions.Select(s => s.Status));
         Assert.Equal([Monday, tuesday], sessions.Select(s => s.WorkDate));
         Assert.Null(sessions[0].CheckOutUtc);
+
+        await using var db = database.CreateContext();
+        var notification = await db.Notifications.SingleAsync(n => n.RecipientUserId == _userId);
+        Assert.Equal((NotificationKeys.OwnMissingCheckOut, (DateOnly?)Monday), (notification.MessageKey, notification.FirstDay));
     }
 
     [DatabaseFact]
@@ -162,7 +169,9 @@ public class MyAttendanceTests(TestDatabase database)
         _time.Now = new DateTimeOffset(date.ToDateTime(TimeOnly.Parse(time)), TimeSpan.FromHours(3));
         await using var db = database.CreateContext();
         var clock = new CompanyClock(_time, TimeZoneInfo.FindSystemTimeZoneById("Asia/Amman"));
-        return await action(new MyAttendance(db, new EmployeeSummaries(db), new SignedIn(_userId), clock));
+        var employees = new EmployeeSummaries(db);
+        var missing = new MissingCheckOuts(db, employees, new UserDirectory(db), new NotificationSender(db, clock), clock);
+        return await action(new MyAttendance(db, employees, missing, new SignedIn(_userId), clock));
     }
 
     private async Task AddEmployeeAsync(EmploymentStatus status = EmploymentStatus.Active)
