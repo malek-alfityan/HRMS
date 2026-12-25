@@ -5,6 +5,7 @@
 @{
     // A page that belongs to another section of the menu says so in MenuSection.
     var current = ViewData["MenuSection"] as string ?? ViewContext.RouteData.Values["controller"] as string;
+    var hasProfile = User.HasClaim(claim => claim.Type == AppClaims.FullName);
     var role = User.FindFirstValue(ClaimTypes.Role);
 }
 
@@ -27,7 +28,7 @@
 
         <nav aria-label="Main">
             <a class="sidebar-link" asp-controller="Home" asp-action="Index" aria-current="@(current == "Home" ? "page" : null)">Home</a>
-            @if (User.HasClaim(claim => claim.Type == AppClaims.FullName))
+            @if (hasProfile)
             {
                 <a class="sidebar-link" asp-controller="MyProfile" asp-action="Index" aria-current="@(current == "MyProfile" ? "page" : null)">My profile</a>
             }
@@ -47,7 +48,11 @@
             {
                 <span>@Roles.DisplayName(role)</span>
             }
-            <a asp-controller="Account" asp-action="ChangePassword">Change password</a>
+            @if (!hasProfile)
+            {
+                @* Everyone else finds it on My profile. *@
+                <a asp-controller="Account" asp-action="ChangePassword">Change password</a>
+            }
             <form asp-controller="Account" asp-action="Logout" method="post">
                 <button type="submit">Sign out</button>
             </form>

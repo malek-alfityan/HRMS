@@ -13,6 +13,10 @@
         <h1>@Model.FirstName @Model.LastName</h1>
         <p>@Model.EmployeeNumber, @Model.Position <partial name="_EmployeeStatus" model="Model.Status" /></p>
     </div>
+    @if (ViewData["IsOwnProfile"] is true)
+    {
+        <a class="btn btn-outline-secondary ms-sm-auto" asp-controller="Account" asp-action="ChangePassword">Change password</a>
+    }
 </div>
 
 <div class="row g-4">

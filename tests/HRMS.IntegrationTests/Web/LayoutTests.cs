@@ -44,6 +44,22 @@ public partial class LayoutTests(TestDatabase database) : WebTest
     }
 
     [DatabaseFact]
+    public async Task ChangePasswordLink_IsOnlyOnMyProfile()
+    {
+        const string link = "href=\"/Account/ChangePassword\"";
+        var user = await AddUserAsync(Roles.Employee);
+        await AddEmployeeAsync(user);
+        var client = NewClient();
+        await SignInAsync(client, user.Email!, Password);
+
+        Assert.DoesNotContain(link, await HtmlAsync(await client.GetAsync("/")));
+        Assert.Contains(link, await HtmlAsync(await client.GetAsync("/MyProfile")));
+
+        // An account without an employee record has no profile, so its menu keeps the link.
+        Assert.Contains(link, await HomePageAsync(await AddUserAsync(Roles.SystemAdministrator)));
+    }
+
+    [DatabaseFact]
     public async Task AccountWithoutEmployeeRecord_SeesEmailAndNoProfile()
     {
         var user = await AddUserAsync(Roles.SystemAdministrator);
