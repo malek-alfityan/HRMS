@@ -1,8 +1,7 @@
 @using System.Security.Claims
 @using HRMS.Application.Identity.Contracts
 @inject HRMS.Application.Common.ICurrentUser CurrentUser
-@* Everything here comes from the login cookie, except the unread count. The error pages leave the count out,
-   so the menu also works there when the database is down. *@
+@* Everything here comes from the login cookie, so the menu also works on the error page when the database is down. *@
 @{
     // A page that belongs to another section of the menu says so in MenuSection.
     var current = ViewData["MenuSection"] as string ?? ViewContext.RouteData.Values["controller"] as string;
@@ -27,13 +26,6 @@
             {
                 <a class="sidebar-link" asp-controller="MyProfile" asp-action="Index" aria-current="@(current == "MyProfile" ? "page" : null)">My profile</a>
             }
-            <a class="sidebar-link" asp-controller="Notifications" asp-action="Index" aria-current="@(current == "Notifications" ? "page" : null)">
-                Notifications
-                @if (current != "Error")
-                {
-                    @await Component.InvokeAsync("UnreadCount")
-                }
-            </a>
             @foreach (var group in SiteMenu.LinksFor(CurrentUser, Url).GroupBy(link => link.Item.Group))
             {
                 <div class="sidebar-group">@group.Key</div>

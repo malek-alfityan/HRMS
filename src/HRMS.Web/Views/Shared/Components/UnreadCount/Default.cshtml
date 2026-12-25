@@ -1,5 +1,0 @@
-@model int
-@if (Model > 0)
-{
-    <span class="unread-count">@(Model > 99 ? "99+" : Model.ToString())<span class="visually-hidden"> unread</span></span>
-}

@@ -6,12 +6,17 @@ namespace HRMS.Application.Notifications;
 public sealed record NotificationItem(
     int Id, string MessageKey, string? EmployeeName, DateOnly? FirstDay, DateOnly? LastDay, DateTime CreatedAt, bool IsRead);
 
+/// <param name="Latest">Newest first, read ones included.</param>
+public sealed record NotificationOverview(int UnreadCount, IReadOnlyList<NotificationItem> Latest);
+
 /// <summary>The notifications of the signed-in user, and nobody else's.</summary>
 public interface IMyNotifications
 {
     const int PageSize = 20;
+    const int LatestCount = 5;
 
-    Task<int> CountUnreadAsync(CancellationToken cancellationToken = default);
+    /// <summary>What the bell shows.</summary>
+    Task<NotificationOverview> GetOverviewAsync(CancellationToken cancellationToken = default);
 
     /// <summary>Newest first. A page number past the end gives the last page.</summary>
     Task<PagedList<NotificationItem>> ListAsync(int page, CancellationToken cancellationToken = default);

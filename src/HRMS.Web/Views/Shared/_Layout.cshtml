@@ -8,6 +8,11 @@
     <a class="skip-link" href="#content">Skip to content</a>
     <div class="app-shell">
         <partial name="_Sidebar" />
+        @* The bell reads the database, so the error pages leave it out: they must work when the database is down. *@
+        @if (ViewContext.RouteData.Values["controller"] as string != "Error")
+        {
+            @await Component.InvokeAsync("NotificationBell")
+        }
         <main id="content" class="app-content" tabindex="-1">
             @if (TempData["Success"] is string success)
             {

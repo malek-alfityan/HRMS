@@ -9,8 +9,10 @@ namespace HRMS.Infrastructure.Notifications;
 
 internal sealed class MyNotifications(HrmsDbContext db, ICurrentUser currentUser, CompanyClock clock) : IMyNotifications
 {
-    public Task<int> CountUnreadAsync(CancellationToken cancellationToken = default) =>
-        Mine().CountAsync(n => !n.IsRead, cancellationToken);
+    public async Task<NotificationOverview> GetOverviewAsync(CancellationToken cancellationToken = default) =>
+        new(
+            await Mine().CountAsync(n => !n.IsRead, cancellationToken),
+            await ReadAsync(0, IMyNotifications.LatestCount, cancellationToken));
 
     public async Task<PagedList<NotificationItem>> ListAsync(int page, CancellationToken cancellationToken = default)
     {
@@ -18,22 +20,8 @@ internal sealed class MyNotifications(HrmsDbContext db, ICurrentUser currentUser
         var totalCount = await Mine().CountAsync(cancellationToken);
         var validPage = Math.Clamp(page, 1, PagedList<NotificationItem>.PageCountFor(totalCount, pageSize));
 
-        var rows = await Mine()
-            .AsNoTracking()
-            .OrderByDescending(n => n.CreatedAtUtc)
-            .ThenByDescending(n => n.Id)
-            .Skip((validPage - 1) * pageSize)
-            .Take(pageSize)
-            .ToListAsync(cancellationToken);
-
         return new PagedList<NotificationItem>(
-            [
-                .. rows.Select(n => new NotificationItem(
-                    n.Id, n.MessageKey, n.EmployeeName, n.FirstDay, n.LastDay, clock.ToCompanyTime(n.CreatedAtUtc), n.IsRead)),
-            ],
-            totalCount,
-            validPage,
-            pageSize);
+            await ReadAsync((validPage - 1) * pageSize, pageSize, cancellationToken), totalCount, validPage, pageSize);
     }
 
     public async Task<bool> MarkAsReadAsync(int id, CancellationToken cancellationToken = default)
@@ -57,6 +45,23 @@ internal sealed class MyNotifications(HrmsDbContext db, ICurrentUser currentUser
             .Where(n => !n.IsRead)
             .ExecuteUpdateAsync(
                 set => set.SetProperty(n => n.IsRead, true).SetProperty(n => n.ReadAtUtc, now), cancellationToken);
+    }
+
+    private async Task<IReadOnlyList<NotificationItem>> ReadAsync(int skip, int take, CancellationToken cancellationToken)
+    {
+        var rows = await Mine()
+            .AsNoTracking()
+            .OrderByDescending(n => n.CreatedAtUtc)
+            .ThenByDescending(n => n.Id)
+            .Skip(skip)
+            .Take(take)
+            .ToListAsync(cancellationToken);
+
+        return
+        [
+            .. rows.Select(n => new NotificationItem(
+                n.Id, n.MessageKey, n.EmployeeName, n.FirstDay, n.LastDay, clock.ToCompanyTime(n.CreatedAtUtc), n.IsRead)),
+        ];
     }
 
     // Every query starts here, so a user can never reach someone else's notifications by changing an id.

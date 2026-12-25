@@ -112,6 +112,20 @@ public class NotificationTests(TestDatabase database) : WebTest
     }
 
     [DatabaseFact]
+    public async Task Bell_ShowsTheLatestOnEveryPage()
+    {
+        var (client, user) = await AddSignedInUserAsync(Roles.Employee);
+        await AddAsync(user, IMyNotifications.LatestCount + 1);
+
+        var home = await HtmlAsync(await client.GetAsync("/"));
+
+        Assert.Contains("class=\"bell-button\"", home);
+        Assert.Contains("did not check out on 6 Nov 2026.", home);
+        Assert.DoesNotContain("did not check out on 1 Nov 2026.", home); // The sixth is only on the page.
+        Assert.DoesNotContain("bell-button", await HtmlAsync(await client.GetAsync("/no-such-page")));
+    }
+
+    [DatabaseFact]
     public async Task LongList_HasPages()
     {
         var (client, user) = await AddSignedInUserAsync(Roles.Employee);
