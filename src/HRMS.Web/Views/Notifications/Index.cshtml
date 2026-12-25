@@ -5,12 +5,6 @@
 
 <div class="page-head">
     <h1>Notifications</h1>
-    @if (Model.TotalCount > 0)
-    {
-        <form asp-action="MarkAllAsRead" method="post">
-            <button type="submit" class="btn btn-outline-secondary">Mark all as read</button>
-        </form>
-    }
 </div>
 
 @if (Model.TotalCount == 0)

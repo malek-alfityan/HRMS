@@ -37,16 +37,6 @@ internal sealed class MyNotifications(HrmsDbContext db, ICurrentUser currentUser
         return true;
     }
 
-    public Task MarkAllAsReadAsync(CancellationToken cancellationToken = default)
-    {
-        var now = clock.UtcNow;
-
-        return Mine()
-            .Where(n => !n.IsRead)
-            .ExecuteUpdateAsync(
-                set => set.SetProperty(n => n.IsRead, true).SetProperty(n => n.ReadAtUtc, now), cancellationToken);
-    }
-
     private async Task<IReadOnlyList<NotificationItem>> ReadAsync(int skip, int take, CancellationToken cancellationToken)
     {
         var rows = await Mine()

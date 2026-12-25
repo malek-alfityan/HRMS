@@ -1,6 +1,5 @@
 using System.Net;
 
-using HRMS.Application.Common;
 using HRMS.Application.Identity.Contracts;
 using HRMS.Application.Notifications;
 using HRMS.Application.Notifications.Contracts;
@@ -68,7 +67,7 @@ public class NotificationTests(TestDatabase database) : WebTest
     }
 
     [DatabaseFact]
-    public async Task Reader_MarksOneThenAllAsRead()
+    public async Task OpenedNotification_BecomesRead()
     {
         var (client, user) = await AddSignedInUserAsync(Roles.Auditor);
         Assert.Contains("You have no notifications.", await PageAsync(client));
@@ -84,14 +83,10 @@ public class NotificationTests(TestDatabase database) : WebTest
 
         Assert.Equal(Url, one.Headers.Location?.OriginalString);
         Assert.Contains("2<span class=\"visually-hidden\"> unread</span>", await PageAsync(client));
-
-        await PostFormAsync(client, Url, $"{Url}/MarkAllAsRead", []);
-
-        var after = await PageAsync(client);
-        Assert.Contains(UserMessages.NotificationsRead, after);
-        Assert.DoesNotContain("unread-count", after);
         await using var check = database.CreateContext();
-        Assert.Equal(3, await check.Notifications.CountAsync(n => n.RecipientUserId == user.Id && n.IsRead && n.ReadAtUtc != null));
+        var read = await check.Notifications.SingleAsync(n => n.RecipientUserId == user.Id && n.IsRead);
+        Assert.Equal(first, read.Id);
+        Assert.NotNull(read.ReadAtUtc);
     }
 
     [DatabaseFact]
@@ -105,7 +100,6 @@ public class NotificationTests(TestDatabase database) : WebTest
 
         Assert.Contains("You have no notifications.", await PageAsync(stranger));
         var response = await PostFormAsync(stranger, "/Account/ChangePassword", $"{Url}/MarkAsRead/{id}", []);
-        await PostFormAsync(stranger, "/Account/ChangePassword", $"{Url}/MarkAllAsRead", []);
 
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
         Assert.False(await db.Notifications.Where(n => n.Id == id).Select(n => n.IsRead).SingleAsync());

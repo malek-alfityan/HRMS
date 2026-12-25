@@ -23,6 +23,4 @@ public interface IMyNotifications
 
     /// <returns>False when this user has no such notification.</returns>
     Task<bool> MarkAsReadAsync(int id, CancellationToken cancellationToken = default);
-
-    Task MarkAllAsReadAsync(CancellationToken cancellationToken = default);
 }

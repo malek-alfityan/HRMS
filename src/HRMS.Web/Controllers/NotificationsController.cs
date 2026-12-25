@@ -1,4 +1,3 @@
-using HRMS.Application.Common;
 using HRMS.Application.Notifications;
 
 using Microsoft.AspNetCore.Mvc;
@@ -15,12 +14,4 @@ public class NotificationsController(IMyNotifications notifications) : Controlle
     [HttpPost]
     public async Task<IActionResult> MarkAsRead(int id, int page = 1) =>
         await notifications.MarkAsReadAsync(id) ? RedirectToAction(nameof(Index), page == 1 ? null : new { page }) : NotFound();
-
-    [HttpPost]
-    public async Task<IActionResult> MarkAllAsRead()
-    {
-        await notifications.MarkAllAsReadAsync();
-        TempData["Success"] = UserMessages.NotificationsRead;
-        return RedirectToAction(nameof(Index));
-    }
 }

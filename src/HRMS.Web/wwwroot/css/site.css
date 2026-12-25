@@ -166,12 +166,11 @@ img.avatar { object-fit: cover; }
 
 /* The bell: in the top bar on small screens, above the page on large ones. */
 .bell { position: absolute; top: 6px; right: 5.5rem; }
-.bell-button { position: relative; display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border: 0; border-radius: 50%; background: none; color: #fff; }
-.bell-button:hover, .bell-button.show { background: var(--hrms-sidebar-active); }
+.bell-button { position: relative; display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border: 0; border-radius: .375rem; background: none; color: #fff; }
+.bell-button:hover, .bell-button.show { color: #bfd0e4; }
 .unread-count { position: absolute; top: 0; left: 24px; min-width: 1.25rem; padding: 0 .3rem; border-radius: 1rem; background: var(--hrms-danger); color: #fff; font-size: .75rem; font-weight: 700; line-height: 1.25rem; text-align: center; }
 .bell-menu { width: min(380px, calc(100vw - 1rem)); padding: 0; border-color: var(--hrms-line); box-shadow: 0 .5rem 1.5rem rgba(28, 36, 48, .15); overflow: hidden; }
-.bell-head { display: flex; justify-content: space-between; align-items: center; min-height: 48px; padding: 0 1rem; }
-.bell-head .btn { padding: 0; font-size: .875rem; }
+.bell-head { display: block; padding: .75rem 1rem; }
 .bell-menu p { margin: 0; padding: 1rem; border-top: 1px solid var(--hrms-line); color: var(--hrms-muted); }
 .bell-item { display: block; width: 100%; padding: .75rem 1rem .75rem .75rem; border: 0; border-top: 1px solid var(--hrms-line); border-left: 4px solid transparent; background: none; color: var(--hrms-text); text-align: start; }
 .bell-item:hover { background: var(--hrms-hover); }
@@ -183,9 +182,9 @@ img.avatar { object-fit: cover; }
   .app-content { padding: 4.25rem 2.5rem 2.5rem; }
   .sidebar-topbar { display: none; }
   .sidebar { position: sticky; top: 0; height: 100vh; }
-  .bell { top: 1rem; right: 2.5rem; }
+  .bell { top: 1rem; right: calc(2.5rem - 11px); } /* The icon itself lines up with the page edge. */
   .bell-button { color: var(--hrms-sidebar); }
-  .bell-button:hover, .bell-button.show { background: var(--hrms-tint); }
+  .bell-button:hover, .bell-button.show { color: var(--hrms-action); }
 }
 
 .skip-link { position: absolute; left: -999px; z-index: 2000; padding: .75rem 1rem; background: #fff; }
