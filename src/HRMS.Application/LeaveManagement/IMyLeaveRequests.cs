@@ -14,10 +14,21 @@ public sealed record LeaveChoice(int LeaveTypeId, string Name, bool UsesBalance,
 public sealed record LeaveRequestItem(
     int Id, string LeaveType, DateOnly StartDate, DateOnly EndDate, int WorkingDays, LeaveRequestStatus Status);
 
+/// <summary>One answer to a request.</summary>
+/// <param name="DecidedAt">Company time.</param>
+public sealed record LeaveDecisionItem(
+    LeaveApprovalStage Stage, string Approver, LeaveDecision Decision, string? Comment, DateTime DecidedAt);
+
 /// <param name="SubmittedAt">Company time.</param>
 /// <param name="CanChange">Nobody has answered yet, so the employee may edit or cancel it.</param>
 public sealed record LeaveRequestDetails(
-    LeaveRequestItem Request, int LeaveTypeId, string? Reason, DateTime SubmittedAt, bool CanChange, byte[] RowVersion);
+    LeaveRequestItem Request,
+    int LeaveTypeId,
+    string? Reason,
+    DateTime SubmittedAt,
+    IReadOnlyList<LeaveDecisionItem> Decisions,
+    bool CanChange,
+    byte[] RowVersion);
 
 /// <summary>
 /// The signed-in employee's own leave requests (UC-18, UC-19). The employee comes from the login, never from the page,

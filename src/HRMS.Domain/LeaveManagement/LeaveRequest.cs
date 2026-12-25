@@ -104,11 +104,33 @@ public sealed class LeaveRequest : AuditableEntity
         Status = LeaveRequestStatus.Cancelled;
     }
 
-    public void ApproveByManager(int approverEmployeeId, string? comment, DateTime decidedAtUtc)
+    /// <summary>The direct manager can no longer decide, for example because they left, so HR decides alone.</summary>
+    public void SendToHr()
+    {
+        if (Status == LeaveRequestStatus.PendingManager)
+        {
+            Status = LeaveRequestStatus.PendingHr;
+        }
+    }
+
+    /// <summary>Counts the days again before the final approval: a public holiday may have been added after the request.</summary>
+    public void RecountWorkingDays(int workingDays)
+    {
+        if (Status is not (LeaveRequestStatus.PendingManager or LeaveRequestStatus.PendingHr))
+        {
+            throw new DomainException("The days of an answered request cannot change.");
+        }
+
+        ValidatePeriod(StartDate, EndDate, workingDays);
+        WorkingDays = workingDays;
+    }
+
+    /// <param name="isFinal">True when no HR approval follows, because the manager works in HR or the employee is the HR Manager.</param>
+    public void ApproveByManager(int approverEmployeeId, string? comment, DateTime decidedAtUtc, bool isFinal = false)
     {
         Decide(LeaveApprovalStage.Manager, LeaveRequestStatus.PendingManager, approverEmployeeId,
             LeaveDecision.Approved, comment, decidedAtUtc);
-        Status = LeaveRequestStatus.PendingHr;
+        Status = isFinal ? LeaveRequestStatus.Approved : LeaveRequestStatus.PendingHr;
     }
 
     public void RejectByManager(int approverEmployeeId, string reason, DateTime decidedAtUtc)

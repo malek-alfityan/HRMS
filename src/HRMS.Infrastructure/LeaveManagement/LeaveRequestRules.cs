@@ -10,7 +10,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace HRMS.Infrastructure.LeaveManagement;
 
-/// <summary>Everything a leave request must pass, in one place for submitting and editing.</summary>
+/// <summary>Everything a leave request must pass, in one place for submitting, editing and approving.</summary>
 internal sealed class LeaveRequestRules(HrmsDbContext db, IWorkCalendar calendar, CompanyClock clock)
 {
     /// <summary>Requests that hold their days: approved, or still waiting for an answer.</summary>
@@ -58,10 +58,58 @@ internal sealed class LeaveRequestRules(HrmsDbContext db, IWorkCalendar calendar
 
         if (type.CountsTowardDepartmentLimit)
         {
-            await CheckDepartmentLimitAsync(employeeId, workingDays, cancellationToken);
+            var (onLeave, limit) = await GetDepartmentLoadAsync(employeeId, workingDays, cancellationToken);
+            if (onLeave >= limit)
+            {
+                throw new DomainException(UserMessages.DepartmentLeaveLimit, nameof(input.StartDate));
+            }
         }
 
         return workingDays.Count;
+    }
+
+    /// <summary>
+    /// Checks again what may have changed since the request was submitted, and deducts the balance.
+    /// The caller has a transaction and saves.
+    /// </summary>
+    public async Task PrepareFinalApprovalAsync(LeaveRequest request, CancellationToken cancellationToken)
+    {
+        // Without the lock, two approvals at the same moment could each miss the other and pass the department limit.
+        await db.Database.ExecuteSqlAsync(
+            $"SELECT Id FROM Departments WITH (UPDLOCK, HOLDLOCK) WHERE Id = (SELECT DepartmentId FROM Employees WHERE Id = {request.EmployeeId})",
+            cancellationToken);
+
+        var type = await db.LeaveTypes.AsNoTracking().SingleAsync(t => t.Id == request.LeaveTypeId, cancellationToken);
+        var workingDays = await calendar.ListWorkingDaysAsync(request.StartDate, request.EndDate, cancellationToken);
+        if (workingDays.Count == 0)
+        {
+            throw new DomainException(UserMessages.LeaveApprovalWithoutWorkingDays);
+        }
+
+        request.RecountWorkingDays(workingDays.Count);
+
+        if (type.CountsTowardDepartmentLimit)
+        {
+            var (onLeave, limit) = await GetDepartmentLoadAsync(request.EmployeeId, workingDays, cancellationToken);
+            if (onLeave >= limit)
+            {
+                throw new DomainException(UserMessages.LeaveApprovalDepartmentLimit);
+            }
+        }
+
+        if (type.UsesBalance)
+        {
+            var balance = await db.LeaveBalances.SingleOrDefaultAsync(
+                b => b.EmployeeId == request.EmployeeId && b.LeaveTypeId == type.Id && b.Year == request.StartDate.Year,
+                cancellationToken);
+
+            if (balance is null || balance.RemainingDays < workingDays.Count)
+            {
+                throw new DomainException(UserMessages.LeaveApprovalBalanceNotEnough);
+            }
+
+            balance.Deduct(workingDays.Count);
+        }
     }
 
     private async Task CheckDatesAsync(
@@ -116,8 +164,11 @@ internal sealed class LeaveRequestRules(HrmsDbContext db, IWorkCalendar calendar
         }
     }
 
-    // Only approved requests count, so a pending request never blocks a colleague.
-    private async Task CheckDepartmentLimitAsync(
+    /// <summary>
+    /// How many colleagues are on leave on the busiest of these days, and how many people may be.
+    /// Only approved requests count, so a pending request never blocks a colleague.
+    /// </summary>
+    public async Task<(int OnLeave, int Limit)> GetDepartmentLoadAsync(
         int employeeId, IReadOnlyList<DateOnly> workingDays, CancellationToken cancellationToken)
     {
         var department = await (
@@ -130,6 +181,11 @@ internal sealed class LeaveRequestRules(HrmsDbContext db, IWorkCalendar calendar
             e => e.DepartmentId == department.Id && e.Id != employeeId && e.EmploymentStatus != EmploymentStatus.Terminated);
         var limit = department.MaxPeopleOnLeave(await colleagues.CountAsync(cancellationToken) + 1);
 
+        if (workingDays.Count == 0)
+        {
+            return (0, limit);
+        }
+
         var (first, last) = (workingDays[0], workingDays[^1]);
         var leaves = await (
             from request in db.LeaveRequests
@@ -141,9 +197,6 @@ internal sealed class LeaveRequestRules(HrmsDbContext db, IWorkCalendar calendar
             .ToListAsync(cancellationToken);
 
         // Nobody has two requests on the same day, so every row is another person.
-        if (workingDays.Any(day => leaves.Count(l => l.StartDate <= day && l.EndDate >= day) >= limit))
-        {
-            throw new DomainException(UserMessages.DepartmentLeaveLimit, nameof(LeaveRequestInput.StartDate));
-        }
+        return (workingDays.Max(day => leaves.Count(l => l.StartDate <= day && l.EndDate >= day)), limit);
     }
 }

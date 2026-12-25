@@ -1,0 +1,16 @@
+@using HRMS.Application.LeaveManagement
+@using HRMS.Domain.LeaveManagement
+@model IReadOnlyList<LeaveDecisionItem>
+@* The answers to a request, inside its list of details. *@
+@foreach (var decision in Model)
+{
+    <dt>@(decision.Stage == LeaveApprovalStage.Manager ? "Direct manager" : "Human Resources")</dt>
+    <dd>
+        <partial name="_LeaveDecision" model="decision.Decision" />
+        <div>@decision.Approver, @decision.DecidedAt.ToText()</div>
+        @if (decision.Comment is not null)
+        {
+            <div dir="auto">@decision.Comment</div>
+        }
+    </dd>
+}

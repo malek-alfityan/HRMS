@@ -19,13 +19,14 @@ public class HomeController(
     IEmployeeSummaries employeeSummaries,
     IMyAttendance attendance,
     IMyLeaveRequests leaveRequests,
+    ILeaveApprovals approvals,
     IUserAccounts accounts,
     ICurrentUser currentUser,
     CompanyClock clock,
     IExceptionTranslator exceptionTranslator)
     : AppController(exceptionTranslator)
 {
-    private const int LatestRequests = 5;
+    public const int LatestRequests = 5;
 
     [HttpGet]
     public Task<IActionResult> Index(CancellationToken cancellationToken) =>
@@ -66,6 +67,7 @@ public class HomeController(
         return View(nameof(Index), new HomeViewModel(
             clock.Today,
             profile?.FirstName,
+            currentUser.HasPermission(Permissions.ApproveLeave) ? await approvals.ListWaitingAsync(cancellationToken) : [],
             await attendance.FindTodayAsync(cancellationToken),
             profile is not null && currentUser.HasPermission(Permissions.RequestLeave)
                 ? new HomeLeaveViewModel(

@@ -13,6 +13,20 @@
 <partial name="_FormErrors" />
 
 <div class="row g-4">
+    @if (Model.Waiting.Count > 0)
+    {
+        <div class="col-12">
+            <section class="card">
+                <div class="card-body">
+                    <div class="card-top">
+                        <h2>Waiting for your approval</h2>
+                        <a asp-controller="LeaveApprovals" asp-action="Index">View all</a>
+                    </div>
+                    <partial name="_WaitingLeaveTable" model="Model.Waiting.Take(HRMS.Web.Controllers.HomeController.LatestRequests)" />
+                </div>
+            </section>
+        </div>
+    }
     @if (Model.Attendance is not null)
     {
         <div class="col-xl-5">

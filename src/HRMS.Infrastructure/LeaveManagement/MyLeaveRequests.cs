@@ -9,7 +9,13 @@ using Microsoft.EntityFrameworkCore;
 namespace HRMS.Infrastructure.LeaveManagement;
 
 internal sealed class MyLeaveRequests(
-    HrmsDbContext db, LeaveRequestRules rules, IEmployeeSummaries employees, ICurrentUser currentUser, CompanyClock clock)
+    HrmsDbContext db,
+    LeaveRequestRules rules,
+    LeaveApprovers approvers,
+    LeaveNotifications notifications,
+    IEmployeeSummaries employees,
+    ICurrentUser currentUser,
+    CompanyClock clock)
     : IMyLeaveRequests
 {
     public async Task<IReadOnlyList<LeaveChoice>> ListChoicesAsync(int? requestId = null, CancellationToken cancellationToken = default)
@@ -86,6 +92,7 @@ internal sealed class MyLeaveRequests(
                 found.Request.LeaveTypeId,
                 found.Request.Reason,
                 clock.ToCompanyTime(found.Request.SubmittedAtUtc),
+                await db.ListLeaveDecisionsAsync(id, clock, cancellationToken),
                 found.Request.CanBeChangedByOwner,
                 found.RowVersion);
     }
@@ -97,14 +104,19 @@ internal sealed class MyLeaveRequests(
             return null;
         }
 
+        await approvers.EnsureSomeoneCanDecideAsync(employeeId, cancellationToken);
+
         await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
         await LockEmployeeAsync(employeeId, cancellationToken);
 
         var workingDays = await rules.CheckAsync(employeeId, input, current: null, cancellationToken);
-        var hasManager = await db.Employees.AnyAsync(e => e.Id == employeeId && e.ManagerEmployeeId != null, cancellationToken);
+        var hasManager = await approvers.HasAbleManagerAsync(employeeId, cancellationToken);
+        var request = LeaveRequest.Submit(
+            employeeId, input.LeaveTypeId, input.StartDate, input.EndDate, workingDays, input.Reason, clock.UtcNow, hasManager);
 
-        db.LeaveRequests.Add(LeaveRequest.Submit(
-            employeeId, input.LeaveTypeId, input.StartDate, input.EndDate, workingDays, input.Reason, clock.UtcNow, hasManager));
+        db.LeaveRequests.Add(request);
+        await db.SaveChangesAsync(cancellationToken); // The notification needs the id of the request.
+        await notifications.AddAsync(request, cancellationToken);
         await db.SaveChangesAsync(cancellationToken);
         await transaction.CommitAsync(cancellationToken);
         return workingDays;

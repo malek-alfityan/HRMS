@@ -7,7 +7,8 @@ public sealed record NotificationItem(
     int Id, string MessageKey, string? EmployeeName, DateOnly? FirstDay, DateOnly? LastDay, DateTime CreatedAt, bool IsRead);
 
 /// <summary>The record a notification is about, for example "AttendanceSession" and its id.</summary>
-public sealed record NotificationTarget(string? Entity, int? Id);
+/// <param name="MessageKey">Tells whether it is for the employee or for the person who decides.</param>
+public sealed record NotificationTarget(string? Entity, int? Id, string MessageKey);
 
 /// <param name="Latest">Newest first, read ones included.</param>
 public sealed record NotificationOverview(int UnreadCount, IReadOnlyList<NotificationItem> Latest);

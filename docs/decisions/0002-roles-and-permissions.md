@@ -24,7 +24,7 @@ Status: accepted (Phase 4)
 | Work hours and weekend | Yes | - | - | - | - | - |
 | Public holidays, leave types and balances | - | Yes | - | - | - | - |
 | Request leave | - | Yes | Yes | Yes | Yes | - |
-| Approve leave (Phase 5) | - | Yes | Yes | Direct reports | - | - |
+| Approve leave | - | Yes | Yes | Direct reports | - | - |
 | View attendance | - | All | All | Self and direct reports | Self | All, read-only |
 | Correct attendance | - | Yes | Yes | Direct reports who work in HR | - | - |
 | View reports (Phase 6) | - | Yes | Employees and attendance | Direct reports | - | Yes |
@@ -34,5 +34,8 @@ Status: accepted (Phase 4)
 
 - Separation of duties: the Admin runs the system but does not see or change HR data.
 - "Dept. Manager" means the employees who report directly to that person, not the whole department.
+- Leave needs two approvals: the direct manager, then HR. One is enough when the manager works in HR, when the employee
+  is the HR Manager, or when there is no manager who can sign in. Nobody decides on their own request.
+- The requests of HR users go to their direct manager or to an HR Manager, never to a colleague or to their own team.
 - Nobody corrects their own attendance. An HR user's attendance is corrected by their direct manager; when no manager
   can do it, another HR user does, so a mistake can always be fixed.

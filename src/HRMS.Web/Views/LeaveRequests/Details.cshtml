@@ -23,6 +23,7 @@
             <dd dir="auto">@(Model.Reason ?? "Not provided")</dd>
             <dt>Submitted</dt>
             <dd>@Model.SubmittedAt.ToText()</dd>
+            <partial name="_LeaveDecisions" model="Model.Decisions" />
         </dl>
     </div>
 </section>

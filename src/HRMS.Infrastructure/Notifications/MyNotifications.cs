@@ -34,7 +34,7 @@ internal sealed class MyNotifications(HrmsDbContext db, ICurrentUser currentUser
 
         notification.MarkAsRead(clock.UtcNow);
         await db.SaveChangesAsync(cancellationToken);
-        return new NotificationTarget(notification.RelatedEntity, notification.RelatedId);
+        return new NotificationTarget(notification.RelatedEntity, notification.RelatedId, notification.MessageKey);
     }
 
     private async Task<IReadOnlyList<NotificationItem>> ReadAsync(int skip, int take, CancellationToken cancellationToken)

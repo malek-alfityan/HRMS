@@ -1,7 +1,9 @@
-// Turns the button off after the first click, so a double click does not send the form twice.
+// Turns the buttons off after the first click, so a double click does not send the form twice.
 document.querySelectorAll('form[data-submit-once]').forEach(function (form) {
   form.addEventListener('submit', function () {
-    form.querySelector('button[type="submit"]').disabled = true;
+    form.querySelectorAll('button[type="submit"]').forEach(function (button) {
+      button.disabled = true;
+    });
   });
 });
 

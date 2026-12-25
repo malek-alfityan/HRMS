@@ -7,7 +7,9 @@ using HRMS.Domain.LeaveManagement;
 using HRMS.Infrastructure.Attendance;
 using HRMS.Infrastructure.Employees;
 using HRMS.Infrastructure.LeaveManagement;
+using HRMS.Infrastructure.Notifications;
 using HRMS.Infrastructure.Persistence;
+using HRMS.Infrastructure.UserAccounts;
 
 using Microsoft.EntityFrameworkCore;
 
@@ -24,29 +26,18 @@ public class MyLeaveRequestsTests(TestDatabase database)
     private readonly string _userId = Guid.NewGuid().ToString();
 
     [DatabaseFact]
-    public async Task Submit_CountsOnlyWorkingDays_AndWaitsForTheManager()
+    public async Task Submit_CountsOnlyWorkingDays_AndHoldsTheBalance()
     {
-        var home = await database.AddHomeAsync();
-        await AddMeAsync(home, managerId: await database.AddEmployeeAsync(home));
+        await AddMeAsync(await database.AddHomeAsync());
         var type = await AddTypeAsync();
         await AddBalanceAsync(type, 14);
 
         Assert.Equal(6, await SubmitAsync(type, Sunday, NextSunday)); // Without Friday and Saturday.
 
         var request = await SingleAsync();
-        Assert.Equal((LeaveRequestStatus.PendingManager, 6), (request.Status, request.WorkingDays));
+        Assert.Equal((LeaveRequestStatus.PendingHr, 6), (request.Status, request.WorkingDays)); // There is no manager.
         var choice = await ChoiceAsync(type);
         Assert.Equal((8m, 6), (choice.AvailableDays, choice.PendingDays));
-    }
-
-    [DatabaseFact]
-    public async Task Submit_WithoutAManager_WaitsForHr()
-    {
-        await AddMeAsync(await database.AddHomeAsync());
-
-        await SubmitAsync(await AddTypeAsync(usesBalance: false), Sunday, Sunday);
-
-        Assert.Equal(LeaveRequestStatus.PendingHr, (await SingleAsync()).Status);
     }
 
     [DatabaseFact]
@@ -188,7 +179,7 @@ public class MyLeaveRequestsTests(TestDatabase database)
         var openedBefore = (await RunAsync(r => r.FindAsync(id)))!;
         await using (var db = database.CreateContext())
         {
-            (await db.LeaveRequests.Include(r => r.Approvals).SingleAsync(r => r.Id == id)).ApproveByManager(manager, null, DateTime.UtcNow);
+            (await db.LeaveRequests.Include(r => r.Approvals).SingleAsync(r => r.Id == id)).ApproveByHr(manager, null, DateTime.UtcNow);
             await db.SaveChangesAsync();
         }
 
@@ -196,7 +187,7 @@ public class MyLeaveRequestsTests(TestDatabase database)
         Assert.False((await RunAsync(r => r.FindAsync(id)))!.CanChange);
         await Assert.ThrowsAsync<DomainException>(() => RunAsync(r => r.CancelAsync(id, openedBefore.RowVersion)));
         await Assert.ThrowsAsync<DomainException>(() => UpdateAsync(id, new(type, Thursday, Thursday, null)));
-        Assert.Equal(LeaveRequestStatus.PendingHr, (await SingleAsync()).Status);
+        Assert.Equal(LeaveRequestStatus.Approved, (await SingleAsync()).Status);
     }
 
     [DatabaseFact]
@@ -256,7 +247,10 @@ public class MyLeaveRequestsTests(TestDatabase database)
         await using var db = database.CreateContext();
         var clock = new CompanyClock(new FixedTime(today ?? Sunday), TimeZoneInfo.FindSystemTimeZoneById("Asia/Amman"));
         var rules = new LeaveRequestRules(db, new WorkCalendar(db), clock);
-        return await action(new MyLeaveRequests(db, rules, new EmployeeSummaries(db), new SignedIn(_userId), clock));
+        var approvers = new LeaveApprovers(db, new UserDirectory(db));
+        var employees = new EmployeeSummaries(db);
+        var notifications = new LeaveNotifications(approvers, employees, new NotificationSender(db, clock));
+        return await action(new MyLeaveRequests(db, rules, approvers, notifications, employees, new SignedIn(_userId), clock));
     }
 
     private async Task AddMeAsync(TestHome home, int? managerId = null, EmploymentStatus status = EmploymentStatus.Active)

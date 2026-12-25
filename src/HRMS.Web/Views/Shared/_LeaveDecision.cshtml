@@ -1,0 +1,3 @@
+@using HRMS.Domain.LeaveManagement
+@model LeaveDecision
+<span class="status @(Model == LeaveDecision.Approved ? "status-active" : "status-suspended")">@Model.ToText()</span>

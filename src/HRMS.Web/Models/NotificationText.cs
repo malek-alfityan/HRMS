@@ -12,6 +12,13 @@ public static class NotificationText
             $"{item.EmployeeName} did not check out on {item.FirstDay?.ToShortText()}.",
         NotificationKeys.OwnMissingCheckOut =>
             $"You did not check out on {item.FirstDay?.ToShortText()}. Please contact Human Resources to correct it.",
+        NotificationKeys.LeaveWaiting =>
+            $"{item.EmployeeName} requested leave for {Period(item)}. It is waiting for your decision.",
+        NotificationKeys.OwnLeaveApproved => $"Your leave for {Period(item)} has been approved.",
+        NotificationKeys.OwnLeaveRejected => $"Your leave request for {Period(item)} has been rejected.",
         _ => throw new InvalidOperationException($"There is no text for the notification '{item.MessageKey}'."),
     };
+
+    private static string Period(NotificationItem item) =>
+        item.FirstDay is { } first ? DisplayText.ToPeriodText(first, item.LastDay ?? first) : string.Empty;
 }

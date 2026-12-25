@@ -1,0 +1,64 @@
+@model HRMS.Application.LeaveManagement.LeaveApprovalDetails
+@{
+    var request = Model.Request;
+    ViewData["Title"] = "Leave request";
+}
+
+<a class="back-link" asp-action="Index">Back to leave approvals</a>
+<div class="page-head">
+    <div>
+        <h1>@Model.EmployeeName</h1>
+        <p>@Model.EmployeeNumber, @Model.Department</p>
+    </div>
+</div>
+
+<partial name="_FormErrors" />
+@if (ViewData.ModelState[string.Empty] is { Errors.Count: > 0 })
+{
+    <p><a asp-action="Details" asp-route-id="@request.Id">Reload the latest information</a></p>
+}
+
+<div class="row g-4">
+    <div class="col-xl-7">
+        <section class="card">
+            <div class="card-body">
+                <h2>Request</h2>
+                <dl class="details">
+                    <dt>Status</dt>
+                    <dd><partial name="_LeaveStatus" model="request.Status" /></dd>
+                    <dt>Leave</dt>
+                    <dd>@request.LeaveType</dd>
+                    <dt>Dates</dt>
+                    <dd>@DisplayText.ToPeriodText(request.StartDate, request.EndDate)</dd>
+                    <dt>Working days</dt>
+                    <dd>@request.WorkingDays</dd>
+                    <dt>Reason</dt>
+                    <dd dir="auto">@(Model.Reason ?? "Not provided")</dd>
+                    @if (Model.Facts?.DaysLeft is { } daysLeft)
+                    {
+                        <dt>Balance</dt>
+                        <dd>@daysLeft.ToDaysText() days left, @((daysLeft - request.WorkingDays).ToDaysText()) after this leave</dd>
+                    }
+                    @if (Model.Facts is { ColleaguesOnLeave: { } onLeave, DepartmentLimit: { } limit })
+                    {
+                        <dt>Department</dt>
+                        <dd>@onLeave already on leave, @limit allowed at the same time</dd>
+                    }
+                    <dt>Submitted</dt>
+                    <dd>@Model.SubmittedAt.ToText()</dd>
+                    <partial name="_LeaveDecisions" model="Model.Decisions" />
+                </dl>
+            </div>
+        </section>
+    </div>
+    @if (Model.CanDecide)
+    {
+        <div class="col-xl-5">
+            <partial name="_DecisionForm" model="@((LeaveDecisionFormViewModel)ViewData["Form"]!)" view-data="@(new ViewDataDictionary(ViewData) { ["Version"] = Model.RowVersion, ["Id"] = request.Id })" />
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script src="~/js/submit-once.js" asp-append-version="true"></script>
+}

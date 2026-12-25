@@ -90,6 +90,9 @@ public static class DependencyInjection
         services.AddScoped<ILeaveTypeService, LeaveTypeService>();
         services.AddScoped<ILeaveBalances, LeaveBalances>();
         services.AddScoped<LeaveRequestRules>();
+        services.AddScoped<LeaveApprovers>();
+        services.AddScoped<LeaveNotifications>();
+        services.AddScoped<ILeaveApprovals, LeaveApprovals>();
         services.AddScoped<IMyLeaveRequests, MyLeaveRequests>();
         services.AddScoped<ILeaveBalanceGeneration, LeaveBalanceGeneration>();
         services.AddScoped<AuditingSaveChangesInterceptor>();

@@ -139,4 +139,37 @@ public class LeaveRequestTests
 
         Assert.Throws<ArgumentException>(() => request.ApproveByManager(Manager, null, local));
     }
+
+    [Fact]
+    public void ManagerApproval_CanBeFinal()
+    {
+        var request = NewRequest();
+
+        request.ApproveByManager(Manager, null, Now, isFinal: true);
+
+        Assert.Equal(LeaveRequestStatus.Approved, request.Status);
+    }
+
+    [Fact]
+    public void SendToHr_LetsHrDecide_WhenTheManagerCannot()
+    {
+        var request = NewRequest();
+
+        request.SendToHr();
+        request.ApproveByHr(HrOfficer, null, Now);
+
+        Assert.Equal(LeaveRequestStatus.Approved, request.Status);
+    }
+
+    [Fact]
+    public void RecountWorkingDays_WorksOnlyWhileTheRequestWaits()
+    {
+        var request = NewRequest(hasDirectManager: false);
+
+        request.RecountWorkingDays(2);
+        Assert.Equal(2, request.WorkingDays);
+
+        request.ApproveByHr(HrOfficer, null, Now);
+        Assert.Throws<DomainException>(() => request.RecountWorkingDays(1));
+    }
 }

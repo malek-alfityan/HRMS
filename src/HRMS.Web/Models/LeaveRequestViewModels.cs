@@ -1,5 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 
+using HRMS.Application.Common;
 using HRMS.Application.LeaveManagement;
 using HRMS.Domain.LeaveManagement;
 
@@ -41,3 +42,15 @@ public sealed class LeaveRequestFormViewModel
 /// <summary>The leave part of the home page.</summary>
 public sealed record HomeLeaveViewModel(
     LeaveRequestFormViewModel Form, IReadOnlyList<LeaveChoice> Choices, IReadOnlyList<LeaveRequestItem> Latest);
+
+public sealed record LeaveApprovalListViewModel(IReadOnlyList<WaitingLeave> Waiting, PagedList<DecidedLeave> Decided);
+
+/// <summary>Approve or reject. The comment is required only to reject.</summary>
+public sealed class LeaveDecisionFormViewModel
+{
+    [Display(Name = "Comment")]
+    [StringLength(LeaveApproval.CommentMaxLength, ErrorMessage = "The comment must be {1} characters or fewer.")]
+    public string? Comment { get; set; }
+
+    public byte[] RowVersion { get; set; } = [];
+}

@@ -1,0 +1,21 @@
+@model LeaveDecisionFormViewModel
+@{
+    // After an error the form keeps the version the user opened, so a newer change is never overwritten unseen.
+    var version = Model.RowVersion.Length > 0 ? Model.RowVersion : (byte[])ViewData["Version"]!;
+}
+<section class="card">
+    <div class="card-body">
+        <h2>Your decision</h2>
+        <form asp-action="Approve" asp-route-id="@ViewData["Id"]" method="post" data-submit-once>
+            <input type="hidden" name="RowVersion" value="@Convert.ToBase64String(version)" />
+            <label asp-for="Comment" class="form-label"></label>
+            <textarea asp-for="Comment" class="form-control" rows="3" dir="auto" aria-describedby="comment-help"></textarea>
+            <span asp-validation-for="Comment" class="field-error"></span>
+            <div id="comment-help" class="form-text">Required to reject. The employee can read it.</div>
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Approve</button>
+                <button type="submit" class="btn btn-outline-danger" asp-action="Reject" asp-route-id="@ViewData["Id"]">Reject</button>
+            </div>
+        </form>
+    </div>
+</section>

@@ -213,6 +213,26 @@ public static class UserMessages
 
     public const string HolidayTooLong = "Up to 14 days can be added at once. Please check the dates.";
 
+    public const string LeaveApproved = "The leave request has been approved.";
+
+    public const string LeaveRejected = "The leave request has been rejected.";
+
+    public const string LeaveNotWaiting = "This request is no longer waiting for your decision.";
+
+    public const string LeaveRejectionReasonRequired = "Please enter the reason for the rejection.";
+
+    public const string LeaveApprovalBalanceNotEnough =
+        "This request cannot be approved because the employee's balance is not enough.";
+
+    public const string LeaveApprovalDepartmentLimit =
+        "This request cannot be approved because the department has reached its leave limit on one or more of these days.";
+
+    public const string LeaveApprovalWithoutWorkingDays =
+        "This request cannot be approved because all of its days are now weekends or public holidays.";
+
+    public const string LeaveWithoutApprover =
+        "Your request needs a direct manager who can approve it. Please ask for a direct manager to be assigned to you first.";
+
     public const string LeaveRequestSaved = "Your leave request has been saved.";
 
     public const string LeaveRequestCancelled = "Your leave request has been cancelled.";
