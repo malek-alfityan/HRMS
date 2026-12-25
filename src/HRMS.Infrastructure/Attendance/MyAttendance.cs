@@ -25,7 +25,7 @@ internal sealed class MyAttendance(
         }
 
         var today = clock.Today;
-        var settings = await db.WorkSettings.AsNoTracking().SingleAsync(cancellationToken);
+        var rules = await WorkDayRules.LoadAsync(db, today, cancellationToken);
         var sessions = await db.AttendanceSessions
             .AsNoTracking()
             .Where(s => s.EmployeeId == employeeId && s.WorkDate == today)
@@ -33,9 +33,9 @@ internal sealed class MyAttendance(
             .ToListAsync(cancellationToken);
 
         return new AttendanceDay(
-            await KindOfAsync(today, settings, cancellationToken),
-            settings.WorkStart,
-            settings.WorkEnd,
+            rules.Kind,
+            rules.Settings.WorkStart,
+            rules.Settings.WorkEnd,
             [
                 .. sessions.Select(s => new SessionItem(
                     clock.ToCompanyTime(s.CheckInUtc),
@@ -57,7 +57,6 @@ internal sealed class MyAttendance(
         var utcNow = clock.UtcNow;
         var companyNow = clock.ToCompanyTime(utcNow);
         var today = DateOnly.FromDateTime(companyNow);
-        var time = new TimeOnly(companyNow.Hour, companyNow.Minute); // Without seconds, as on the screen.
 
         await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
 
@@ -73,8 +72,7 @@ internal sealed class MyAttendance(
             await db.SaveChangesAsync(cancellationToken);
         }
 
-        var settings = await db.WorkSettings.AsNoTracking().SingleAsync(cancellationToken);
-        var kind = await KindOfAsync(today, settings, cancellationToken);
+        var rules = await WorkDayRules.LoadAsync(db, today, cancellationToken);
         var isFirstToday = !await db.AttendanceSessions
             .AnyAsync(s => s.EmployeeId == employeeId && s.WorkDate == today, cancellationToken);
 
@@ -82,8 +80,8 @@ internal sealed class MyAttendance(
             employeeId,
             today,
             utcNow,
-            isLate: isFirstToday && kind == DayKind.WorkingDay && settings.IsLate(time),
-            settings.IsOutsideWorkHours(today, time, kind == DayKind.PublicHoliday)));
+            rules.IsLate(companyNow, isFirstToday),
+            rules.IsOutsideWorkHours(companyNow)));
 
         try
         {
@@ -126,14 +124,4 @@ internal sealed class MyAttendance(
     private Task<AttendanceSession?> FindOpenSessionAsync(int employeeId, CancellationToken cancellationToken) =>
         db.AttendanceSessions.SingleOrDefaultAsync(
             s => s.EmployeeId == employeeId && s.Status == AttendanceStatus.Open, cancellationToken);
-
-    private async Task<DayKind> KindOfAsync(DateOnly date, WorkSettings settings, CancellationToken cancellationToken)
-    {
-        if (await db.PublicHolidays.AnyAsync(h => h.Date == date, cancellationToken))
-        {
-            return DayKind.PublicHoliday;
-        }
-
-        return settings.IsWeekend(date) ? DayKind.Weekend : DayKind.WorkingDay;
-    }
 }

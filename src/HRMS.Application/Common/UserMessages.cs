@@ -177,6 +177,25 @@ public static class UserMessages
     public const string CheckOutDayPassed =
         "You checked in on an earlier day, so you can no longer check out. Please contact Human Resources to correct it.";
 
+    public const string AttendanceCorrected = "The attendance record has been corrected.";
+
+    public const string AttendanceAdded = "The attendance record has been added.";
+
+    public const string SessionInProgress = "The employee is still checked in. Please correct this record after they check out.";
+
+    public const string CheckOutBeforeCheckIn = "The check-out time must be after the check-in time.";
+
+    public const string CheckOutInFuture = "The check-out time cannot be in the future.";
+
+    public const string SessionsOverlap =
+        "These times overlap with another attendance record of the same day. Please review the times and try again.";
+
+    public const string AttendanceDateInFuture = "The date cannot be in the future.";
+
+    public const string AttendanceBeforeHireDate = "The date cannot be before the employee's hire date.";
+
+    public const string AttendanceEmployeeNotAvailable = "This employee is not available. Please choose an employee from the list.";
+
     public const string WorkSettingsSaved = "The work settings have been saved.";
 
     public const string HolidayAdded = "The public holiday has been added.";

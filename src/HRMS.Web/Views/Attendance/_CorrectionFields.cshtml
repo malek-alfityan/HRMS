@@ -1,0 +1,18 @@
+@model CorrectionViewModel
+@* The fields that the correct and add forms share. *@
+<div class="col-md-6">
+    <label asp-for="CheckIn" class="form-label"></label>
+    <input asp-for="CheckIn" class="form-control" type="time" asp-format="{0:HH:mm}" />
+    <span asp-validation-for="CheckIn" class="field-error"></span>
+</div>
+<div class="col-md-6">
+    <label asp-for="CheckOut" class="form-label"></label>
+    <input asp-for="CheckOut" class="form-control" type="time" asp-format="{0:HH:mm}" />
+    <span asp-validation-for="CheckOut" class="field-error"></span>
+</div>
+<div class="col-12">
+    <label asp-for="Reason" class="form-label"></label>
+    <textarea asp-for="Reason" class="form-control" rows="3" aria-describedby="reason-help"></textarea>
+    <span asp-validation-for="Reason" class="field-error"></span>
+    <div id="reason-help" class="form-text">The employee can see this reason. The old and new times are kept in the audit log.</div>
+</div>

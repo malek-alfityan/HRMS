@@ -1,0 +1,32 @@
+@using HRMS.Application.Attendance
+@model CorrectionViewModel
+@{
+    ViewData["Title"] = "Correct attendance";
+    var record = (AttendanceRecord)ViewData["Record"]!;
+}
+
+<a class="back-link" asp-action="Details" asp-route-id="@record.Id">Back to attendance record</a>
+<div class="page-head">
+    <div>
+        <h1>Correct attendance</h1>
+        <p>@record.EmployeeName, @record.WorkDate.DayOfWeek, @record.WorkDate.ToText()</p>
+    </div>
+</div>
+
+<form class="form-page" asp-action="Correct" asp-route-id="@record.Id" method="post">
+    <partial name="_ActionErrors" />
+    <input type="hidden" asp-for="RowVersion" />
+    <div class="card">
+        <div class="card-body row g-3">
+            <partial name="_CorrectionFields" />
+        </div>
+    </div>
+    <div class="form-actions">
+        <button type="submit" class="btn btn-primary">Save correction</button>
+        <a class="btn btn-outline-secondary" asp-action="Details" asp-route-id="@record.Id">Cancel</a>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

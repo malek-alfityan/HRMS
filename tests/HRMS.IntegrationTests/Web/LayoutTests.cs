@@ -17,11 +17,11 @@ public partial class LayoutTests(TestDatabase database) : WebTest
 {
     [Theory]
     [InlineData(Roles.SystemAdministrator, "User accounts", "Work settings")]
-    [InlineData(Roles.HRManager, "Employees", "Departments", "Positions", "Public holidays")]
-    [InlineData(Roles.HROfficer, "Employees")]
-    [InlineData(Roles.DepartmentManager, "Employees")]
-    [InlineData(Roles.Auditor, "Employees")]
-    [InlineData(Roles.Employee)]
+    [InlineData(Roles.HRManager, "Employees", "Departments", "Positions", "Attendance", "Public holidays")]
+    [InlineData(Roles.HROfficer, "Employees", "Attendance")]
+    [InlineData(Roles.DepartmentManager, "Employees", "Attendance")]
+    [InlineData(Roles.Auditor, "Employees", "Attendance")]
+    [InlineData(Roles.Employee, "Attendance")]
     public void Menu_ShowsOnlyTheSectionsOfTheRole(string role, params string[] expected)
     {
         Assert.Equal(expected, SiteMenu.ItemsFor(new UserWithRole(role)).Select(item => item.Title));

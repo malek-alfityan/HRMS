@@ -21,17 +21,18 @@ public class PermissionTests(TestDatabase database) : WebTest
         ["edit"] = "/Employees/Create",
         ["delete"] = "/Employees/Deleted",
         ["organization"] = "/Departments",
+        ["attendance"] = "/Attendance/Details/0",
         ["work settings"] = "/WorkSettings",
         ["leave policies"] = "/PublicHolidays",
     };
 
     [DatabaseTheory]
     [InlineData(Roles.SystemAdministrator, "users", "work settings")]
-    [InlineData(Roles.HRManager, "employees", "edit", "delete", "organization", "leave policies")]
-    [InlineData(Roles.HROfficer, "employees", "edit")]
-    [InlineData(Roles.DepartmentManager, "employees")]
-    [InlineData(Roles.Employee, "employees")]
-    [InlineData(Roles.Auditor, "employees")]
+    [InlineData(Roles.HRManager, "employees", "edit", "delete", "organization", "attendance", "leave policies")]
+    [InlineData(Roles.HROfficer, "employees", "edit", "attendance")]
+    [InlineData(Roles.DepartmentManager, "employees", "attendance")]
+    [InlineData(Roles.Employee, "employees", "attendance")]
+    [InlineData(Roles.Auditor, "employees", "attendance")]
     public async Task Role_OpensOnlyItsPages(string role, params string[] allowedPages)
     {
         var user = await AddUserAsync(role);

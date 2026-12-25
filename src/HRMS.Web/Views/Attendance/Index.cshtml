@@ -1,0 +1,107 @@
+@using HRMS.Application.Attendance
+@model AttendanceListViewModel
+@{
+    ViewData["Title"] = "Attendance";
+    var query = Model.Query;
+    var records = Model.Records;
+
+    // Keeps the search and filters. Null leaves a default value out of the address.
+    string Address(int page) => Url.Action("Index", new
+    {
+        search = query.Search,
+        departmentId = query.DepartmentId,
+        from = query.From?.ToString("yyyy-MM-dd"),
+        to = query.To?.ToString("yyyy-MM-dd"),
+        show = query.Show == AttendanceFilter.All ? null : query.Show.ToString(),
+        page = page == 1 ? (int?)null : page,
+    })!;
+}
+
+<div class="page-head">
+    <div>
+        <h1>Attendance</h1>
+        <p>@query.From?.ToShortText() to @query.To?.ToShortText()</p>
+    </div>
+    @if (Model.CanAdd)
+    {
+        <a class="btn btn-primary" asp-action="Create">Add record</a>
+    }
+</div>
+
+<form class="filters" method="get" asp-action="Index" role="search">
+    @if (Model.SeesOthers)
+    {
+        <input class="form-control" type="search" name="search" value="@query.Search" maxlength="100"
+               placeholder="Search by number or name" aria-label="Search by number or name" />
+        <select class="form-select" name="departmentId" aria-label="Department">
+            <option value="">All departments</option>
+            @foreach (var department in Model.Departments)
+            {
+                <option value="@department.Id" selected="@(department.Id == query.DepartmentId)">@department.Name</option>
+            }
+        </select>
+    }
+    <input class="form-control" type="date" name="from" value="@query.From?.ToString("yyyy-MM-dd")" aria-label="From" />
+    <input class="form-control" type="date" name="to" value="@query.To?.ToString("yyyy-MM-dd")" aria-label="To" />
+    <select class="form-select" name="show" aria-label="Show">
+        @foreach (var filter in Enum.GetValues<AttendanceFilter>())
+        {
+            <option value="@filter" selected="@(filter == query.Show)">@(filter switch
+            {
+                AttendanceFilter.All => "All records",
+                AttendanceFilter.MissingCheckOut => "Missing check-out",
+                _ => filter.ToText(),
+            })</option>
+        }
+    </select>
+    <button type="submit" class="btn btn-outline-secondary">Search</button>
+    @if (Model.IsFiltered)
+    {
+        <a class="btn btn-link" asp-action="Index">Clear</a>
+    }
+</form>
+
+@if (records.TotalCount == 0)
+{
+    <p class="empty">There are no attendance records for this search.</p>
+}
+else
+{
+    <div class="table-box">
+        <table class="table table-hover">
+            <thead>
+                <tr>
+                    <th scope="col">Date</th>
+                    @if (Model.SeesOthers)
+                    {
+                        <th scope="col">Employee</th>
+                        <th scope="col">Department</th>
+                    }
+                    <th scope="col">Check-in</th>
+                    <th scope="col">Check-out</th>
+                    <th scope="col">Duration</th>
+                    <th scope="col">Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var record in records.Items)
+                {
+                    <tr>
+                        <td><a asp-action="Details" asp-route-id="@record.Id" aria-label="@record.EmployeeName, @record.WorkDate.ToText(), @record.CheckIn.ToTimeText()">@record.WorkDate.ToShortText()</a></td>
+                        @if (Model.SeesOthers)
+                        {
+                            <td>@record.EmployeeName</td>
+                            <td>@record.Department</td>
+                        }
+                        <td>@record.CheckIn.ToTimeText()</td>
+                        <td>@(record.CheckOut?.ToTimeText() ?? "None")</td>
+                        <td class="text-nowrap">@(record.CheckOut is null ? "" : record.Duration.ToText())</td>
+                        <td class="text-nowrap"><partial name="_Status" model="record" /></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <partial name="_Pager" model="@(new PagerViewModel(records.FirstRow, records.LastRow, records.TotalCount, records.Page, records.PageCount, "record", "records", Address))" />
+}

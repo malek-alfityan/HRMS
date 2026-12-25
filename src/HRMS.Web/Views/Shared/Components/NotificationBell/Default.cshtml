@@ -20,7 +20,7 @@
         @foreach (var item in Model.Latest)
         {
             @* Opening a notification marks it as read, so it is a form and not a link. *@
-            <form asp-controller="Notifications" asp-action="MarkAsRead" asp-route-id="@item.Id" method="post">
+            <form asp-controller="Notifications" asp-action="Open" asp-route-id="@item.Id" method="post">
                 <button type="submit" class="bell-item @(item.IsRead ? null : "unread")">
                     @if (!item.IsRead)
                     {

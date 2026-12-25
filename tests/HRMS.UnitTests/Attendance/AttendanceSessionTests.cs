@@ -108,4 +108,33 @@ public class AttendanceSessionTests
         Assert.Equal(AttendanceStatus.Corrected, session.Status);
         Assert.Equal(In.AddHours(4), session.CheckOutUtc);
     }
+
+    [Theory]
+    [InlineData(-60, 0, false)] // Ends when the session starts.
+    [InlineData(-60, 1, true)]
+    [InlineData(10, 20, true)] // Inside it.
+    [InlineData(-60, 300, true)] // Around it.
+    [InlineData(239, 300, true)]
+    [InlineData(240, 300, false)] // Starts when the session ends.
+    public void Overlaps_ComparesWholeMinutes(int startMinute, int endMinute, bool expected)
+    {
+        var session = AttendanceSession.CheckIn(1, Day, In.AddSeconds(20), false, false);
+        session.CheckOut(In.AddHours(4).AddSeconds(45)); // The screen shows a session of exactly four hours.
+
+        Assert.Equal(expected, session.Overlaps(In.AddMinutes(startMinute), In.AddMinutes(endMinute)));
+    }
+
+    [Fact]
+    public void Overlaps_WithoutCheckOut_DependsOnTheStatus()
+    {
+        var session = AttendanceSession.CheckIn(1, Day, In, false, false);
+
+        Assert.True(session.Overlaps(In.AddHours(2), In.AddHours(3))); // It goes on.
+        Assert.False(session.Overlaps(In.AddHours(-2), In));
+
+        session.MarkMissingCheckOut();
+
+        Assert.False(session.Overlaps(In.AddHours(2), In.AddHours(3))); // Nobody knows when it ended.
+        Assert.True(session.Overlaps(In.AddHours(-1), In.AddHours(1)));
+    }
 }

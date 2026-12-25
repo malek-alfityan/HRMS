@@ -24,17 +24,17 @@ internal sealed class MyNotifications(HrmsDbContext db, ICurrentUser currentUser
             await ReadAsync((validPage - 1) * pageSize, pageSize, cancellationToken), totalCount, validPage, pageSize);
     }
 
-    public async Task<bool> MarkAsReadAsync(int id, CancellationToken cancellationToken = default)
+    public async Task<NotificationTarget?> OpenAsync(int id, CancellationToken cancellationToken = default)
     {
         var notification = await Mine().SingleOrDefaultAsync(n => n.Id == id, cancellationToken);
         if (notification is null)
         {
-            return false;
+            return null;
         }
 
         notification.MarkAsRead(clock.UtcNow);
         await db.SaveChangesAsync(cancellationToken);
-        return true;
+        return new NotificationTarget(notification.RelatedEntity, notification.RelatedId);
     }
 
     private async Task<IReadOnlyList<NotificationItem>> ReadAsync(int skip, int take, CancellationToken cancellationToken)

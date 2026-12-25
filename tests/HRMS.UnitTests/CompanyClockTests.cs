@@ -15,6 +15,18 @@ public class CompanyClockTests
         Assert.Equal(clock.Today, DateOnly.FromDateTime(clock.ToCompanyTime(DateTimeOffset.Parse(utcNow).UtcDateTime)));
     }
 
+    [Fact]
+    public void ToUtc_IsTheOppositeOfToCompanyTime()
+    {
+        var clock = new CompanyClock(TimeProvider.System, TimeZoneInfo.FindSystemTimeZoneById("Asia/Amman"));
+
+        var utc = clock.ToUtc(new DateOnly(2026, 12, 24), new TimeOnly(1, 30));
+
+        Assert.Equal(new DateTime(2026, 12, 23, 22, 30, 0), utc);
+        Assert.Equal(DateTimeKind.Utc, utc.Kind);
+        Assert.Equal(new DateTime(2026, 12, 24, 1, 30, 0), clock.ToCompanyTime(utc));
+    }
+
     private sealed class FixedTime(DateTimeOffset now) : TimeProvider
     {
         public override DateTimeOffset GetUtcNow() => now;

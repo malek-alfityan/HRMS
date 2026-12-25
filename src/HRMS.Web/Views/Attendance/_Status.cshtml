@@ -1,0 +1,22 @@
+@using HRMS.Application.Attendance
+@using HRMS.Domain.Attendance
+@model AttendanceRecord
+<span class="@(Model.Status switch
+{
+    AttendanceStatus.MissingCheckOut => "status status-suspended",
+    AttendanceStatus.Complete => "status status-active",
+    _ => "status",
+})">@(Model.Status switch
+{
+    AttendanceStatus.Open => "In progress",
+    AttendanceStatus.MissingCheckOut => "Missing check-out",
+    _ => Model.Status.ToText(),
+})</span>
+@if (Model.IsLate)
+{
+    <span class="status status-probation">Late</span>
+}
+@if (Model.IsOutsideWorkHours)
+{
+    <span class="status">Outside work hours</span>
+}

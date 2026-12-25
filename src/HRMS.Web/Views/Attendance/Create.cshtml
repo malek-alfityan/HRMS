@@ -1,0 +1,47 @@
+@using HRMS.Application.Attendance
+@model AttendanceAddViewModel
+@{
+    ViewData["Title"] = "Add attendance record";
+    var employees = (IReadOnlyList<CorrectableEmployee>)ViewData["Employees"]!;
+}
+
+<a class="back-link" asp-action="Index">Back to attendance</a>
+<div class="page-head">
+    <div>
+        <h1>Add attendance record</h1>
+        <p>For an employee who forgot to check in.</p>
+    </div>
+</div>
+
+<form class="form-page" asp-action="Create" method="post">
+    <partial name="_FormErrors" />
+    <div class="card">
+        <div class="card-body row g-3">
+            <div class="col-md-6">
+                <label asp-for="EmployeeId" class="form-label"></label>
+                <select asp-for="EmployeeId" class="form-select">
+                    <option value="">Choose an employee</option>
+                    @foreach (var employee in employees)
+                    {
+                        <option value="@employee.Id">@employee.Name, @employee.EmployeeNumber</option>
+                    }
+                </select>
+                <span asp-validation-for="EmployeeId" class="field-error"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="WorkDate" class="form-label"></label>
+                <input asp-for="WorkDate" class="form-control" type="date" asp-format="{0:yyyy-MM-dd}" />
+                <span asp-validation-for="WorkDate" class="field-error"></span>
+            </div>
+            <partial name="_CorrectionFields" />
+        </div>
+    </div>
+    <div class="form-actions">
+        <button type="submit" class="btn btn-primary">Add record</button>
+        <a class="btn btn-outline-secondary" asp-action="Index">Cancel</a>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

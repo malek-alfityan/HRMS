@@ -26,7 +26,7 @@ public static class Permissions
     /// <summary>Departments and positions.</summary>
     public const string ManageOrganization = "Organization.Manage";
 
-    /// <summary>Fix the times of a session or add a forgotten one.</summary>
+    /// <summary>Fix the times of a session or add a forgotten one. The direct manager of an HR user can too: see CorrectionScope.</summary>
     public const string CorrectAttendance = "Attendance.Correct";
 
     /// <summary>Work hours and weekend.</summary>

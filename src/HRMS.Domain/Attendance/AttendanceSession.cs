@@ -124,6 +124,32 @@ public sealed class AttendanceSession : AuditableEntity
     }
 
     /// <summary>
+    /// Sets the two flags again after a correction. An earlier session of the day can also change them:
+    /// only the first check-in of a day can be late.
+    /// </summary>
+    public void Review(bool isLate, bool isOutsideWorkHours)
+    {
+        IsLate = isLate;
+        IsOutsideWorkHours = isOutsideWorkHours;
+    }
+
+    /// <summary>
+    /// True when the two share time. Ending at the minute the other starts is allowed. Without a check-out:
+    /// an open session goes on, and for a missing check-out only the check-in is known.
+    /// </summary>
+    public bool Overlaps(DateTime checkInUtc, DateTime checkOutUtc)
+    {
+        var start = WithoutSeconds(CheckInUtc);
+
+        if (CheckOutUtc is { } end)
+        {
+            return start < checkOutUtc && checkInUtc < WithoutSeconds(end);
+        }
+
+        return start < checkOutUtc && (Status == AttendanceStatus.Open || checkInUtc <= start);
+    }
+
+    /// <summary>
     /// Length of a closed session; zero while it is still open. Seconds are left out of both times,
     /// so it always equals the difference between the times on the screen.
     /// </summary>

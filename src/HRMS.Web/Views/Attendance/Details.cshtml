@@ -1,0 +1,44 @@
+@model HRMS.Application.Attendance.AttendanceDetails
+@{
+    var record = Model.Record;
+    ViewData["Title"] = "Attendance record";
+}
+
+<a class="back-link" asp-action="Index">Back to attendance</a>
+<div class="page-head">
+    <div>
+        <h1>@record.EmployeeName</h1>
+        <p>@record.WorkDate.DayOfWeek, @record.WorkDate.ToText()</p>
+    </div>
+    @if (Model.CanCorrect)
+    {
+        <a class="btn btn-primary" asp-action="Correct" asp-route-id="@record.Id">Correct</a>
+    }
+</div>
+
+<section class="card form-page">
+    <div class="card-body">
+        <dl class="details">
+            <dt>Employee number</dt>
+            <dd>@record.EmployeeNumber</dd>
+            <dt>Department</dt>
+            <dd>@record.Department</dd>
+            <dt>Check-in</dt>
+            <dd>@record.CheckIn.ToTimeText()</dd>
+            <dt>Check-out</dt>
+            <dd>@(record.CheckOut?.ToTimeText() ?? "None")</dd>
+            @if (record.CheckOut is not null)
+            {
+                <dt>Duration</dt>
+                <dd>@record.Duration.ToText()</dd>
+            }
+            <dt>Status</dt>
+            <dd><partial name="_Status" model="record" /></dd>
+            @if (Model.CorrectionReason is not null)
+            {
+                <dt>@(Model.IsAddedLater ? "Reason for adding" : "Reason for correction")</dt>
+                <dd>@Model.CorrectionReason</dd>
+            }
+        </dl>
+    </div>
+</section>

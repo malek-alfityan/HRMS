@@ -77,6 +77,9 @@ public static class DependencyInjection
         services.AddScoped<IMyNotifications, MyNotifications>();
         services.AddScoped<IMyAttendance, MyAttendance>();
         services.AddScoped<MissingCheckOuts>();
+        services.AddScoped<CorrectionScope>();
+        services.AddScoped<IAttendanceRecords, AttendanceRecords>();
+        services.AddScoped<IAttendanceCorrections, AttendanceCorrections>();
         services.AddSingleton(new MissingCheckOutSettings(scanMinutes));
         services.AddHostedService<MissingCheckOutWorker>();
         services.AddScoped<IWorkSettingsService, WorkSettingsService>();

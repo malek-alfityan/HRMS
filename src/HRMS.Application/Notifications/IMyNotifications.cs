@@ -6,6 +6,9 @@ namespace HRMS.Application.Notifications;
 public sealed record NotificationItem(
     int Id, string MessageKey, string? EmployeeName, DateOnly? FirstDay, DateOnly? LastDay, DateTime CreatedAt, bool IsRead);
 
+/// <summary>The record a notification is about, for example "AttendanceSession" and its id.</summary>
+public sealed record NotificationTarget(string? Entity, int? Id);
+
 /// <param name="Latest">Newest first, read ones included.</param>
 public sealed record NotificationOverview(int UnreadCount, IReadOnlyList<NotificationItem> Latest);
 
@@ -21,6 +24,7 @@ public interface IMyNotifications
     /// <summary>Newest first. A page number past the end gives the last page.</summary>
     Task<PagedList<NotificationItem>> ListAsync(int page, CancellationToken cancellationToken = default);
 
-    /// <returns>False when this user has no such notification.</returns>
-    Task<bool> MarkAsReadAsync(int id, CancellationToken cancellationToken = default);
+    /// <summary>Marks the notification as read.</summary>
+    /// <returns>What it is about, or null when this user has no such notification.</returns>
+    Task<NotificationTarget?> OpenAsync(int id, CancellationToken cancellationToken = default);
 }

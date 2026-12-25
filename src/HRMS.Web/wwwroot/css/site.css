@@ -81,6 +81,7 @@ a:hover { text-decoration: underline; }
 .filters { display: flex; flex-wrap: wrap; gap: .625rem; margin-bottom: 1rem; }
 .filters .form-control { flex: 1 1 260px; width: auto; }
 .filters .form-select { flex: 0 1 auto; width: auto; }
+.filters .form-control[type="date"] { flex: 1 1 150px; min-width: 0; max-width: 175px; }
 .pager { display: flex; flex-wrap: wrap; gap: .75rem 1rem; justify-content: space-between; align-items: center; margin-top: 1rem; color: var(--hrms-muted); }
 .pager > div { display: flex; align-items: center; gap: .75rem; }
 .empty { padding: 2rem 1rem; border: 1px solid var(--hrms-line); border-radius: .5rem; color: var(--hrms-muted); text-align: center; }
@@ -125,6 +126,8 @@ img.avatar { object-fit: cover; }
 .notifications { list-style: none; margin: 0; padding: 0; border: 1px solid var(--hrms-line); border-radius: .5rem; }
 .notifications li { display: flex; flex-wrap: wrap; gap: .25rem 1.5rem; justify-content: space-between; align-items: center; padding: .875rem 1.125rem; border-left: 4px solid transparent; }
 .notifications li + li { border-top: 1px solid var(--hrms-line); }
+.notifications li button:not(.btn) { padding: 0; border: 0; background: none; color: var(--hrms-text); font-weight: inherit; text-align: start; }
+.notifications li button:not(.btn):hover { text-decoration: underline; }
 .notifications .unread { border-left-color: var(--hrms-action); font-weight: 600; }
 .notifications time, .bell-item time { display: block; color: var(--hrms-muted); font-size: .875rem; font-weight: 400; }
 

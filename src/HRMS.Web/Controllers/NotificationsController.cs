@@ -1,4 +1,5 @@
 using HRMS.Application.Notifications;
+using HRMS.Domain.Attendance;
 
 using Microsoft.AspNetCore.Mvc;
 
@@ -11,7 +12,19 @@ public class NotificationsController(IMyNotifications notifications) : Controlle
     public async Task<IActionResult> Index(int page = 1, CancellationToken cancellationToken = default) =>
         View(await notifications.ListAsync(page, cancellationToken));
 
+    /// <summary>Marks the notification as read and goes to the record it is about.</summary>
+    [HttpPost]
+    public async Task<IActionResult> Open(int id) => await notifications.OpenAsync(id) switch
+    {
+        null => NotFound(),
+        { Entity: nameof(AttendanceSession), Id: { } sessionId } =>
+            RedirectToAction(nameof(AttendanceController.Details), "Attendance", new { id = sessionId }),
+        _ => RedirectToAction(nameof(Index)),
+    };
+
     [HttpPost]
     public async Task<IActionResult> MarkAsRead(int id, int page = 1) =>
-        await notifications.MarkAsReadAsync(id) ? RedirectToAction(nameof(Index), page == 1 ? null : new { page }) : NotFound();
+        await notifications.OpenAsync(id) is null
+            ? NotFound()
+            : RedirectToAction(nameof(Index), page == 1 ? null : new { page });
 }
