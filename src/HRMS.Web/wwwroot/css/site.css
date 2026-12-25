@@ -118,11 +118,21 @@ a:hover { text-decoration: underline; }
 .avatar { display: flex; align-items: center; justify-content: center; width: 72px; height: 72px; border-radius: 50%; background: var(--hrms-tint); color: var(--hrms-action); font-size: 1.5rem; font-weight: 700; text-transform: uppercase; }
 img.avatar { object-fit: cover; }
 .photo-field { display: flex; flex-wrap: wrap; gap: 1rem; align-items: flex-start; }
-.link-list { list-style: none; margin: 0; padding: 0; }
-.link-list li { border-top: 1px solid var(--hrms-line); padding: .875rem 0; }
-.link-list li:last-child { padding-bottom: 0; }
-.link-list a { font-weight: 600; font-size: 1rem; }
-.link-list span { display: block; color: var(--hrms-muted); }
+.card-top { display: flex; flex-wrap: wrap; gap: .25rem 1rem; justify-content: space-between; align-items: baseline; }
+.card-top a { font-weight: 600; font-size: .875rem; }
+
+/* Home page */
+.attendance-now strong { display: block; font-size: 1.25rem; }
+.attendance-now p { margin: .25rem 0 1rem; }
+.attendance-now .btn { min-width: 150px; }
+.attendance-sessions { list-style: none; margin: 1.25rem 0 0; padding: 0; }
+.attendance-sessions li { display: flex; flex-wrap: wrap; gap: .25rem .75rem; align-items: center; padding: .625rem 0; border-top: 1px solid var(--hrms-line); }
+.attendance-sessions li:last-child { padding-bottom: 0; }
+.attendance-sessions .duration { margin-left: auto; color: var(--hrms-muted); }
+.attendance-sessions .total, .attendance-sessions .total .duration { color: var(--hrms-text); font-weight: 700; }
+.counts { display: flex; flex-wrap: wrap; gap: 1rem 3rem; list-style: none; margin: 0; padding: 0; color: var(--hrms-muted); }
+.counts strong { display: block; color: var(--hrms-text); font-size: 1.75rem; line-height: 1.2; }
+
 .error-page { max-width: 37.5rem; }
 .error-page p { margin: 1rem 0; }
 .error-page h1 { font-size: 1.75rem; }

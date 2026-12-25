@@ -120,6 +120,9 @@ public static class UserMessages
     public const string ManagerWithReportsDelete =
         "This record cannot be deleted because other employees report to this employee. Please choose another direct manager for them first.";
 
+    public const string EmployeeWithRecordsDelete =
+        "This record cannot be deleted because the employee has attendance or leave records. If the employee has left the company, please end the service instead.";
+
     public const string RestoreEmailInUse =
         "This record cannot be restored because its work email is now used by another employee.";
 
@@ -162,6 +165,17 @@ public static class UserMessages
         "You cannot manage your own account here. To change your password, use Change password in the menu.";
 
     public const string LastAdministrator = "The system needs at least one active System Administrator.";
+
+    public const string CheckedIn = "You have checked in.";
+
+    public const string CheckedOut = "You have checked out.";
+
+    public const string AlreadyCheckedIn = "You are already checked in.";
+
+    public const string NotCheckedIn = "You are not checked in.";
+
+    public const string CheckOutDayPassed =
+        "You checked in on an earlier day, so you can no longer check out. Please contact Human Resources to correct it.";
 
     public const string WorkSettingsSaved = "The work settings have been saved.";
 

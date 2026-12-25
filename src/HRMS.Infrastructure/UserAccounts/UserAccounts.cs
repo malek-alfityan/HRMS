@@ -66,6 +66,17 @@ internal sealed class UserAccounts(
         return new PagedList<AccountListItem>([.. items], totalCount, page, pageSize);
     }
 
+    public async Task<AccountCounts> CountAsync(CancellationToken cancellationToken = default)
+    {
+        var now = new DateTimeOffset(clock.UtcNow, TimeSpan.Zero);
+        var total = await db.Users.CountAsync(cancellationToken);
+        var disabled = await db.Users.CountAsync(u => u.LockoutEnd >= ApplicationUser.DisabledUntil, cancellationToken);
+        var locked = await db.Users.CountAsync(
+            u => u.LockoutEnd > now && u.LockoutEnd < ApplicationUser.DisabledUntil, cancellationToken);
+
+        return new AccountCounts(total - disabled, disabled, locked);
+    }
+
     public async Task<AccountDetails?> FindAsync(string id, CancellationToken cancellationToken = default)
     {
         var row = await Accounts().SingleOrDefaultAsync(row => row.User.Id == id, cancellationToken);

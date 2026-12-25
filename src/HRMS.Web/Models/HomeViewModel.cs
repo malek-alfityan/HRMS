@@ -1,6 +1,9 @@
-using HRMS.Application.Employees.Contracts;
+using HRMS.Application.Attendance;
+using HRMS.Application.Identity;
 
 namespace HRMS.Web.Models;
 
-/// <param name="Profile">Null when the account has no employee record.</param>
-public sealed record HomeViewModel(DateOnly Today, EmployeeSummary? Profile);
+/// <param name="FirstName">Null when the account has no employee record.</param>
+/// <param name="Attendance">Null for a user who does not record attendance.</param>
+/// <param name="Accounts">Only for the Admin.</param>
+public sealed record HomeViewModel(DateOnly Today, string? FirstName, AttendanceDay? Attendance, AccountCounts? Accounts);

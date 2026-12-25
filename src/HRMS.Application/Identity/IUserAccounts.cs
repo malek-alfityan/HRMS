@@ -27,6 +27,10 @@ public sealed record AccountQuery
 public sealed record AccountListItem(
     string Id, string Email, string? EmployeeName, string? Role, bool IsDisabled, DateTime? LastSignIn);
 
+/// <param name="Active">Not disabled; the locked ones are part of them.</param>
+/// <param name="Locked">Locked for a few minutes after wrong passwords.</param>
+public sealed record AccountCounts(int Active, int Disabled, int Locked);
+
 /// <param name="IsOwn">The account of the signed-in user, who cannot manage it here.</param>
 /// <param name="IsBlockedByEmployee">
 /// The account is fine, but nobody can sign in with it because of the employee record (suspended, left or deleted).
@@ -61,6 +65,8 @@ public interface IUserAccounts
 
     /// <summary>A page number past the end gives the last page.</summary>
     Task<PagedList<AccountListItem>> ListAsync(AccountQuery query, CancellationToken cancellationToken = default);
+
+    Task<AccountCounts> CountAsync(CancellationToken cancellationToken = default);
 
     Task<AccountDetails?> FindAsync(string id, CancellationToken cancellationToken = default);
 

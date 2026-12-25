@@ -11,10 +11,11 @@ public class AttendanceSessionTests
     [Fact]
     public void CheckIn_StartsOpenFromEmployee()
     {
-        var session = AttendanceSession.CheckIn(1, Day, In, isOutsideWorkHours: false);
+        var session = AttendanceSession.CheckIn(1, Day, In, isLate: true, isOutsideWorkHours: false);
 
         Assert.Equal(AttendanceStatus.Open, session.Status);
         Assert.Equal(AttendanceSource.Employee, session.Source);
+        Assert.True(session.IsLate);
         Assert.Null(session.CheckOutUtc);
         Assert.Equal(TimeSpan.Zero, session.Duration);
     }
@@ -24,13 +25,13 @@ public class AttendanceSessionTests
     {
         var local = new DateTime(2026, 12, 21, 8, 0, 0, DateTimeKind.Local);
 
-        Assert.Throws<ArgumentException>(() => AttendanceSession.CheckIn(1, Day, local, false));
+        Assert.Throws<ArgumentException>(() => AttendanceSession.CheckIn(1, Day, local, false, false));
     }
 
     [Fact]
     public void CheckOut_CompletesSession()
     {
-        var session = AttendanceSession.CheckIn(1, Day, In, false);
+        var session = AttendanceSession.CheckIn(1, Day, In, false, false);
 
         session.CheckOut(In.AddHours(9));
 
@@ -39,9 +40,20 @@ public class AttendanceSessionTests
     }
 
     [Fact]
+    public void Duration_MatchesTheTimesOnTheScreen()
+    {
+        // 08:00:50 to 12:30:10 is shown as 08:00 to 12:30.
+        var session = AttendanceSession.CheckIn(1, Day, In.AddSeconds(50), false, false);
+
+        session.CheckOut(In.AddHours(4).AddMinutes(30).AddSeconds(10));
+
+        Assert.Equal(new TimeSpan(4, 30, 0), session.Duration);
+    }
+
+    [Fact]
     public void CheckOut_RejectsTimeNotAfterCheckIn()
     {
-        var session = AttendanceSession.CheckIn(1, Day, In, false);
+        var session = AttendanceSession.CheckIn(1, Day, In, false, false);
 
         Assert.Throws<DomainException>(() => session.CheckOut(In));
     }
@@ -49,7 +61,7 @@ public class AttendanceSessionTests
     [Fact]
     public void CheckOut_RejectsSecondCheckOut()
     {
-        var session = AttendanceSession.CheckIn(1, Day, In, false);
+        var session = AttendanceSession.CheckIn(1, Day, In, false, false);
         session.CheckOut(In.AddHours(1));
 
         Assert.Throws<DomainException>(() => session.CheckOut(In.AddHours(2)));
@@ -58,7 +70,7 @@ public class AttendanceSessionTests
     [Fact]
     public void MarkMissingCheckOut_OnlyForOpenSession()
     {
-        var session = AttendanceSession.CheckIn(1, Day, In, false);
+        var session = AttendanceSession.CheckIn(1, Day, In, false, false);
 
         session.MarkMissingCheckOut();
 
@@ -69,7 +81,7 @@ public class AttendanceSessionTests
     [Fact]
     public void Correct_SetsTimesReasonAndStatus()
     {
-        var session = AttendanceSession.CheckIn(1, Day, In, false);
+        var session = AttendanceSession.CheckIn(1, Day, In, false, false);
         session.MarkMissingCheckOut();
 
         session.Correct(In, In.AddHours(8), " Forgot to check out ");
@@ -82,7 +94,7 @@ public class AttendanceSessionTests
     [Fact]
     public void Correct_RequiresReason()
     {
-        var session = AttendanceSession.CheckIn(1, Day, In, false);
+        var session = AttendanceSession.CheckIn(1, Day, In, false, false);
 
         Assert.Throws<DomainException>(() => session.Correct(In, In.AddHours(8), " "));
     }
@@ -90,7 +102,7 @@ public class AttendanceSessionTests
     [Fact]
     public void AddByHr_CreatesCorrectedSessionFromHr()
     {
-        var session = AttendanceSession.AddByHr(1, Day, In, In.AddHours(4), "Paper sign-in sheet", false);
+        var session = AttendanceSession.AddByHr(1, Day, In, In.AddHours(4), "Paper sign-in sheet", false, false);
 
         Assert.Equal(AttendanceSource.HR, session.Source);
         Assert.Equal(AttendanceStatus.Corrected, session.Status);

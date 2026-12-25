@@ -66,6 +66,7 @@ public static class DependencyInjection
             Path.Combine(provider.GetRequiredService<IHostEnvironment>().ContentRootPath, photoFolder)));
         services.AddScoped<IDepartmentService, DepartmentService>();
         services.AddScoped<IPositionService, PositionService>();
+        services.AddScoped<IMyAttendance, MyAttendance>();
         services.AddScoped<IWorkSettingsService, WorkSettingsService>();
         services.AddScoped<IPublicHolidayService, PublicHolidayService>();
         services.AddScoped<IWorkCalendar, WorkCalendar>();

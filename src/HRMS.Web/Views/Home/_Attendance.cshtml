@@ -1,0 +1,52 @@
+@using HRMS.Application.Attendance
+@model AttendanceDay
+@{
+    var last = Model.Sessions.LastOrDefault();
+    var state = last switch
+    {
+        null => "Not checked in",
+        { CheckOut: { } checkOut } => $"Checked out at {checkOut.ToTimeText()}",
+        _ => $"Checked in at {last.CheckIn.ToTimeText()}",
+    };
+}
+
+<section class="card">
+    <div class="card-body">
+        <h2>Attendance</h2>
+        <div class="attendance-now">
+            <strong>@state</strong>
+            <p>
+                @(Model.Kind switch
+                {
+                    DayKind.PublicHoliday => "Today is a public holiday.",
+                    DayKind.Weekend => "Today is a weekend.",
+                    _ => $"Work hours: {Model.WorkStart.ToText()} to {Model.WorkEnd.ToText()}",
+                })
+            </p>
+            <form asp-controller="Home" asp-action="@(Model.IsCheckedIn ? "CheckOut" : "CheckIn")" method="post" data-submit-once>
+                <button type="submit" class="btn @(Model.IsCheckedIn || last is null ? "btn-primary" : "btn-outline-secondary")">@(Model.IsCheckedIn ? "Check out" : "Check in")</button>
+            </form>
+        </div>
+        @if (Model.Sessions.Count > 0)
+        {
+            <ul class="attendance-sessions">
+                @foreach (var session in Model.Sessions)
+                {
+                    <li>
+                        <span>@session.CheckIn.ToTimeText() to @(session.CheckOut?.ToTimeText() ?? "now")</span>
+                        @if (session.IsLate)
+                        {
+                            <span class="status status-probation">Late</span>
+                        }
+                        @if (session.IsOutsideWorkHours)
+                        {
+                            <span class="status">Outside work hours</span>
+                        }
+                        <span class="duration">@(session.CheckOut is null ? "In progress" : session.Duration.ToText())</span>
+                    </li>
+                }
+                <li class="total"><span>Total today</span><span class="duration">@Model.Worked.ToText()</span></li>
+            </ul>
+        }
+    </div>
+</section>

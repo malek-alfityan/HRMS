@@ -19,6 +19,14 @@ public static partial class DisplayText
     /// <summary>For example 24 Dec 2026, 10:15.</summary>
     public static string ToText(this DateTime time) => time.ToString("d MMM yyyy, HH:mm", CultureInfo.InvariantCulture);
 
+    /// <summary>Only the time, for example 08:05.</summary>
+    public static string ToTimeText(this DateTime time) => time.ToString("HH:mm", CultureInfo.InvariantCulture);
+
+    public static string ToText(this TimeOnly time) => time.ToString("HH:mm", CultureInfo.InvariantCulture);
+
+    /// <summary>For example 8 h 05 min.</summary>
+    public static string ToText(this TimeSpan duration) => $"{(int)duration.TotalHours} h {duration.Minutes:00} min";
+
     [GeneratedRegex("(?<!^)[A-Z]")]
     private static partial Regex WordStart();
 }

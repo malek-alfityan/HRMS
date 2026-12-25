@@ -6,29 +6,29 @@ using Microsoft.AspNetCore.Mvc;
 namespace HRMS.Web.Navigation;
 
 /// <param name="Permissions">The user needs at least one of these.</param>
-public sealed record MenuItem(string Group, string Title, string Description, string Controller, params string[] Permissions);
+public sealed record MenuItem(string Group, string Title, string Controller, params string[] Permissions);
 
 public sealed record MenuLink(MenuItem Item, string Address);
 
 /// <summary>
-/// The sections of the site, in one place for the side menu and the home page.
+/// The sections of the site, in one place for the side menu.
 /// Hiding a link is only for convenience: each page checks the permission itself.
 /// </summary>
 public static class SiteMenu
 {
     private static readonly MenuItem[] Items =
     [
-        new("People", "Employees", "Search and view employee records", "Employees",
+        new("People", "Employees", "Employees",
             Permissions.ViewAllEmployees, Permissions.ViewDirectReports),
-        new("Organization", "Departments", "Manage departments and their managers", "Departments",
+        new("Organization", "Departments", "Departments",
             Permissions.ManageOrganization),
-        new("Organization", "Positions", "Manage job titles and grades", "Positions",
+        new("Organization", "Positions", "Positions",
             Permissions.ManageOrganization),
-        new("Attendance and leave", "Public holidays", "Set the days that are not counted as working days", "PublicHolidays",
+        new("Attendance and leave", "Public holidays", "PublicHolidays",
             Permissions.ManageLeavePolicies),
-        new("Administration", "User accounts", "Create accounts, assign roles, reset passwords and disable access", "Users",
+        new("Administration", "User accounts", "Users",
             Permissions.ManageUsers),
-        new("Administration", "Work settings", "Set the work hours, the late limit and the weekend", "WorkSettings",
+        new("Administration", "Work settings", "WorkSettings",
             Permissions.ManageWorkSettings),
     ];
 

@@ -150,6 +150,14 @@ internal sealed class EmployeeDeletion(
         {
             throw new DomainException(UserMessages.ManagerWithReportsDelete);
         }
+
+        if (await db.AttendanceSessions.AnyAsync(s => s.EmployeeId == employee.Id, cancellationToken)
+            || await db.LeaveRequests.AnyAsync(r => r.EmployeeId == employee.Id, cancellationToken)
+            || await db.LeaveApprovals.AnyAsync(a => a.ApproverEmployeeId == employee.Id, cancellationToken)
+            || await db.LeaveBalances.AnyAsync(b => b.EmployeeId == employee.Id, cancellationToken))
+        {
+            throw new DomainException(UserMessages.EmployeeWithRecordsDelete);
+        }
     }
 
     private bool IsInTime(DateTime createdAtUtc) =>

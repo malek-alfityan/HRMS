@@ -6,8 +6,9 @@ namespace HRMS.Application.Common;
 /// </summary>
 public sealed class CompanyClock(TimeProvider timeProvider, TimeZoneInfo timeZone)
 {
-    public DateOnly Today =>
-        DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(timeProvider.GetUtcNow(), timeZone).DateTime);
+    public DateTime UtcNow => timeProvider.GetUtcNow().UtcDateTime;
+
+    public DateOnly Today => DateOnly.FromDateTime(ToCompanyTime(UtcNow));
 
     /// <summary>A stored UTC time as the clock at the company showed it.</summary>
     public DateTime ToCompanyTime(DateTime utc) =>

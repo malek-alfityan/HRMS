@@ -29,6 +29,7 @@ internal sealed class AttendanceSessionConfiguration : IEntityTypeConfiguration<
 
         builder.HasOne<Employee>().WithMany().HasForeignKey(s => s.EmployeeId).OnDelete(DeleteBehavior.Restrict);
 
-        builder.HasAuditColumns();
+        // The employee checks out while HR corrects the same session: the second save fails instead of overwriting.
+        builder.HasAuditColumns().HasRowVersion();
     }
 }

@@ -1,76 +1,38 @@
 @model HomeViewModel
-@inject HRMS.Application.Common.ICurrentUser CurrentUser
 @{
     ViewData["Title"] = "Home";
-    var links = SiteMenu.LinksFor(CurrentUser, Url);
 }
 
 <div class="page-head">
     <div>
-        <h1>@(Model.Profile is null ? "Welcome" : $"Welcome, {Model.Profile.FirstName}")</h1>
+        <h1>@(Model.FirstName is null ? "Welcome" : $"Welcome, {Model.FirstName}")</h1>
         <p>@Model.Today.ToString("dddd, d MMMM yyyy", System.Globalization.CultureInfo.InvariantCulture)</p>
     </div>
 </div>
 
+<partial name="_FormErrors" />
+
 <div class="row g-4">
-    @if (links.Count > 0)
+    @if (Model.Attendance is not null)
     {
         <div class="col-xl-7">
-            <section class="card">
-                <div class="card-body">
-                    <h2>Go to</h2>
-                    <ul class="link-list">
-                        @foreach (var link in links)
-                        {
-                            <li>
-                                <a href="@link.Address">@link.Item.Title</a>
-                                <span>@link.Item.Description</span>
-                            </li>
-                        }
-                    </ul>
-                </div>
-            </section>
+            <partial name="_Attendance" model="Model.Attendance" />
         </div>
     }
-    @if (Model.Profile is { } profile)
+    @if (Model.Accounts is not null)
     {
-        <div class="col-xl-5">
-            <section class="card">
-                <div class="card-body">
-                    <h2>My profile</h2>
-                    <dl class="details">
-                        <dt>Employee number</dt>
-                        <dd>@profile.EmployeeNumber</dd>
-                        <dt>Department</dt>
-                        <dd>@profile.Department</dd>
-                        <dt>Position</dt>
-                        <dd>@profile.Position</dd>
-                        @if (profile.Manager is not null)
-                        {
-                            <dt>Direct manager</dt>
-                            <dd>@profile.Manager</dd>
-                        }
-                        <dt>Hire date</dt>
-                        <dd>@profile.HireDate.ToText()</dd>
-                    </dl>
-                    <a class="btn btn-outline-secondary mt-3" asp-controller="MyProfile" asp-action="Index">View my profile</a>
-                </div>
-            </section>
+        <div class="col-12">
+            <partial name="_AccountCounts" model="Model.Accounts" />
         </div>
     }
-    @if (links.Count == 0)
+    @if (Model.Attendance is null && Model.Accounts is null)
     {
-        <div class="col-xl-5">
-            <section class="card">
-                <div class="card-body">
-                    <h2>Account</h2>
-                    @if (Model.Profile is not null)
-                    {
-                        <p>To update your phone number or other personal details, contact Human Resources.</p>
-                    }
-                    <a class="btn btn-outline-secondary" asp-controller="Account" asp-action="ChangePassword">Change password</a>
-                </div>
-            </section>
+        <div class="col-12">
+            <p class="mb-0">Choose a section from the menu to start.</p>
         </div>
     }
 </div>
+
+@section Scripts {
+    <script src="~/js/submit-once.js" asp-append-version="true"></script>
+}

@@ -28,7 +28,7 @@ public partial class LayoutTests(TestDatabase database) : WebTest
     }
 
     [DatabaseFact]
-    public async Task Employee_SeesNameRoleAndOwnProfile()
+    public async Task Employee_SeesNameRoleAndAttendance_WithoutRepeatingTheProfile()
     {
         var user = await AddUserAsync(Roles.HRManager);
         await AddEmployeeAsync(user);
@@ -38,10 +38,9 @@ public partial class LayoutTests(TestDatabase database) : WebTest
         Assert.Contains("Welcome, Huda", html);
         Assert.Contains("<strong>Huda Mansour</strong>", html);
         Assert.Contains("<span>HR Manager</span>", html);
-        Assert.Contains("Layout department", html);
-        Assert.Contains("Layout position", html);
-        Assert.Contains("<dd>Maha Odeh</dd>", html); // The direct manager.
-        Assert.Contains("2 September 2024", html);
+        Assert.Contains("<h2>Attendance</h2>", html);
+        Assert.DoesNotContain("Layout department", html); // It is on My profile.
+        Assert.DoesNotContain("<h2>User accounts</h2>", html);
     }
 
     [DatabaseFact]
@@ -54,6 +53,8 @@ public partial class LayoutTests(TestDatabase database) : WebTest
         Assert.Contains($"<strong>{user.Email}</strong>", html);
         Assert.Contains("<span>System Administrator</span>", html);
         Assert.DoesNotContain("My profile", html);
+        Assert.DoesNotContain("<h2>Attendance</h2>", html);
+        Assert.Matches(@"<strong>\d+</strong> Active", html);
     }
 
     [DatabaseTheory]

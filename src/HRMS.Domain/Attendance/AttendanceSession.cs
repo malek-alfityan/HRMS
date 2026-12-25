@@ -18,6 +18,7 @@ public sealed class AttendanceSession : AuditableEntity
         DateTime checkInUtc,
         AttendanceStatus status,
         AttendanceSource source,
+        bool isLate,
         bool isOutsideWorkHours)
     {
         EmployeeId = employeeId;
@@ -25,6 +26,7 @@ public sealed class AttendanceSession : AuditableEntity
         CheckInUtc = checkInUtc;
         Status = status;
         Source = source;
+        IsLate = isLate;
         IsOutsideWorkHours = isOutsideWorkHours;
     }
 
@@ -40,6 +42,12 @@ public sealed class AttendanceSession : AuditableEntity
 
     public AttendanceSource Source { get; private set; }
 
+    /// <summary>
+    /// The first check-in of a working day came after the late limit. Kept with the session, so a later change
+    /// of the work settings does not change days that have passed.
+    /// </summary>
+    public bool IsLate { get; private set; }
+
     /// <summary>On a weekend or holiday, or started well before work hours, so a manager can review it.</summary>
     public bool IsOutsideWorkHours { get; private set; }
 
@@ -47,13 +55,14 @@ public sealed class AttendanceSession : AuditableEntity
     public string? CorrectionReason { get; private set; }
 
     /// <summary>The employee checks in (UC-13). The time comes from the server clock, never the browser.</summary>
-    public static AttendanceSession CheckIn(int employeeId, DateOnly workDate, DateTime checkInUtc, bool isOutsideWorkHours) =>
+    public static AttendanceSession CheckIn(int employeeId, DateOnly workDate, DateTime checkInUtc, bool isLate, bool isOutsideWorkHours) =>
         new(
             Guard.ValidId(employeeId, "Employee"),
             workDate,
             EnsureUtc(checkInUtc),
             AttendanceStatus.Open,
             AttendanceSource.Employee,
+            isLate,
             isOutsideWorkHours);
 
     /// <summary>HR adds a session the employee forgot (UC-16).</summary>
@@ -63,6 +72,7 @@ public sealed class AttendanceSession : AuditableEntity
         DateTime checkInUtc,
         DateTime checkOutUtc,
         string reason,
+        bool isLate,
         bool isOutsideWorkHours)
     {
         var session = new AttendanceSession(
@@ -71,6 +81,7 @@ public sealed class AttendanceSession : AuditableEntity
             EnsureUtc(checkInUtc),
             AttendanceStatus.Corrected,
             AttendanceSource.HR,
+            isLate,
             isOutsideWorkHours);
 
         session.Correct(checkInUtc, checkOutUtc, reason);
@@ -112,8 +123,13 @@ public sealed class AttendanceSession : AuditableEntity
         Status = AttendanceStatus.Corrected;
     }
 
-    /// <summary>Length of a closed session; zero while it is still open.</summary>
-    public TimeSpan Duration => CheckOutUtc is null ? TimeSpan.Zero : CheckOutUtc.Value - CheckInUtc;
+    /// <summary>
+    /// Length of a closed session; zero while it is still open. Seconds are left out of both times,
+    /// so it always equals the difference between the times on the screen.
+    /// </summary>
+    public TimeSpan Duration => CheckOutUtc is null ? TimeSpan.Zero : WithoutSeconds(CheckOutUtc.Value) - WithoutSeconds(CheckInUtc);
+
+    private static DateTime WithoutSeconds(DateTime time) => time.AddTicks(-(time.Ticks % TimeSpan.TicksPerMinute));
 
     private static DateTime ValidCheckOut(DateTime checkInUtc, DateTime checkOutUtc) =>
         EnsureUtc(checkOutUtc) > checkInUtc

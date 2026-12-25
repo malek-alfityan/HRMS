@@ -26,6 +26,13 @@ internal sealed class EmployeeSummaries(HrmsDbContext db) : IEmployeeSummaries
              employee.HireDate))
         .SingleOrDefaultAsync(cancellationToken);
 
+    public Task<int?> FindWorkingEmployeeIdAsync(string userId, CancellationToken cancellationToken = default) =>
+        db.Employees
+            .Where(e => e.IdentityUserId == userId
+                && (e.EmploymentStatus == EmploymentStatus.Active || e.EmploymentStatus == EmploymentStatus.Probation))
+            .Select(e => (int?)e.Id)
+            .SingleOrDefaultAsync(cancellationToken);
+
     public Task<bool> IsSignInBlockedAsync(string userId, CancellationToken cancellationToken = default) =>
         db.Employees
             .IgnoreQueryFilters()
