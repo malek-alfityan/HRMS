@@ -66,6 +66,7 @@ public static class DependencyInjection
         services.AddScoped<AssignmentRules>();
         services.AddScoped<IEmployeeService, EmployeeService>();
         services.AddScoped<DepartmentHandover>();
+        services.AddScoped<EmployeeChangeSaver>();
         services.AddScoped<IEmployeeAssignments, EmployeeAssignments>();
         services.AddScoped<IEmployeeStatusChanges, EmployeeStatusChanges>();
         services.AddSingleton(new EmployeeDeletionSettings(deleteWindowHours));
@@ -79,6 +80,7 @@ public static class DependencyInjection
         services.AddScoped<IMyNotifications, MyNotifications>();
         services.AddScoped<IMyAttendance, MyAttendance>();
         services.AddScoped<MissingCheckOuts>();
+        services.AddScoped<IEmployeeChangeHandler, CheckOutWhenWorkStops>();
         services.AddScoped<CorrectionScope>();
         services.AddScoped<IAttendanceRecords, AttendanceRecords>();
         services.AddScoped<IAttendanceCorrections, AttendanceCorrections>();
@@ -92,6 +94,9 @@ public static class DependencyInjection
         services.AddScoped<LeaveRequestRules>();
         services.AddScoped<LeaveApprovers>();
         services.AddScoped<LeaveNotifications>();
+        services.AddScoped<LeaveServiceEnd>();
+        services.AddScoped<ILeaveAtServiceEnd>(provider => provider.GetRequiredService<LeaveServiceEnd>());
+        services.AddScoped<IEmployeeChangeHandler, LeaveAfterEmployeeChange>();
         services.AddScoped<ILeaveApprovals, LeaveApprovals>();
         services.AddScoped<IMyLeaveRequests, MyLeaveRequests>();
         services.AddScoped<ILeaveBalanceGeneration, LeaveBalanceGeneration>();

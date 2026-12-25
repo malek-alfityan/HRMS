@@ -26,6 +26,7 @@ public sealed record DecidedLeave(
 public sealed record LeaveApprovalFacts(decimal? DaysLeft, int? ColleaguesOnLeave, int? DepartmentLimit);
 
 /// <param name="Facts">Only while this user can decide.</param>
+/// <param name="WaitsForEmployeeToReturn">The employee is suspended, so nobody can decide now.</param>
 public sealed record LeaveApprovalDetails(
     LeaveRequestItem Request,
     string EmployeeNumber,
@@ -35,6 +36,7 @@ public sealed record LeaveApprovalDetails(
     DateTime SubmittedAt,
     IReadOnlyList<LeaveDecisionItem> Decisions,
     LeaveApprovalFacts? Facts,
+    bool WaitsForEmployeeToReturn,
     byte[] RowVersion)
 {
     public bool CanDecide => Facts is not null;

@@ -90,6 +90,22 @@ public sealed class LeaveBalance : AuditableEntity
         UsedDays += days;
     }
 
+    /// <summary>Gives back days of an approved leave that the employee will not take, because their service ended.</summary>
+    public void Return(decimal days)
+    {
+        if (days <= 0)
+        {
+            throw new DomainException("Days to return must be more than zero.");
+        }
+
+        if (days > UsedDays)
+        {
+            throw new DomainException("More days cannot be returned than were used.");
+        }
+
+        UsedDays -= days;
+    }
+
     private static decimal NotNegative(decimal value, string fieldName) =>
         value >= 0 ? value : throw new DomainException($"{fieldName} cannot be negative.");
 }

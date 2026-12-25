@@ -18,6 +18,11 @@
     <p><a asp-action="Details" asp-route-id="@request.Id">Reload the latest information</a></p>
 }
 
+@if (Model.WaitsForEmployeeToReturn)
+{
+    <div class="alert alert-warning">This employee is suspended. The request can be answered after they return.</div>
+}
+
 <div class="row g-4">
     <div class="col-xl-7">
         <section class="card">

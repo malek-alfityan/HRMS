@@ -13,6 +13,7 @@ namespace HRMS.Infrastructure.LeaveManagement;
 /// Who decides on whose leave. The rule is here once, for the pages, the decisions and the notifications:
 /// the direct manager first, then HR. When the manager works in HR, or the employee is the HR Manager, the manager's
 /// answer is enough. Requests of HR users never go to their colleagues or their team, only to an HR Manager.
+/// The request of a suspended employee waits for nobody until they come back.
 /// </summary>
 internal sealed class LeaveApprovers(HrmsDbContext db, IUserDirectory users)
 {
@@ -31,6 +32,7 @@ internal sealed class LeaveApprovers(HrmsDbContext db, IUserDirectory users)
             where request.Status == LeaveRequestStatus.PendingManager || request.Status == LeaveRequestStatus.PendingHr
             join employee in db.Employees on request.EmployeeId equals employee.Id
             where employee.IdentityUserId != userId
+            where employee.EmploymentStatus == EmploymentStatus.Active || employee.EmploymentStatus == EmploymentStatus.Probation
             where request.Status == LeaveRequestStatus.PendingManager && managers.Any(m => m.Id == employee.ManagerEmployeeId)
                 ? managers.Any(m => m.Id == employee.ManagerEmployeeId && m.IdentityUserId == userId)
                 : employee.IdentityUserId != null && people.Hr.Contains(employee.IdentityUserId) ? isHrManager : decidesForHr
@@ -87,9 +89,17 @@ internal sealed class LeaveApprovers(HrmsDbContext db, IUserDirectory users)
             || (await FindUserIdAsync(employeeId, cancellationToken) is { } userId && people.HrManagers.Contains(userId));
     }
 
-    /// <summary>The accounts to notify that this request waits for them.</summary>
+    /// <summary>The accounts that can decide on this request now.</summary>
     public async Task<IReadOnlyList<string>> ListDecidersAsync(LeaveRequest request, CancellationToken cancellationToken)
     {
+        if (!await db.Employees.AnyAsync(
+                e => e.Id == request.EmployeeId
+                    && (e.EmploymentStatus == EmploymentStatus.Active || e.EmploymentStatus == EmploymentStatus.Probation),
+                cancellationToken))
+        {
+            return [];
+        }
+
         var people = await LoadAsync(cancellationToken);
 
         if (request.Status == LeaveRequestStatus.PendingManager)

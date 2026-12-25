@@ -172,4 +172,32 @@ public class LeaveRequestTests
         request.ApproveByHr(HrOfficer, null, Now);
         Assert.Throws<DomainException>(() => request.RecountWorkingDays(1));
     }
+
+    [Fact]
+    public void ServiceEnd_CancelsPendingAndApprovedRequests_Once()
+    {
+        var pending = NewRequest();
+        var approved = NewRequest(hasDirectManager: false);
+        approved.ApproveByHr(HrOfficer, null, Now);
+
+        pending.CancelBecauseServiceEnded();
+        approved.CancelBecauseServiceEnded();
+
+        Assert.Equal((LeaveRequestStatus.Cancelled, LeaveRequestStatus.Cancelled), (pending.Status, approved.Status));
+        Assert.Throws<DomainException>(approved.CancelBecauseServiceEnded);
+    }
+
+    [Fact]
+    public void Shorten_WorksOnlyOnApprovedLeave_AndOnlyBackwards()
+    {
+        var request = NewRequest(hasDirectManager: false);
+        Assert.Throws<DomainException>(() => request.Shorten(Start, 1));
+        request.ApproveByHr(HrOfficer, null, Now);
+
+        Assert.Throws<DomainException>(() => request.Shorten(End, 1));
+        Assert.Throws<DomainException>(() => request.Shorten(Start.AddDays(-1), 1));
+        request.Shorten(Start, 1);
+
+        Assert.Equal((Start, Start, 1), (request.StartDate, request.EndDate, request.WorkingDays));
+    }
 }

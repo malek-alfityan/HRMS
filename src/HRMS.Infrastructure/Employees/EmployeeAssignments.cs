@@ -1,5 +1,6 @@
 using HRMS.Application.Common;
 using HRMS.Application.Employees;
+using HRMS.Application.Employees.Contracts;
 using HRMS.Domain.Common;
 using HRMS.Domain.Employees;
 using HRMS.Infrastructure.Persistence;
@@ -8,7 +9,9 @@ using Microsoft.EntityFrameworkCore;
 
 namespace HRMS.Infrastructure.Employees;
 
-internal sealed class EmployeeAssignments(HrmsDbContext db, AssignmentRules rules, DepartmentHandover handover, CompanyClock clock) : IEmployeeAssignments
+internal sealed class EmployeeAssignments(
+    HrmsDbContext db, AssignmentRules rules, DepartmentHandover handover, EmployeeChangeSaver saver, CompanyClock clock)
+    : IEmployeeAssignments
 {
     public Task<CurrentAssignment?> FindCurrentAsync(int employeeId, CancellationToken cancellationToken = default) =>
         (from employee in db.Employees
@@ -70,7 +73,7 @@ internal sealed class EmployeeAssignments(HrmsDbContext db, AssignmentRules rule
                 employeeId, oldDepartmentId, change.EffectiveDate, change.ReportsManagerEmployeeId, cancellationToken);
         }
 
-        await db.SaveChangesAsync(cancellationToken);
+        await saver.SaveAsync(new EmployeeChange(employeeId, EmployeeChangeKind.Moved), cancellationToken);
         return true;
     }
 

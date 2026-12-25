@@ -132,7 +132,7 @@ internal sealed class AttendanceCorrections(HrmsDbContext db, CorrectionScope sc
     /// <summary>Only the first session of a day can be late, so a new first session also changes the one after it.</summary>
     private async Task ReviewDayAsync(AttendanceSession changed, List<AttendanceSession> others, CancellationToken cancellationToken)
     {
-        var rules = await WorkDayRules.LoadAsync(db, changed.WorkDate, cancellationToken);
+        var rules = await WorkDayRules.LoadAsync(db, changed.EmployeeId, changed.WorkDate, cancellationToken);
         var first = others.Append(changed).MinBy(s => s.CheckInUtc);
 
         foreach (var session in others.Append(changed))

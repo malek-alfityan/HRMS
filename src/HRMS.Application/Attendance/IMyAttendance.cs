@@ -11,8 +11,10 @@ public enum DayKind
 /// <param name="CheckOut">Company time; null while the employee is still checked in.</param>
 public sealed record SessionItem(DateTime CheckIn, DateTime? CheckOut, TimeSpan Duration, bool IsLate, bool IsOutsideWorkHours);
 
+/// <param name="IsOnLeave">Approved leave covers today. Checking in stays possible and is never late.</param>
 /// <param name="Sessions">In the order of the day.</param>
-public sealed record AttendanceDay(DayKind Kind, TimeOnly WorkStart, TimeOnly WorkEnd, IReadOnlyList<SessionItem> Sessions)
+public sealed record AttendanceDay(
+    DayKind Kind, bool IsOnLeave, TimeOnly WorkStart, TimeOnly WorkEnd, IReadOnlyList<SessionItem> Sessions)
 {
     public bool IsCheckedIn => Sessions.Any(s => s.CheckOut is null);
 

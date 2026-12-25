@@ -1,0 +1,30 @@
+@model HRMS.Application.LeaveManagement.LeaveAtServiceEnd
+
+<div class="card-body">
+    <h2>Leave</h2>
+    @if (Model is { PendingCancelled: 0, ApprovedCancelled: 0, ShortenedFrom: null })
+    {
+        <p class="mb-0">No leave requests are affected.</p>
+    }
+    else
+    {
+        <ul class="mb-0">
+            @if (Model.PendingCancelled > 0)
+            {
+                <li>@Model.PendingCancelled @(Model.PendingCancelled == 1 ? "request" : "requests") without an answer will be cancelled.</li>
+            }
+            @if (Model.ApprovedCancelled > 0)
+            {
+                <li>@Model.ApprovedCancelled approved @(Model.ApprovedCancelled == 1 ? "leave" : "leaves") after the last working day will be cancelled.</li>
+            }
+            @if (Model.ShortenedFrom is { } oldEnd)
+            {
+                <li>1 approved leave that ends on @oldEnd.ToText() will end on the last working day.</li>
+            }
+            @if (Model.ReturnedDays > 0)
+            {
+                <li>@Model.ReturnedDays @(Model.ReturnedDays == 1 ? "day returns" : "days return") to the leave balance.</li>
+            }
+        </ul>
+    }
+</div>

@@ -104,6 +104,38 @@ public sealed class LeaveRequest : AuditableEntity
         Status = LeaveRequestStatus.Cancelled;
     }
 
+    /// <summary>
+    /// The system cancels what the employee cannot take any more because their service ended: a request without
+    /// an answer, or approved leave after the last working day. Application returns the days to the balance.
+    /// </summary>
+    public void CancelBecauseServiceEnded()
+    {
+        if (Status is LeaveRequestStatus.Rejected or LeaveRequestStatus.Cancelled)
+        {
+            throw new DomainException("A rejected or cancelled request cannot be cancelled again.");
+        }
+
+        Status = LeaveRequestStatus.Cancelled;
+    }
+
+    /// <summary>Approved leave that was running on the last working day ends on that day.</summary>
+    public void Shorten(DateOnly endDate, int workingDays)
+    {
+        if (Status != LeaveRequestStatus.Approved)
+        {
+            throw new DomainException("Only approved leave can be shortened.");
+        }
+
+        if (endDate >= EndDate || workingDays > WorkingDays)
+        {
+            throw new DomainException("Leave can only be made shorter.");
+        }
+
+        ValidatePeriod(StartDate, endDate, workingDays);
+        EndDate = endDate;
+        WorkingDays = workingDays;
+    }
+
     /// <summary>The direct manager can no longer decide, for example because they left, so HR decides alone.</summary>
     public void SendToHr()
     {

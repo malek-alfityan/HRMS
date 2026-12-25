@@ -185,7 +185,8 @@ public sealed class EmployeeAssignmentsTests(TestDatabase database)
         Assert.False(await Service(db).ChangeAsync(int.MaxValue, TransferTo(team), []));
     }
 
-    private EmployeeAssignments Service(HrmsDbContext db) => new(db, new AssignmentRules(db), new DepartmentHandover(db), _clock);
+    private EmployeeAssignments Service(HrmsDbContext db) => new(
+        db, new AssignmentRules(db), new DepartmentHandover(db), new EmployeeChangeSaver(db, []), _clock);
 
     private static AssignmentChange TransferTo(Team team) =>
         new(EmploymentChangeReason.Transfer, ChangeDate, team.DepartmentId, team.PositionId, null, null);

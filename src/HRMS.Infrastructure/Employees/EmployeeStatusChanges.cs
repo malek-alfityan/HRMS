@@ -1,5 +1,6 @@
 using HRMS.Application.Common;
 using HRMS.Application.Employees;
+using HRMS.Application.Employees.Contracts;
 using HRMS.Domain.Common;
 using HRMS.Domain.Employees;
 using HRMS.Infrastructure.Persistence;
@@ -9,10 +10,15 @@ using Microsoft.EntityFrameworkCore;
 namespace HRMS.Infrastructure.Employees;
 
 internal sealed class EmployeeStatusChanges(
-    HrmsDbContext db, DepartmentHandover handover, CompanyClock clock, ICurrentUser currentUser) : IEmployeeStatusChanges
+    HrmsDbContext db, DepartmentHandover handover, EmployeeChangeSaver saver, CompanyClock clock, ICurrentUser currentUser) : IEmployeeStatusChanges
 {
     public Task<bool> ActivateAsync(int employeeId, byte[] rowVersion, CancellationToken cancellationToken = default) =>
-        ChangeAsync(employeeId, rowVersion, employee => employee.Activate(), cancellationToken);
+        ChangeAsync(
+            employeeId,
+            rowVersion,
+            employee => employee.Activate(),
+            new EmployeeChange(employeeId, EmployeeChangeKind.Activated),
+            cancellationToken);
 
     public Task<bool> SuspendAsync(
         int employeeId, string reason, byte[] rowVersion, CancellationToken cancellationToken = default) =>
@@ -24,6 +30,7 @@ internal sealed class EmployeeStatusChanges(
                 EnsureNotOwnRecord(employee);
                 employee.Suspend(reason);
             },
+            new EmployeeChange(employeeId, EmployeeChangeKind.Suspended),
             cancellationToken);
 
     public Task<bool> EndServiceAsync(
@@ -49,6 +56,7 @@ internal sealed class EmployeeStatusChanges(
                 await handover.PrepareAsync(
                     employeeId, employee.DepartmentId, end.LastWorkingDay, end.ReportsManagerEmployeeId, cancellationToken);
             },
+            new EmployeeChange(employeeId, EmployeeChangeKind.ServiceEnded, end.LastWorkingDay),
             cancellationToken);
 
     public Task<bool> RenewContractAsync(
@@ -66,10 +74,11 @@ internal sealed class EmployeeStatusChanges(
 
                 employee.RenewContract(newContractEndDate);
             },
+            toHandle: null, // Nothing in the other modules depends on the contract.
             cancellationToken);
 
     private Task<bool> ChangeAsync(
-        int employeeId, byte[] rowVersion, Action<Employee> change, CancellationToken cancellationToken) =>
+        int employeeId, byte[] rowVersion, Action<Employee> change, EmployeeChange? toHandle, CancellationToken cancellationToken) =>
         ChangeAsync(
             employeeId,
             rowVersion,
@@ -78,10 +87,11 @@ internal sealed class EmployeeStatusChanges(
                 change(employee);
                 return Task.CompletedTask;
             },
+            toHandle,
             cancellationToken);
 
     private async Task<bool> ChangeAsync(
-        int employeeId, byte[] rowVersion, Func<Employee, Task> change, CancellationToken cancellationToken)
+        int employeeId, byte[] rowVersion, Func<Employee, Task> change, EmployeeChange? toHandle, CancellationToken cancellationToken)
     {
         var employee = await db.Employees
             .Include(e => e.History)
@@ -95,7 +105,16 @@ internal sealed class EmployeeStatusChanges(
         db.Entry(employee).Property<byte[]>(EntityTypeBuilderExtensions.RowVersion).OriginalValue = rowVersion;
 
         await change(employee);
-        await db.SaveChangesAsync(cancellationToken);
+
+        if (toHandle is null)
+        {
+            await db.SaveChangesAsync(cancellationToken);
+        }
+        else
+        {
+            await saver.SaveAsync(toHandle, cancellationToken);
+        }
+
         return true;
     }
 

@@ -25,7 +25,7 @@ internal sealed class MyAttendance(
         }
 
         var today = clock.Today;
-        var rules = await WorkDayRules.LoadAsync(db, today, cancellationToken);
+        var rules = await WorkDayRules.LoadAsync(db, employeeId, today, cancellationToken);
         var sessions = await db.AttendanceSessions
             .AsNoTracking()
             .Where(s => s.EmployeeId == employeeId && s.WorkDate == today)
@@ -34,6 +34,7 @@ internal sealed class MyAttendance(
 
         return new AttendanceDay(
             rules.Kind,
+            rules.IsOnLeave,
             rules.Settings.WorkStart,
             rules.Settings.WorkEnd,
             [
@@ -72,7 +73,7 @@ internal sealed class MyAttendance(
             await db.SaveChangesAsync(cancellationToken);
         }
 
-        var rules = await WorkDayRules.LoadAsync(db, today, cancellationToken);
+        var rules = await WorkDayRules.LoadAsync(db, employeeId, today, cancellationToken);
         var isFirstToday = !await db.AttendanceSessions
             .AnyAsync(s => s.EmployeeId == employeeId && s.WorkDate == today, cancellationToken);
 

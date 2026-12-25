@@ -64,4 +64,17 @@ public class LeaveBalanceTests
     {
         Assert.Throws<DomainException>(() => LeaveBalance.Create(1, 1, 2026, -1));
     }
+
+    [Fact]
+    public void Return_GivesBackOnlyDaysThatWereUsed()
+    {
+        var balance = LeaveBalance.Create(1, 1, 2026, 14);
+        balance.Deduct(5);
+
+        balance.Return(3);
+
+        Assert.Equal((2m, 12m), (balance.UsedDays, balance.RemainingDays));
+        Assert.Throws<DomainException>(() => balance.Return(3));
+        Assert.Throws<DomainException>(() => balance.Return(0));
+    }
 }

@@ -4,6 +4,7 @@ using HRMS.Application.Notifications.Contracts;
 using HRMS.Domain.Attendance;
 using HRMS.Domain.Common;
 using HRMS.Domain.Employees;
+using HRMS.Domain.LeaveManagement;
 using HRMS.Infrastructure.Attendance;
 using HRMS.Infrastructure.Employees;
 using HRMS.Infrastructure.Notifications;
@@ -146,6 +147,32 @@ public class MyAttendanceTests(TestDatabase database)
         var error = await Assert.ThrowsAsync<DomainException>(() => AtAsync(Monday, "17:00:00", a => a.CheckOutAsync()));
 
         Assert.Equal(UserMessages.NotCheckedIn, error.Message);
+    }
+
+    [DatabaseFact]
+    public async Task CheckIn_OnADayOfApprovedLeave_IsAllowedAndNeverLate()
+    {
+        await AddEmployeeAsync();
+        await using (var db = database.CreateContext())
+        {
+            var employeeId = await db.Employees.Where(e => e.IdentityUserId == _userId).Select(e => e.Id).SingleAsync();
+            var approver = await database.AddEmployeeAsync(await database.AddHomeAsync());
+            var type = LeaveType.Create($"Type {TestData.UniqueCode()}", null, true, false, 0, false);
+            db.LeaveTypes.Add(type);
+            await db.SaveChangesAsync();
+            var leave = LeaveRequest.Submit(employeeId, type.Id, Monday, Monday, 1, null, DateTime.UtcNow, hasDirectManager: false);
+            leave.ApproveByHr(approver, null, DateTime.UtcNow);
+            db.LeaveRequests.Add(leave);
+            await db.SaveChangesAsync();
+        }
+
+        Assert.True((await AtAsync(Monday, "10:00:00", a => a.FindTodayAsync()))!.IsOnLeave);
+        await AtAsync(Monday, "10:00:00", a => a.CheckInAsync());
+        await AtAsync(Monday, "11:00:00", a => a.CheckOutAsync());
+        await AtAsync(Monday.AddDays(1), "10:00:00", a => a.CheckInAsync());
+
+        Assert.False((await AtAsync(Monday.AddDays(1), "10:30:00", a => a.FindTodayAsync()))!.IsOnLeave);
+        Assert.Equal([false, true], (await SessionsAsync()).Select(s => s.IsLate));
     }
 
     [DatabaseTheory]

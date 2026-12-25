@@ -11,26 +11,39 @@ internal sealed class LeaveNotifications(LeaveApprovers approvers, IEmployeeSumm
     /// <param name="request">Already saved, because the notification links to its id.</param>
     public async Task AddAsync(LeaveRequest request, CancellationToken cancellationToken)
     {
-        var employee = await employees.GetContactsAsync(request.EmployeeId, cancellationToken);
-
         if (request.Status is LeaveRequestStatus.Approved or LeaveRequestStatus.Rejected)
         {
+            var employee = await employees.GetContactsAsync(request.EmployeeId, cancellationToken);
             if (employee.UserId is not null)
             {
-                Add(employee.UserId, NotificationType.LeaveRequestDecided, employeeName: null,
+                Add(request, employee.UserId, NotificationType.LeaveRequestDecided, employeeName: null,
                     request.Status == LeaveRequestStatus.Approved ? NotificationKeys.OwnLeaveApproved : NotificationKeys.OwnLeaveRejected);
             }
 
             return;
         }
 
-        foreach (var userId in await approvers.ListDecidersAsync(request, cancellationToken))
+        await AddWaitingAsync(request, alreadyTold: [], cancellationToken);
+    }
+
+    /// <summary>Tells the people who can decide now, except those who knew about the request before.</summary>
+    public async Task AddWaitingAsync(
+        LeaveRequest request, IReadOnlyCollection<string> alreadyTold, CancellationToken cancellationToken)
+    {
+        var deciders = (await approvers.ListDecidersAsync(request, cancellationToken)).Except(alreadyTold).ToList();
+        if (deciders.Count == 0)
         {
-            Add(userId, NotificationType.LeaveRequestSubmitted, employee.Name, NotificationKeys.LeaveWaiting);
+            return;
         }
 
-        void Add(string userId, NotificationType type, string? employeeName, string messageKey) =>
-            sender.Add(new NewNotification(
-                userId, type, messageKey, employeeName, request.StartDate, request.EndDate, nameof(LeaveRequest), request.Id));
+        var employee = await employees.GetContactsAsync(request.EmployeeId, cancellationToken);
+        foreach (var userId in deciders)
+        {
+            Add(request, userId, NotificationType.LeaveRequestSubmitted, employee.Name, NotificationKeys.LeaveWaiting);
+        }
     }
+
+    private void Add(LeaveRequest request, string userId, NotificationType type, string? employeeName, string messageKey) =>
+        sender.Add(new NewNotification(
+            userId, type, messageKey, employeeName, request.StartDate, request.EndDate, nameof(LeaveRequest), request.Id));
 }

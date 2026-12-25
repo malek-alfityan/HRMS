@@ -1,6 +1,7 @@
 using HRMS.Application.Common;
 using HRMS.Application.Employees;
 using HRMS.Application.Identity.Contracts;
+using HRMS.Application.LeaveManagement;
 using HRMS.Domain.Employees;
 using HRMS.Web.Models;
 
@@ -15,6 +16,7 @@ namespace HRMS.Web.Controllers;
 public class EmployeeStatusController(
     IEmployeeAssignments assignments,
     IEmployeeStatusChanges statusChanges,
+    ILeaveAtServiceEnd leave,
     CompanyClock clock,
     IExceptionTranslator exceptionTranslator)
     : AppController(exceptionTranslator)
@@ -44,6 +46,13 @@ public class EmployeeStatusController(
     public Task<IActionResult> EndService(int id, EndServiceViewModel model) =>
         SaveAsync(
             id, model, _ => true, () => statusChanges.EndServiceAsync(id, model.ToServiceEnd(), model.RowVersion), UserMessages.ServiceEnded);
+
+    /// <summary>What happens to the leave, for the last working day in the form. The page asks again when the day changes.</summary>
+    [HttpGet]
+    public async Task<IActionResult> EndServiceLeave(int id, DateOnly? lastWorkingDay) =>
+        lastWorkingDay is { } day && ModelState.IsValid
+            ? PartialView("_EndServiceLeave", await leave.PreviewAsync(id, day, HttpContext.RequestAborted))
+            : BadRequest();
 
     [HttpGet]
     public Task<IActionResult> RenewContract(int id) =>
@@ -109,6 +118,11 @@ public class EmployeeStatusController(
         if (model is IHandoverForm && current.DirectReportCount > 0)
         {
             ViewData["ReportsManagers"] = await assignments.ListReportsManagerOptionsAsync(id, HttpContext.RequestAborted);
+        }
+
+        if (model is EndServiceViewModel { LastWorkingDay: { } lastWorkingDay })
+        {
+            ViewData["Leave"] = await leave.PreviewAsync(id, lastWorkingDay, HttpContext.RequestAborted);
         }
 
         return View(model);

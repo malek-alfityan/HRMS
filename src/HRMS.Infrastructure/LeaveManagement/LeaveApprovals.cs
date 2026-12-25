@@ -3,6 +3,7 @@ using HRMS.Application.Common;
 using HRMS.Application.Employees.Contracts;
 using HRMS.Application.LeaveManagement;
 using HRMS.Domain.Common;
+using HRMS.Domain.Employees;
 using HRMS.Domain.LeaveManagement;
 using HRMS.Infrastructure.Persistence;
 
@@ -96,6 +97,7 @@ internal sealed class LeaveApprovals(
                 employee.EmployeeNumber,
                 EmployeeName = employee.FirstNameEn + " " + employee.LastNameEn,
                 Department = department.NameEn,
+                employee.EmploymentStatus,
                 RowVersion = EF.Property<byte[]>(request, EntityTypeBuilderExtensions.RowVersion),
             })
             .AsNoTracking()
@@ -118,6 +120,7 @@ internal sealed class LeaveApprovals(
             clock.ToCompanyTime(leave.SubmittedAtUtc),
             await db.ListLeaveDecisionsAsync(id, clock, cancellationToken),
             isWaiting ? await GetFactsAsync(leave, found.Type, cancellationToken) : null,
+            found.EmploymentStatus == EmploymentStatus.Suspended && LeaveRequestRules.PendingStatuses.Contains(leave.Status),
             found.RowVersion);
     }
 

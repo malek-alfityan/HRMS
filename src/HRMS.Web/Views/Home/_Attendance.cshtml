@@ -20,6 +20,7 @@
                 {
                     DayKind.PublicHoliday => "Today is a public holiday.",
                     DayKind.Weekend => "Today is a weekend.",
+                    _ when Model.IsOnLeave => "You are on approved leave today.",
                     _ => $"Work hours: {Model.WorkStart.ToText()} to {Model.WorkEnd.ToText()}",
                 })
             </p>
