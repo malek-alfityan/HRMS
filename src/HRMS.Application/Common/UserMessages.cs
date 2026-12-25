@@ -213,6 +213,11 @@ public static class UserMessages
 
     public const string HolidayTooLong = "Up to 14 days can be added at once. Please check the dates.";
 
+    public const string LeaveBalancesGenerated = "The leave balances have been saved.";
+
+    public const string LeaveBalancesChanged =
+        "The summary has changed since you opened this page. Please review it and confirm again.";
+
     public const string LeaveTypeAdded = "The leave type has been added.";
 
     public const string LeaveTypeSaved = "The leave type has been saved.";

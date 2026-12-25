@@ -516,6 +516,9 @@ namespace HRMS.Infrastructure.Persistence.Migrations
                         .HasPrecision(5, 2)
                         .HasColumnType("decimal(5,2)");
 
+                    b.Property<bool>("IsLimitedByProbation")
+                        .HasColumnType("bit");
+
                     b.Property<int>("LeaveTypeId")
                         .HasColumnType("int");
 
@@ -631,6 +634,9 @@ namespace HRMS.Infrastructure.Persistence.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<bool>("CarriesOver")
+                        .HasColumnType("bit");
+
                     b.Property<bool>("CountsTowardDepartmentLimit")
                         .HasColumnType("bit");
 
@@ -640,6 +646,9 @@ namespace HRMS.Infrastructure.Persistence.Migrations
                     b.Property<string>("CreatedByUserId")
                         .HasMaxLength(450)
                         .HasColumnType("nvarchar(450)");
+
+                    b.Property<int?>("DaysAfterLongService")
+                        .HasColumnType("int");
 
                     b.Property<int>("DefaultDaysPerYear")
                         .HasColumnType("int");
@@ -658,6 +667,9 @@ namespace HRMS.Infrastructure.Persistence.Migrations
                         .HasColumnType("bit");
 
                     b.Property<bool>("IsPaid")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsProrated")
                         .HasColumnType("bit");
 
                     b.Property<int>("MaxPastDays")

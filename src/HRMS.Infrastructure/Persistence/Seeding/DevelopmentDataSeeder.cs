@@ -53,7 +53,8 @@ internal sealed class DevelopmentDataSeeder(
         }
 
         db.LeaveTypes.AddRange(
-            LeaveType.Create("Annual", "سنوية", isPaid: true, usesBalance: true, defaultDaysPerYear: 14, countsTowardDepartmentLimit: true),
+            LeaveType.Create("Annual", "سنوية", isPaid: true, usesBalance: true, defaultDaysPerYear: 14, countsTowardDepartmentLimit: true,
+                daysAfterLongService: 21, isProrated: true, carriesOver: true),
             LeaveType.Create("Sick", "مرضية", isPaid: true, usesBalance: true, defaultDaysPerYear: 14, countsTowardDepartmentLimit: false, maxPastDays: 7),
             LeaveType.Create("Unpaid", "بدون راتب", isPaid: false, usesBalance: false, defaultDaysPerYear: 0, countsTowardDepartmentLimit: true),
             LeaveType.Create("Emergency", "طارئة", isPaid: true, usesBalance: true, defaultDaysPerYear: 3, countsTowardDepartmentLimit: false));

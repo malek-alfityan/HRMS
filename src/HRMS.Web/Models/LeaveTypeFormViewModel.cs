@@ -30,6 +30,16 @@ public sealed class LeaveTypeFormViewModel
     [Range(0, LeaveType.MaxDaysPerYear, ErrorMessage = "Please enter a number between {1} and {2}.")]
     public int? DefaultDaysPerYear { get; set; }
 
+    [Display(Name = "Days per year after 5 years")]
+    [Range(0, LeaveType.MaxDaysPerYear, ErrorMessage = "Please enter a number between {1} and {2}.")]
+    public int? DaysAfterLongService { get; set; }
+
+    [Display(Name = "Calculated by months")]
+    public bool IsProrated { get; set; }
+
+    [Display(Name = "Unused days move to the next year")]
+    public bool CarriesOver { get; set; }
+
     [Display(Name = "Days in the past")]
     [Required(ErrorMessage = "Please enter the number of days.")]
     [Range(0, LeaveType.MaxAllowedPastDays, ErrorMessage = "Please enter a number between {1} and {2}.")]
@@ -41,7 +51,8 @@ public sealed class LeaveTypeFormViewModel
     public byte[] RowVersion { get; set; } = [];
 
     public LeaveTypeInput ToInput() =>
-        new(NameEn, NameAr, IsPaid, UsesBalance, DefaultDaysPerYear ?? 0, CountsTowardDepartmentLimit, MaxPastDays!.Value);
+        new(NameEn, NameAr, IsPaid, UsesBalance, DefaultDaysPerYear ?? 0, CountsTowardDepartmentLimit, MaxPastDays!.Value,
+            DaysAfterLongService, IsProrated, CarriesOver);
 
     public static LeaveTypeFormViewModel From(LeaveTypeDetails type) => new()
     {
@@ -52,6 +63,9 @@ public sealed class LeaveTypeFormViewModel
         CountsTowardDepartmentLimit = type.Input.CountsTowardDepartmentLimit,
         DefaultDaysPerYear = type.Input.UsesBalance ? type.Input.DefaultDaysPerYear : null,
         MaxPastDays = type.Input.MaxPastDays,
+        DaysAfterLongService = type.Input.DaysAfterLongService,
+        IsProrated = type.Input.IsProrated,
+        CarriesOver = type.Input.CarriesOver,
         IsActive = type.IsActive,
         RowVersion = type.RowVersion,
     };

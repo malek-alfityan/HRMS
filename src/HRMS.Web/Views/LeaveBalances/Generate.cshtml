@@ -1,0 +1,84 @@
+@using HRMS.Application.LeaveManagement
+@model LeaveBalancePlan
+@{
+    ViewData["Title"] = "Generate leave balances";
+    var types = Model.Changes.Select(change => change.LeaveType).Distinct().Order().ToList();
+    var employees = Model.Changes.GroupBy(change => change.EmployeeId).ToList();
+}
+
+<a class="back-link" asp-action="Index">Back to leave balances</a>
+<div class="page-head">
+    <div>
+        <h1>Generate balances for @Model.Year</h1>
+        @if (employees.Count > 0)
+        {
+            <p>@employees.Count @(employees.Count == 1 ? "employee" : "employees")</p>
+        }
+    </div>
+</div>
+
+<partial name="_FormErrors" />
+
+@if (employees.Count == 0)
+{
+    <p class="empty">All leave balances for @Model.Year are up to date.</p>
+}
+else
+{
+    <p>Nothing is saved until you confirm. Balances that already exist and are complete do not change.</p>
+    <div class="table-box">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th scope="col">Number</th>
+                    <th scope="col">Employee</th>
+                    @foreach (var type in types)
+                    {
+                        <th scope="col">@type</th>
+                    }
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var employee in employees)
+                {
+                    <tr>
+                        <td>@employee.First().EmployeeNumber</td>
+                        <td>@employee.First().EmployeeName</td>
+                        @foreach (var type in types)
+                        {
+                            <td>
+                                @if (employee.FirstOrDefault(change => change.LeaveType == type) is { } change)
+                                {
+                                    @((change.EntitledDays + change.CarriedOverDays).ToDaysText())
+                                    @if (change.CarriedOverDays > 0)
+                                    {
+                                        <div class="form-text mt-0">Includes @change.CarriedOverDays.ToDaysText() carried over</div>
+                                    }
+                                    @if (change.DaysBefore is { } before)
+                                    {
+                                        <div class="form-text mt-0">Was @((before + change.CarriedOverDays).ToDaysText()) during probation</div>
+                                    }
+                                    else if (change.IsLimitedByProbation)
+                                    {
+                                        <div class="form-text mt-0">Probation</div>
+                                    }
+                                }
+                                else
+                                {
+                                    <span class="text-secondary">No change</span>
+                                }
+                            </td>
+                        }
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    <form asp-action="Generate" method="post">
+        <input type="hidden" name="checksum" value="@Model.Checksum" />
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Confirm and save</button>
+            <a class="btn btn-outline-secondary" asp-action="Index">Cancel</a>
+        </div>
+    </form>
+}

@@ -83,6 +83,34 @@
                 </dl>
             </div>
         </section>
+        @if (ViewData["LeaveBalances"] is OwnLeaveBalancesViewModel leave)
+        {
+            <section class="card mt-4">
+                <div class="card-body">
+                    <h2>Leave balances @leave.Year</h2>
+                    @if (leave.Balances.Count == 0)
+                    {
+                        <p class="text-secondary mb-0">Your leave balances for this year are not available yet.</p>
+                    }
+                    else
+                    {
+                        <dl class="details">
+                            @foreach (var balance in leave.Balances)
+                            {
+                                <dt>@balance.LeaveType</dt>
+                                <dd>
+                                    <strong>@balance.RemainingDays.ToDaysText()</strong> of @((balance.EntitledDays + balance.CarriedOverDays).ToDaysText()) days left
+                                    @if (balance.CarriedOverDays > 0)
+                                    {
+                                        <div class="form-text mt-0">Includes @balance.CarriedOverDays.ToDaysText() carried over from @(leave.Year - 1)</div>
+                                    }
+                                </dd>
+                            }
+                        </dl>
+                    }
+                </div>
+            </section>
+        }
         @if (ViewData["CanChange"] is true || ViewData["CanDelete"] is true)
         {
             <partial name="_EmployeeActions" />

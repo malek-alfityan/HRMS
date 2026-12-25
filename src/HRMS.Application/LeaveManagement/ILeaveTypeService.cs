@@ -6,6 +6,9 @@ public sealed record LeaveTypeListItem(
 /// <summary>What the user types when adding or editing a leave type.</summary>
 /// <param name="DefaultDaysPerYear">Ignored when the type has no balance.</param>
 /// <param name="MaxPastDays">How many days in the past a request may start.</param>
+/// <param name="DaysAfterLongService">Days per year after five years of service; null when they stay the same.</param>
+/// <param name="IsProrated">New employees and employees on probation get the days of their months only.</param>
+/// <param name="CarriesOver">Unused days move to the next year.</param>
 public sealed record LeaveTypeInput(
     string NameEn,
     string? NameAr,
@@ -13,7 +16,10 @@ public sealed record LeaveTypeInput(
     bool UsesBalance,
     int DefaultDaysPerYear,
     bool CountsTowardDepartmentLimit,
-    int MaxPastDays);
+    int MaxPastDays,
+    int? DaysAfterLongService,
+    bool IsProrated,
+    bool CarriesOver);
 
 /// <param name="IsUsed">There are requests or balances of this type, so it can be made inactive but not deleted.</param>
 public sealed record LeaveTypeDetails(int Id, LeaveTypeInput Input, bool IsActive, bool IsUsed, byte[] RowVersion);

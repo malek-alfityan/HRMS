@@ -88,6 +88,8 @@ public static class DependencyInjection
         services.AddScoped<IPublicHolidayService, PublicHolidayService>();
         services.AddScoped<IWorkCalendar, WorkCalendar>();
         services.AddScoped<ILeaveTypeService, LeaveTypeService>();
+        services.AddScoped<ILeaveBalances, LeaveBalances>();
+        services.AddScoped<ILeaveBalanceGeneration, LeaveBalanceGeneration>();
         services.AddScoped<AuditingSaveChangesInterceptor>();
 
         services.AddDbContext<HrmsDbContext>((serviceProvider, options) => options

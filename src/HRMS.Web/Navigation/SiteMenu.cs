@@ -26,6 +26,8 @@ public static class SiteMenu
             Permissions.ManageOrganization),
         new("Attendance and leave", "Attendance", "Attendance",
             Permissions.ViewEmployees),
+        new("Attendance and leave", "Leave balances", "LeaveBalances",
+            Permissions.ManageLeavePolicies),
         new("Attendance and leave", "Leave types", "LeaveTypes",
             Permissions.ManageLeavePolicies),
         new("Attendance and leave", "Public holidays", "PublicHolidays",

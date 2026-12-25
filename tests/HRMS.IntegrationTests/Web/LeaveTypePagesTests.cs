@@ -27,9 +27,13 @@ public partial class LeaveTypePagesTests(TestDatabase database) : WebTest
         var fields = Fields(name);
         fields["DefaultDaysPerYear"] = "10";
         fields["IsActive"] = "false";
+        fields["DaysAfterLongService"] = "12";
+        fields["IsProrated"] = "true";
+        fields["CarriesOver"] = "true";
         await AssertBackOnListAsync(client, await EditAsync(client, id, fields), UserMessages.LeaveTypeSaved);
         var type = await FindAsync(name);
         Assert.Equal((10, false, true, 3), (type.DefaultDaysPerYear, type.IsActive, type.UsesBalance, type.MaxPastDays));
+        Assert.Equal((12, true, true), (type.DaysAfterLongService, type.IsProrated, type.CarriesOver));
 
         var deleted = await PostFormAsync(client, $"/LeaveTypes/Delete/{id}", $"/LeaveTypes/Delete/{id}", []);
         await AssertBackOnListAsync(client, deleted, UserMessages.LeaveTypeDeleted);

@@ -22,6 +22,7 @@ internal sealed class LeaveBalanceConfiguration : IEntityTypeConfiguration<Leave
         builder.Property(b => b.CarriedOverDays).HasPrecision(5, 2);
         builder.Property(b => b.UsedDays).HasPrecision(5, 2);
         builder.Ignore(b => b.RemainingDays);
+        builder.Ignore(b => b.UnusedEntitledDays);
 
         // One balance per employee, leave type and year; also stops "generate balances" running twice.
         builder.HasIndex(b => new { b.EmployeeId, b.LeaveTypeId, b.Year }).IsUnique();

@@ -49,6 +49,24 @@
     <div id="days-help" class="form-text">Only for a type with a yearly balance. Balances already created do not change.</div>
 </div>
 <div class="col-md-6">
+    <label asp-for="DaysAfterLongService" class="form-label"></label> <span class="optional">(optional)</span>
+    <input asp-for="DaysAfterLongService" class="form-control" type="number" min="0" aria-describedby="long-help" />
+    <span asp-validation-for="DaysAfterLongService" class="field-error"></span>
+    <div id="long-help" class="form-text">Starts in the year in which the employee completes 5 years. Leave it empty if the days stay the same.</div>
+</div>
+<div class="col-12">
+    <div class="form-check">
+        <input asp-for="IsProrated" class="form-check-input" aria-describedby="months-help" />
+        <label asp-for="IsProrated" class="form-check-label"></label>
+        <div id="months-help" class="form-text mt-0">New employees get the days of the remaining months of the year. During probation, they get the days of 3 months.</div>
+    </div>
+    <div class="form-check mb-0">
+        <input asp-for="CarriesOver" class="form-check-input" aria-describedby="carry-help" />
+        <label asp-for="CarriesOver" class="form-check-label"></label>
+        <div id="carry-help" class="form-text mt-0">For one year only. Days not used by then expire.</div>
+    </div>
+</div>
+<div class="col-md-6">
     <label asp-for="MaxPastDays" class="form-label"></label>
     <input asp-for="MaxPastDays" class="form-control" type="number" min="0" aria-describedby="past-help" />
     <span asp-validation-for="MaxPastDays" class="field-error"></span>

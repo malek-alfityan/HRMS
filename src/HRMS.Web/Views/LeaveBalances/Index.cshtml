@@ -1,0 +1,89 @@
+@model LeaveBalanceListViewModel
+@{
+    ViewData["Title"] = "Leave balances";
+    var list = Model.List;
+    var balances = list.Balances;
+
+    // Keeps the search and filters. Null leaves a default value out of the address.
+    string Address(int page) => Url.Action("Index", new
+    {
+        search = Model.Query.Search,
+        departmentId = Model.Query.DepartmentId,
+        leaveTypeId = Model.Query.LeaveTypeId,
+        year = Model.Query.Year,
+        page = page == 1 ? (int?)null : page,
+    })!;
+}
+
+<div class="page-head">
+    <h1>Leave balances</h1>
+    <a class="btn btn-primary" asp-action="Generate">Generate balances</a>
+</div>
+
+<form class="filters" method="get" asp-action="Index" role="search">
+    <input class="form-control" type="search" name="search" value="@Model.Query.Search" maxlength="100"
+           placeholder="Search by number or name" aria-label="Search by number or name" />
+    <select class="form-select" name="departmentId" aria-label="Department">
+        <option value="">All departments</option>
+        @foreach (var department in Model.Departments)
+        {
+            <option value="@department.Id" selected="@(department.Id == Model.Query.DepartmentId)">@department.Name</option>
+        }
+    </select>
+    <select class="form-select" name="leaveTypeId" aria-label="Leave type">
+        @foreach (var type in list.Types)
+        {
+            <option value="@type.Id" selected="@(type.Id == list.LeaveTypeId)">@type.Name</option>
+        }
+    </select>
+    <select class="form-select" name="year" aria-label="Year">
+        @foreach (var year in list.Years)
+        {
+            <option value="@year" selected="@(year == list.Year)">@year</option>
+        }
+    </select>
+    <button type="submit" class="btn btn-outline-secondary">Search</button>
+    @if (Model.IsFiltered)
+    {
+        <a class="btn btn-link" asp-action="Index">Clear</a>
+    }
+</form>
+
+@if (balances.TotalCount == 0)
+{
+    <p class="empty">There are no leave balances for this search.</p>
+}
+else
+{
+    <div class="table-box">
+        <table class="table table-hover">
+            <thead>
+                <tr>
+                    <th scope="col">Number</th>
+                    <th scope="col">Employee</th>
+                    <th scope="col">Department</th>
+                    <th scope="col">Days for @list.Year</th>
+                    <th scope="col">Carried over</th>
+                    <th scope="col">Used</th>
+                    <th scope="col">Days left</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var balance in balances.Items)
+                {
+                    <tr>
+                        <td>@balance.EmployeeNumber</td>
+                        <td>@balance.EmployeeName</td>
+                        <td>@balance.Department</td>
+                        <td>@balance.EntitledDays.ToDaysText()</td>
+                        <td>@balance.CarriedOverDays.ToDaysText()</td>
+                        <td>@balance.UsedDays.ToDaysText()</td>
+                        <td><strong>@balance.RemainingDays.ToDaysText()</strong></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <partial name="_Pager" model="@(new PagerViewModel(balances.FirstRow, balances.LastRow, balances.TotalCount, balances.Page, balances.PageCount, "balance", "balances", Address))" />
+}

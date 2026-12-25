@@ -27,7 +27,8 @@ internal sealed class LeaveTypeService(HrmsDbContext db) : ILeaveTypeService
             .Select(t => new LeaveTypeDetails(
                 t.Id,
                 new LeaveTypeInput(
-                    t.NameEn, t.NameAr, t.IsPaid, t.UsesBalance, t.DefaultDaysPerYear, t.CountsTowardDepartmentLimit, t.MaxPastDays),
+                    t.NameEn, t.NameAr, t.IsPaid, t.UsesBalance, t.DefaultDaysPerYear, t.CountsTowardDepartmentLimit, t.MaxPastDays,
+                    t.DaysAfterLongService, t.IsProrated, t.CarriesOver),
                 t.IsActive,
                 isUsed,
                 EF.Property<byte[]>(t, EntityTypeBuilderExtensions.RowVersion)))
@@ -38,7 +39,8 @@ internal sealed class LeaveTypeService(HrmsDbContext db) : ILeaveTypeService
     {
         var type = LeaveType.Create(
             input.NameEn, input.NameAr, input.IsPaid, input.UsesBalance,
-            input.DefaultDaysPerYear, input.CountsTowardDepartmentLimit, input.MaxPastDays);
+            input.DefaultDaysPerYear, input.CountsTowardDepartmentLimit, input.MaxPastDays,
+            input.DaysAfterLongService, input.IsProrated, input.CarriesOver);
         await EnsureNameIsFreeAsync(type, cancellationToken);
 
         db.LeaveTypes.Add(type);
@@ -65,7 +67,8 @@ internal sealed class LeaveTypeService(HrmsDbContext db) : ILeaveTypeService
 
         type.Update(
             input.NameEn, input.NameAr, input.IsPaid, input.UsesBalance,
-            input.DefaultDaysPerYear, input.CountsTowardDepartmentLimit, input.MaxPastDays);
+            input.DefaultDaysPerYear, input.CountsTowardDepartmentLimit, input.MaxPastDays,
+            input.DaysAfterLongService, input.IsProrated, input.CarriesOver);
         await EnsureNameIsFreeAsync(type, cancellationToken);
 
         if (isActive)

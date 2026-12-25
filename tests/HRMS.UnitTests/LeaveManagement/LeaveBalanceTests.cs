@@ -31,6 +31,34 @@ public class LeaveBalanceTests
         Assert.Throws<DomainException>(() => balance.Deduct(0));
     }
 
+    [Theory]
+    [InlineData(0, 14)]
+    [InlineData(3, 14)] // Only carried over days were used.
+    [InlineData(10, 8)]
+    [InlineData(18, 0)]
+    public void UnusedEntitledDays_UseTheCarriedOverDaysFirst(int used, int expected)
+    {
+        var balance = LeaveBalance.Create(1, 1, 2026, 14, carriedOverDays: 4);
+        if (used > 0)
+        {
+            balance.Deduct(used);
+        }
+
+        Assert.Equal(expected, balance.UnusedEntitledDays);
+    }
+
+    [Fact]
+    public void CompleteAfterProbation_WorksOnceAndKeepsUsedDays()
+    {
+        var balance = LeaveBalance.Create(1, 1, 2026, 3.5m, isLimitedByProbation: true);
+        balance.Deduct(2);
+
+        balance.CompleteAfterProbation(14);
+
+        Assert.Equal((14m, 12m), (balance.EntitledDays, balance.RemainingDays));
+        Assert.Throws<DomainException>(() => balance.CompleteAfterProbation(21));
+    }
+
     [Fact]
     public void Create_RejectsNegativeEntitlement()
     {

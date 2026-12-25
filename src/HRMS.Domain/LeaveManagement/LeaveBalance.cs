@@ -13,13 +13,14 @@ public sealed class LeaveBalance : AuditableEntity
     public const int MaxYear = 2100;
 
     // Used by EF Core when it loads a row; the parameter names match the properties.
-    private LeaveBalance(int employeeId, int leaveTypeId, int year, decimal entitledDays, decimal carriedOverDays)
+    private LeaveBalance(int employeeId, int leaveTypeId, int year, decimal entitledDays, decimal carriedOverDays, bool isLimitedByProbation)
     {
         EmployeeId = employeeId;
         LeaveTypeId = leaveTypeId;
         Year = year;
         EntitledDays = entitledDays;
         CarriedOverDays = carriedOverDays;
+        IsLimitedByProbation = isLimitedByProbation;
     }
 
     public int EmployeeId { get; private set; }
@@ -35,16 +36,43 @@ public sealed class LeaveBalance : AuditableEntity
 
     public decimal UsedDays { get; private set; }
 
+    /// <summary>The employee got only the days of the probation period. The rest is added after probation ends.</summary>
+    public bool IsLimitedByProbation { get; private set; }
+
     public decimal RemainingDays => EntitledDays + CarriedOverDays - UsedDays;
 
+    /// <summary>
+    /// What may move to next year. Carried over days are used first and never move again,
+    /// so only the days of this year count.
+    /// </summary>
+    public decimal UnusedEntitledDays => EntitledDays - Math.Max(0, UsedDays - CarriedOverDays);
+
     /// <summary>Created by the HR Manager's yearly "generate balances" action (UC-22).</summary>
-    public static LeaveBalance Create(int employeeId, int leaveTypeId, int year, decimal entitledDays, decimal carriedOverDays = 0) =>
+    public static LeaveBalance Create(int employeeId, int leaveTypeId, int year, decimal entitledDays, decimal carriedOverDays = 0, bool isLimitedByProbation = false) =>
         new(
             Guard.ValidId(employeeId, "Employee"),
             Guard.ValidId(leaveTypeId, "Leave type"),
             year is >= MinYear and <= MaxYear ? year : throw new DomainException("Year is not valid."),
             NotNegative(entitledDays, "Entitled days"),
-            NotNegative(carriedOverDays, "Carried over days"));
+            NotNegative(carriedOverDays, "Carried over days"),
+            isLimitedByProbation);
+
+    /// <summary>Gives the rest of the year's days when probation ends.</summary>
+    public void CompleteAfterProbation(decimal entitledDays)
+    {
+        if (!IsLimitedByProbation)
+        {
+            throw new DomainException("This leave balance is already complete.");
+        }
+
+        if (entitledDays < EntitledDays)
+        {
+            throw new DomainException("The days of a leave balance cannot be reduced.");
+        }
+
+        EntitledDays = entitledDays;
+        IsLimitedByProbation = false;
+    }
 
     /// <summary>Deducts approved leave days. Called in the same transaction as the HR approval.</summary>
     public void Deduct(decimal days)
