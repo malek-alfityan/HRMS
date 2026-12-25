@@ -20,6 +20,16 @@ public class LeaveTypeTests
         Assert.Throws<DomainException>(() => LeaveType.Create("Annual", null, true, true, -1, true));
     }
 
+    [Fact]
+    public void Days_BelongOnlyToATypeWithABalance()
+    {
+        var type = LeaveType.Create("Unpaid", null, isPaid: false, usesBalance: false, 14, countsTowardDepartmentLimit: true);
+        Assert.Equal(0, type.DefaultDaysPerYear);
+
+        var error = Assert.Throws<DomainException>(() => type.Update("Unpaid", null, false, usesBalance: true, 0, true, 0));
+        Assert.Equal(nameof(LeaveType.DefaultDaysPerYear), error.Field);
+    }
+
     [Theory]
     [InlineData(0, 2026, 12, 20, false)]
     [InlineData(0, 2026, 12, 21, true)]

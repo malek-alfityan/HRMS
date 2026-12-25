@@ -6,6 +6,7 @@ using HRMS.Application.Employees;
 using HRMS.Application.Employees.Contracts;
 using HRMS.Application.Identity;
 using HRMS.Application.Identity.Contracts;
+using HRMS.Application.LeaveManagement;
 using HRMS.Application.Notifications;
 using HRMS.Application.Notifications.Contracts;
 using HRMS.Application.Organization;
@@ -14,6 +15,7 @@ using HRMS.Infrastructure.Attendance;
 using HRMS.Infrastructure.Audit;
 using HRMS.Infrastructure.Employees;
 using HRMS.Infrastructure.Identity;
+using HRMS.Infrastructure.LeaveManagement;
 using HRMS.Infrastructure.Notifications;
 using HRMS.Infrastructure.Organization;
 using HRMS.Infrastructure.Persistence;
@@ -85,6 +87,7 @@ public static class DependencyInjection
         services.AddScoped<IWorkSettingsService, WorkSettingsService>();
         services.AddScoped<IPublicHolidayService, PublicHolidayService>();
         services.AddScoped<IWorkCalendar, WorkCalendar>();
+        services.AddScoped<ILeaveTypeService, LeaveTypeService>();
         services.AddScoped<AuditingSaveChangesInterceptor>();
 
         services.AddDbContext<HrmsDbContext>((serviceProvider, options) => options

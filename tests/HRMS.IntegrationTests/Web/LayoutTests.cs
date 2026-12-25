@@ -17,7 +17,7 @@ public partial class LayoutTests(TestDatabase database) : WebTest
 {
     [Theory]
     [InlineData(Roles.SystemAdministrator, "User accounts", "Work settings")]
-    [InlineData(Roles.HRManager, "Employees", "Departments", "Positions", "Attendance", "Public holidays")]
+    [InlineData(Roles.HRManager, "Employees", "Departments", "Positions", "Attendance", "Leave types", "Public holidays")]
     [InlineData(Roles.HROfficer, "Employees", "Attendance")]
     [InlineData(Roles.DepartmentManager, "Employees", "Attendance")]
     [InlineData(Roles.Auditor, "Employees", "Attendance")]

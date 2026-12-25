@@ -1,0 +1,47 @@
+@model IReadOnlyList<HRMS.Application.LeaveManagement.LeaveTypeListItem>
+@{
+    ViewData["Title"] = "Leave types";
+}
+
+<div class="page-head">
+    <div>
+        <h1>Leave types</h1>
+        <p>@Model.Count @(Model.Count == 1 ? "type" : "types")</p>
+    </div>
+    <a class="btn btn-primary" asp-action="Create">Add leave type</a>
+</div>
+
+@if (Model.Count == 0)
+{
+    <p class="empty">No leave types have been added yet.</p>
+}
+else
+{
+    <div class="table-box">
+        <table class="table table-hover">
+            <thead>
+                <tr>
+                    <th scope="col">Name</th>
+                    <th scope="col">Paid</th>
+                    <th scope="col">Days per year</th>
+                    <th scope="col">Department limit</th>
+                    <th scope="col">Days in the past</th>
+                    <th scope="col">Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var type in Model)
+                {
+                    <tr>
+                        <td><a asp-action="Edit" asp-route-id="@type.Id">@type.Name</a></td>
+                        <td>@(type.IsPaid ? "Paid" : "Unpaid")</td>
+                        <td>@(type.UsesBalance ? type.DaysPerYear.ToString() : "No balance")</td>
+                        <td>@(type.CountsTowardDepartmentLimit ? "Counted" : "Not counted")</td>
+                        <td>@type.MaxPastDays</td>
+                        <td><span class="status @(type.IsActive ? "status-active" : "")">@(type.IsActive ? "Active" : "Inactive")</span></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

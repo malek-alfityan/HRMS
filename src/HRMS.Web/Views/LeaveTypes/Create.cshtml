@@ -1,0 +1,26 @@
+@model LeaveTypeFormViewModel
+@{
+    ViewData["Title"] = "Add leave type";
+}
+
+<a class="back-link" asp-action="Index">Back to leave types</a>
+<div class="page-head">
+    <h1>Add leave type</h1>
+</div>
+
+<form class="form-page" asp-action="Create" method="post">
+    <partial name="_FormErrors" />
+    <div class="card">
+        <div class="card-body row g-3">
+            <partial name="_Fields" />
+        </div>
+    </div>
+    <div class="form-actions">
+        <button type="submit" class="btn btn-primary">Add leave type</button>
+        <a class="btn btn-outline-secondary" asp-action="Index">Cancel</a>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

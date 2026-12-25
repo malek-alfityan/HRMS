@@ -213,6 +213,20 @@ public static class UserMessages
 
     public const string HolidayTooLong = "Up to 14 days can be added at once. Please check the dates.";
 
+    public const string LeaveTypeAdded = "The leave type has been added.";
+
+    public const string LeaveTypeSaved = "The leave type has been saved.";
+
+    public const string LeaveTypeDeleted = "The leave type has been deleted.";
+
+    public const string LeaveTypeNameInUse = "This name is already used by another leave type.";
+
+    public const string LeaveTypeBalanceFixed =
+        "This cannot be changed because the leave type already has balances or requests. You can make the type inactive and add a new one.";
+
+    public const string LeaveTypeInUse =
+        "This leave type cannot be deleted because it already has balances or requests. You can make it inactive instead.";
+
     public const string UnexpectedErrorTitle = "Something went wrong";
 
     public const string UnexpectedError =

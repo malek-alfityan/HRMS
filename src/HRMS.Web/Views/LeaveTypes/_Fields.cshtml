@@ -1,0 +1,56 @@
+@model LeaveTypeFormViewModel
+@* The fields that the add and edit forms share. *@
+@{
+    var isUsed = ViewData["IsUsed"] is true;
+}
+<div class="col-md-6">
+    <label asp-for="NameEn" class="form-label"></label>
+    <input asp-for="NameEn" class="form-control" />
+    <span asp-validation-for="NameEn" class="field-error"></span>
+</div>
+<div class="col-md-6">
+    <label asp-for="NameAr" class="form-label"></label> <span class="optional">(optional)</span>
+    <input asp-for="NameAr" class="form-control" dir="rtl" lang="ar" />
+    <span asp-validation-for="NameAr" class="field-error"></span>
+</div>
+<div class="col-12">
+    <div class="form-check">
+        <input asp-for="IsPaid" class="form-check-input" />
+        <label asp-for="IsPaid" class="form-check-label"></label>
+    </div>
+    <div class="form-check">
+        @if (isUsed)
+        {
+            @* The browser does not send a disabled box, so the hidden field keeps its value. *@
+            <input type="hidden" name="UsesBalance" value="@(Model.UsesBalance ? "true" : "false")" />
+            <input class="form-check-input" type="checkbox" id="UsesBalance" checked="@Model.UsesBalance" disabled aria-describedby="balance-help" />
+        }
+        else
+        {
+            <input asp-for="UsesBalance" class="form-check-input" />
+        }
+        <label asp-for="UsesBalance" class="form-check-label"></label>
+        @if (isUsed)
+        {
+            <div id="balance-help" class="form-text mt-0">This cannot be changed because the type already has balances or requests.</div>
+        }
+        <span asp-validation-for="UsesBalance" class="field-error d-block"></span>
+    </div>
+    <div class="form-check mb-0">
+        <input asp-for="CountsTowardDepartmentLimit" class="form-check-input" aria-describedby="limit-help" />
+        <label asp-for="CountsTowardDepartmentLimit" class="form-check-label"></label>
+        <div id="limit-help" class="form-text mt-0">The limit on how many people of one department can be on leave at the same time.</div>
+    </div>
+</div>
+<div class="col-md-6">
+    <label asp-for="DefaultDaysPerYear" class="form-label"></label>
+    <input asp-for="DefaultDaysPerYear" class="form-control" type="number" min="0" aria-describedby="days-help" />
+    <span asp-validation-for="DefaultDaysPerYear" class="field-error"></span>
+    <div id="days-help" class="form-text">Only for a type with a yearly balance. Balances already created do not change.</div>
+</div>
+<div class="col-md-6">
+    <label asp-for="MaxPastDays" class="form-label"></label>
+    <input asp-for="MaxPastDays" class="form-control" type="number" min="0" aria-describedby="past-help" />
+    <span asp-validation-for="MaxPastDays" class="field-error"></span>
+    <div id="past-help" class="form-text">How long ago the first day of a request may be. 0 means today or later.</div>
+</div>

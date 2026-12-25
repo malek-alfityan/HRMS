@@ -1,0 +1,40 @@
+@model LeaveTypeFormViewModel
+@{
+    ViewData["Title"] = "Edit leave type";
+}
+
+<a class="back-link" asp-action="Index">Back to leave types</a>
+<div class="page-head">
+    <h1>Edit leave type</h1>
+</div>
+
+<form class="form-page" asp-action="Edit" method="post">
+    <partial name="_ActionErrors" />
+    <input type="hidden" asp-for="RowVersion" />
+    <div class="card">
+        <div class="card-body row g-3">
+            <partial name="_Fields" />
+            <div class="col-md-6">
+                <label asp-for="IsActive" class="form-label"></label>
+                <select asp-for="IsActive" class="form-select" aria-describedby="status-help">
+                    <option value="true">Active</option>
+                    <option value="false">Inactive</option>
+                </select>
+                <span asp-validation-for="IsActive" class="field-error"></span>
+                <div id="status-help" class="form-text">An inactive type is not offered in new requests. Requests already submitted continue.</div>
+            </div>
+        </div>
+    </div>
+    <div class="form-actions">
+        <button type="submit" class="btn btn-primary">Save changes</button>
+        <a class="btn btn-outline-secondary" asp-action="Index">Cancel</a>
+        @if (ViewData["IsUsed"] is not true)
+        {
+            <a class="btn btn-link text-danger ms-sm-auto" asp-action="Delete" asp-route-id="@ViewContext.RouteData.Values["id"]">Delete leave type</a>
+        }
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

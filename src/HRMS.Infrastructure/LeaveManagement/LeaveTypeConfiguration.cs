@@ -15,6 +15,6 @@ internal sealed class LeaveTypeConfiguration : IEntityTypeConfiguration<LeaveTyp
 
         builder.HasIndex(t => t.NameEn).IsUnique().HasFilter(EntityTypeBuilderExtensions.NotDeletedFilter);
 
-        builder.HasAuditColumns().HasSoftDeleteColumns();
+        builder.HasAuditColumns().HasSoftDeleteColumns().HasRowVersion();
     }
 }

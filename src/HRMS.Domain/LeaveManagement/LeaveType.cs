@@ -10,6 +10,7 @@ public sealed class LeaveType : AuditableEntity, ISoftDeletable
 {
     public const int NameMaxLength = 100;
     public const int MaxDaysPerYear = 365;
+    public const int MaxAllowedPastDays = 30;
 
     // Used by EF Core when it loads a row; the parameter names match the properties.
     private LeaveType(
@@ -40,6 +41,7 @@ public sealed class LeaveType : AuditableEntity, ISoftDeletable
     /// <summary>Requests of this type are deducted from a yearly balance.</summary>
     public bool UsesBalance { get; private set; }
 
+    /// <summary>The yearly balance of a new employee; 0 when the type has no balance.</summary>
     public int DefaultDaysPerYear { get; private set; }
 
     /// <summary>Requests of this type count toward the department's maximum leave percent (annual and unpaid).</summary>
@@ -69,7 +71,7 @@ public sealed class LeaveType : AuditableEntity, ISoftDeletable
             Guard.Optional(nameAr, NameMaxLength, "Arabic name"),
             isPaid,
             usesBalance,
-            ValidDays(defaultDaysPerYear),
+            ValidDays(usesBalance, defaultDaysPerYear),
             countsTowardDepartmentLimit,
             ValidPastDays(maxPastDays));
 
@@ -86,7 +88,7 @@ public sealed class LeaveType : AuditableEntity, ISoftDeletable
         NameAr = Guard.Optional(nameAr, NameMaxLength, "Arabic name");
         IsPaid = isPaid;
         UsesBalance = usesBalance;
-        DefaultDaysPerYear = ValidDays(defaultDaysPerYear);
+        DefaultDaysPerYear = ValidDays(usesBalance, defaultDaysPerYear);
         CountsTowardDepartmentLimit = countsTowardDepartmentLimit;
         MaxPastDays = ValidPastDays(maxPastDays);
     }
@@ -98,13 +100,25 @@ public sealed class LeaveType : AuditableEntity, ISoftDeletable
     /// <summary>True when a request of this type may start on <paramref name="startDate"/>, seen from <paramref name="today"/>.</summary>
     public bool AllowsStartDate(DateOnly startDate, DateOnly today) => startDate >= today.AddDays(-MaxPastDays);
 
-    private static int ValidDays(int days) =>
-        days is >= 0 and <= MaxDaysPerYear
+    private static int ValidDays(bool usesBalance, int days)
+    {
+        if (days is < 0 or > MaxDaysPerYear)
+        {
+            throw new DomainException($"Days per year must be between 0 and {MaxDaysPerYear}.", nameof(DefaultDaysPerYear));
+        }
+
+        if (!usesBalance)
+        {
+            return 0; // There is nothing to deduct from, so a number here would only confuse.
+        }
+
+        return days > 0
             ? days
-            : throw new DomainException($"Days per year must be between 0 and {MaxDaysPerYear}.");
+            : throw new DomainException("Please enter the days per year for a type with a balance.", nameof(DefaultDaysPerYear));
+    }
 
     private static int ValidPastDays(int days) =>
-        days is >= 0 and <= 30
+        days is >= 0 and <= MaxAllowedPastDays
             ? days
-            : throw new DomainException("Past days must be between 0 and 30.");
+            : throw new DomainException($"Past days must be between 0 and {MaxAllowedPastDays}.", nameof(MaxPastDays));
 }
