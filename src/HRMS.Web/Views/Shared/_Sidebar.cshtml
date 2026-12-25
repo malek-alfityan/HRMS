@@ -11,7 +11,12 @@
 <div class="app-sidebar">
     <div class="sidebar-topbar">
         <img src="~/images/hrms-logo-light.png" asp-append-version="true" alt="HRMS" width="92" height="29" />
-        <button type="button" data-bs-toggle="offcanvas" data-bs-target="#sidebar" aria-controls="sidebar">Menu</button>
+        <button type="button" data-bs-toggle="offcanvas" data-bs-target="#sidebar" aria-controls="sidebar">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                <path d="M4 6h16M9 12h11M14 18h6" />
+            </svg>
+            <span class="visually-hidden">Menu</span>
+        </button>
     </div>
 
     <div id="sidebar" class="sidebar offcanvas-lg offcanvas-start" tabindex="-1" aria-label="Menu">

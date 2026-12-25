@@ -150,7 +150,8 @@ img.avatar { object-fit: cover; }
 .app-content:focus { outline: 0; }
 .app-sidebar { background: var(--hrms-sidebar); }
 .sidebar-topbar { display: flex; justify-content: space-between; align-items: center; min-height: 56px; padding: 0 .5rem 0 1rem; }
-.sidebar-topbar button { min-height: 44px; padding: 0 .75rem; border: 0; background: none; color: #fff; font-weight: 600; }
+.sidebar-topbar button { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0; border: 0; background: none; color: #fff; }
+.sidebar-topbar button:hover { color: #bfd0e4; }
 .sidebar { --bs-offcanvas-bg: var(--hrms-sidebar); --bs-offcanvas-width: 300px; display: flex; flex-direction: column; padding: 1.25rem .75rem; overflow-y: auto; }
 .sidebar-head { display: flex; justify-content: space-between; align-items: center; padding: .25rem .75rem 1.125rem; }
 .sidebar-group { padding: 1.125rem .75rem .5rem; color: #bfd0e4; font-size: .8125rem; }
@@ -165,7 +166,7 @@ img.avatar { object-fit: cover; }
 .app-sidebar :focus-visible { outline: 2px solid #fff; outline-offset: 2px; box-shadow: none; }
 
 /* The bell: in the top bar on small screens, above the page on large ones. */
-.bell { position: absolute; top: 6px; right: 5.5rem; }
+.bell { position: absolute; top: 6px; right: 3.75rem; }
 .bell-button { position: relative; display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border: 0; border-radius: .375rem; background: none; color: #fff; }
 .bell-button:hover, .bell-button.show { color: #bfd0e4; }
 .unread-count { position: absolute; top: 0; left: 24px; min-width: 1.25rem; padding: 0 .3rem; border-radius: 1rem; background: var(--hrms-danger); color: #fff; font-size: .75rem; font-weight: 700; line-height: 1.25rem; text-align: center; }
