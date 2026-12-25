@@ -136,6 +136,24 @@ public sealed class LeaveRequest : AuditableEntity
         WorkingDays = workingDays;
     }
 
+    /// <summary>
+    /// A public holiday inside approved leave was added or deleted. Zero is possible: the whole leave became holidays.
+    /// </summary>
+    public void CorrectWorkingDays(int workingDays)
+    {
+        if (Status != LeaveRequestStatus.Approved)
+        {
+            throw new DomainException("Only approved leave can be corrected.");
+        }
+
+        if (workingDays < 0 || workingDays > DaysInPeriod(StartDate, EndDate))
+        {
+            throw new DomainException("Working days cannot be more than the days in the period.");
+        }
+
+        WorkingDays = workingDays;
+    }
+
     /// <summary>The direct manager can no longer decide, for example because they left, so HR decides alone.</summary>
     public void SendToHr()
     {
@@ -235,9 +253,11 @@ public sealed class LeaveRequest : AuditableEntity
             throw new DomainException("The request must include at least one working day.");
         }
 
-        if (workingDays > endDate.DayNumber - startDate.DayNumber + 1)
+        if (workingDays > DaysInPeriod(startDate, endDate))
         {
             throw new DomainException("Working days cannot be more than the days in the period.");
         }
     }
+
+    private static int DaysInPeriod(DateOnly startDate, DateOnly endDate) => endDate.DayNumber - startDate.DayNumber + 1;
 }

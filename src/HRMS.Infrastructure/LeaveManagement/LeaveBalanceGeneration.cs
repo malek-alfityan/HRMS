@@ -12,9 +12,18 @@ namespace HRMS.Infrastructure.LeaveManagement;
 
 internal sealed class LeaveBalanceGeneration(HrmsDbContext db, CompanyClock clock) : ILeaveBalanceGeneration
 {
-    public async Task<LeaveBalancePlan> PlanAsync(CancellationToken cancellationToken = default)
+    private const int NextYearOpensInMonth = 12;
+
+    public IReadOnlyList<int> Years =>
+        clock.Today is { Month: >= NextYearOpensInMonth, Year: var year } ? [year, year + 1] : [clock.Today.Year];
+
+    public async Task<LeaveBalancePlan> PlanAsync(int year, CancellationToken cancellationToken = default)
     {
-        var year = clock.Today.Year;
+        if (!Years.Contains(year))
+        {
+            throw new ArgumentOutOfRangeException(nameof(year));
+        }
+
         var yearEnd = new DateOnly(year, 12, 31);
 
         var types = await db.LeaveTypes.AsNoTracking()
@@ -45,24 +54,31 @@ internal sealed class LeaveBalanceGeneration(HrmsDbContext db, CompanyClock cloc
             {
                 var days = type.EntitledDays(year, employee.HireDate, isOnProbation);
                 var current = balances.GetValueOrDefault((employee.Id, type.Id, year));
-                decimal carriedOver;
+                var lastYear = balances.GetValueOrDefault((employee.Id, type.Id, year - 1));
 
-                if (current is null)
+                // Until the old year is over, its unused days can still change.
+                var carriedOver = type.CarriesOver && lastYear is not null && year <= clock.Today.Year
+                    ? lastYear.UnusedEntitledDays
+                    : current?.CarriedOverDays ?? 0;
+
+                if (current is not null)
                 {
-                    var lastYear = balances.GetValueOrDefault((employee.Id, type.Id, year - 1));
-                    carriedOver = type.CarriesOver ? lastYear?.UnusedEntitledDays ?? 0 : 0;
-                }
-                else if (current.IsLimitedByProbation && !isOnProbation && days > current.EntitledDays)
-                {
-                    carriedOver = current.CarriedOverDays;
-                }
-                else
-                {
-                    continue; // This balance is complete.
+                    if (!current.IsLimitedByProbation || isOnProbation || days < current.EntitledDays)
+                    {
+                        days = current.EntitledDays; // Only the end of probation adds days to an existing balance.
+                    }
+
+                    carriedOver = current.CarriedOverAfter(carriedOver);
+
+                    if (days == current.EntitledDays && carriedOver == current.CarriedOverDays)
+                    {
+                        continue; // Nothing to do for this balance.
+                    }
                 }
 
                 changes.Add(new LeaveBalanceChange(
-                    employee.Id, employee.EmployeeNumber, employee.Name, type.Id, type.NameEn, days, carriedOver, current?.EntitledDays,
+                    employee.Id, employee.EmployeeNumber, employee.Name, type.Id, type.NameEn, days, carriedOver,
+                    current?.EntitledDays, current?.CarriedOverDays,
                     isOnProbation && days < type.EntitledDays(year, employee.HireDate, isOnProbation: false)));
             }
         }
@@ -70,34 +86,39 @@ internal sealed class LeaveBalanceGeneration(HrmsDbContext db, CompanyClock cloc
         return new LeaveBalancePlan(year, changes);
     }
 
-    public async Task GenerateAsync(string checksum, CancellationToken cancellationToken = default)
+    public async Task GenerateAsync(int year, string checksum, CancellationToken cancellationToken = default)
     {
         await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
 
         // A second run at the same moment waits here. It then finds the balances of the first one, so its plan has changed.
         await db.Database.ExecuteSqlAsync($"SELECT Id FROM LeaveTypes WITH (UPDLOCK, HOLDLOCK)", cancellationToken);
 
-        var plan = await PlanAsync(cancellationToken);
+        var plan = await PlanAsync(year, cancellationToken);
         if (plan.Checksum != checksum)
         {
             throw new DomainException(UserMessages.LeaveBalancesChanged);
         }
 
-        var limited = await db.LeaveBalances
-            .Where(b => b.Year == plan.Year && b.IsLimitedByProbation)
+        var existing = await db.LeaveBalances
+            .Where(b => b.Year == plan.Year)
             .ToDictionaryAsync(b => (b.EmployeeId, b.LeaveTypeId), cancellationToken);
 
         foreach (var change in plan.Changes)
         {
-            if (change.DaysBefore is null)
+            if (change.IsNew)
             {
                 db.LeaveBalances.Add(LeaveBalance.Create(
                     change.EmployeeId, change.LeaveTypeId, plan.Year, change.EntitledDays, change.CarriedOverDays, change.IsLimitedByProbation));
+                continue;
             }
-            else
+
+            var balance = existing[(change.EmployeeId, change.LeaveTypeId)];
+            if (change.EntitledDays != balance.EntitledDays)
             {
-                limited[(change.EmployeeId, change.LeaveTypeId)].CompleteAfterProbation(change.EntitledDays);
+                balance.CompleteAfterProbation(change.EntitledDays);
             }
+
+            balance.SetCarriedOver(change.CarriedOverDays);
         }
 
         await db.SaveChangesAsync(cancellationToken);

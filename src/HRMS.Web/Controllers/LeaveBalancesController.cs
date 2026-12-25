@@ -28,19 +28,36 @@ public class LeaveBalancesController(
 
     /// <summary>The summary. Nothing is saved until the user confirms it.</summary>
     [HttpGet]
-    public async Task<IActionResult> Generate(CancellationToken cancellationToken) =>
-        View(await generation.PlanAsync(cancellationToken));
+    public Task<IActionResult> Generate(int? year, CancellationToken cancellationToken) =>
+        SummaryAsync(year ?? generation.Years[0], cancellationToken);
 
     [HttpPost]
-    public async Task<IActionResult> Generate(string checksum)
+    public async Task<IActionResult> Generate(int? year, string checksum)
     {
-        if (!await TryRunAsync(() => generation.GenerateAsync(checksum)))
+        var chosenYear = year ?? generation.Years[0];
+        if (!generation.Years.Contains(chosenYear))
+        {
+            return NotFound();
+        }
+
+        if (!await TryRunAsync(() => generation.GenerateAsync(chosenYear, checksum)))
         {
             ModelState.Remove(nameof(checksum)); // The page must send the checksum of the new summary, not the old one.
-            return View(await generation.PlanAsync(HttpContext.RequestAborted));
+            return await SummaryAsync(chosenYear, HttpContext.RequestAborted);
         }
 
         TempData["Success"] = UserMessages.LeaveBalancesGenerated;
-        return RedirectToAction(nameof(Index));
+        return RedirectToAction(nameof(Index), new { year = chosenYear == generation.Years[0] ? null : year });
+    }
+
+    private async Task<IActionResult> SummaryAsync(int year, CancellationToken cancellationToken)
+    {
+        if (!generation.Years.Contains(year))
+        {
+            return NotFound();
+        }
+
+        return View(nameof(Generate), new LeaveBalanceGenerationViewModel(
+            await generation.PlanAsync(year, cancellationToken), generation.Years));
     }
 }

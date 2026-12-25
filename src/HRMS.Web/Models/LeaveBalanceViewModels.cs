@@ -8,3 +8,6 @@ public sealed record LeaveBalanceListViewModel(
 
 /// <summary>The card on My profile.</summary>
 public sealed record OwnLeaveBalancesViewModel(int Year, IReadOnlyList<OwnLeaveBalance> Balances);
+
+/// <param name="Years">The years to choose from. There is more than one only at the end of a year.</param>
+public sealed record LeaveBalanceGenerationViewModel(LeaveBalancePlan Plan, IReadOnlyList<int> Years);

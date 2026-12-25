@@ -1,15 +1,16 @@
-@using HRMS.Application.LeaveManagement
-@model LeaveBalancePlan
+@model LeaveBalanceGenerationViewModel
 @{
     ViewData["Title"] = "Generate leave balances";
-    var types = Model.Changes.Select(change => change.LeaveType).Distinct().Order().ToList();
-    var employees = Model.Changes.GroupBy(change => change.EmployeeId).ToList();
+    var plan = Model.Plan;
+    var isNextYear = plan.Year != Model.Years[0];
+    var types = plan.Changes.Select(change => change.LeaveType).Distinct().Order().ToList();
+    var employees = plan.Changes.GroupBy(change => change.EmployeeId).ToList();
 }
 
 <a class="back-link" asp-action="Index">Back to leave balances</a>
 <div class="page-head">
     <div>
-        <h1>Generate balances for @Model.Year</h1>
+        <h1>Generate balances for @plan.Year</h1>
         @if (employees.Count > 0)
         {
             <p>@employees.Count @(employees.Count == 1 ? "employee" : "employees")</p>
@@ -19,13 +20,30 @@
 
 <partial name="_FormErrors" />
 
+@if (Model.Years.Count > 1)
+{
+    <form class="filters" method="get" asp-action="Generate">
+        <select class="form-select" name="year" aria-label="Year">
+            @foreach (var year in Model.Years)
+            {
+                <option value="@year" selected="@(year == plan.Year)">@year</option>
+            }
+        </select>
+        <button type="submit" class="btn btn-outline-secondary">Show</button>
+    </form>
+}
+@if (isNextYear)
+{
+    <p>Days carried over from @(plan.Year - 1) are not included yet. Generate the balances of @plan.Year again in January to add them.</p>
+}
+
 @if (employees.Count == 0)
 {
-    <p class="empty">All leave balances for @Model.Year are up to date.</p>
+    <p class="empty">All leave balances for @plan.Year are up to date.</p>
 }
 else
 {
-    <p>Nothing is saved until you confirm. Balances that already exist and are complete do not change.</p>
+    <p>Nothing is saved until you confirm. Balances that are already complete do not change.</p>
     <div class="table-box">
         <table class="table">
             <thead>
@@ -54,9 +72,9 @@ else
                                     {
                                         <div class="form-text mt-0">Includes @change.CarriedOverDays.ToDaysText() carried over</div>
                                     }
-                                    @if (change.DaysBefore is { } before)
+                                    @if (change.DaysBefore + change.CarriedOverBefore is { } before)
                                     {
-                                        <div class="form-text mt-0">Was @((before + change.CarriedOverDays).ToDaysText()) during probation</div>
+                                        <div class="form-text mt-0">Was @before.ToDaysText()@(change.EntitledDays == change.DaysBefore ? "" : " during probation")</div>
                                     }
                                     else if (change.IsLimitedByProbation)
                                     {
@@ -75,7 +93,8 @@ else
         </table>
     </div>
     <form asp-action="Generate" method="post">
-        <input type="hidden" name="checksum" value="@Model.Checksum" />
+        <input type="hidden" name="year" value="@plan.Year" />
+        <input type="hidden" name="checksum" value="@plan.Checksum" />
         <div class="form-actions">
             <button type="submit" class="btn btn-primary">Confirm and save</button>
             <a class="btn btn-outline-secondary" asp-action="Index">Cancel</a>

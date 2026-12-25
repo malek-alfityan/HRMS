@@ -10,6 +10,7 @@ using HRMS.Infrastructure.LeaveManagement;
 using HRMS.Infrastructure.Notifications;
 using HRMS.Infrastructure.Persistence;
 using HRMS.Infrastructure.UserAccounts;
+using HRMS.Web.Models;
 
 using Microsoft.EntityFrameworkCore;
 
@@ -37,7 +38,10 @@ public class MyLeaveRequestsTests(TestDatabase database)
         var request = await SingleAsync();
         Assert.Equal((LeaveRequestStatus.PendingHr, 6), (request.Status, request.WorkingDays)); // There is no manager.
         var choice = await ChoiceAsync(type);
-        Assert.Equal((8m, 6), (choice.AvailableDays, choice.PendingDays));
+        var thisYear = choice.Years[1];
+        Assert.Equal((8m, 6), (thisYear.AvailableDays, thisYear.PendingDays));
+        Assert.Equal($"8 days available in {thisYear.Year}, after 6 in pending requests.", choice.ToBalanceText(thisYear.Year));
+        Assert.Equal($"Your balance for {thisYear.Year + 1} is not available yet.", choice.ToBalanceText(thisYear.Year + 1));
     }
 
     [DatabaseFact]

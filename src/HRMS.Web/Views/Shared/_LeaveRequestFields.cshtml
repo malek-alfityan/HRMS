@@ -1,20 +1,27 @@
 @using HRMS.Application.LeaveManagement
 @model LeaveRequestFormViewModel
+@inject HRMS.Application.Common.CompanyClock Clock
 @* The request form, the same on the home page and on the edit page. *@
 @{
     var choices = (IReadOnlyList<LeaveChoice>)ViewData["Choices"]!;
     var chosen = choices.FirstOrDefault(choice => choice.LeaveTypeId == Model.LeaveTypeId) ?? choices.FirstOrDefault();
+
+    // Every year has its own balance, so the text follows the first day of the leave.
+    var thisYear = Clock.Today.Year;
+    int[] years = [thisYear - 1, thisYear, thisYear + 1];
+    string Balances(LeaveChoice choice) =>
+        System.Text.Json.JsonSerializer.Serialize(years.ToDictionary(year => year, year => choice.ToBalanceText(year)));
 }
 <div class="col-md-6">
     <label asp-for="LeaveTypeId" class="form-label"></label>
     <select asp-for="LeaveTypeId" class="form-select" aria-describedby="balance-text">
         @foreach (var choice in choices)
         {
-            <option value="@choice.LeaveTypeId" data-balance="@choice.ToBalanceText()">@choice.Name</option>
+            <option value="@choice.LeaveTypeId" data-balances="@Balances(choice)">@choice.Name</option>
         }
     </select>
     <span asp-validation-for="LeaveTypeId" class="field-error"></span>
-    <div id="balance-text" class="form-text">@chosen?.ToBalanceText()</div>
+    <div id="balance-text" class="form-text" data-year="@thisYear">@chosen?.ToBalanceText(Model.StartDate?.Year ?? thisYear)</div>
 </div>
 <div class="col-md-6">
     <label asp-for="Reason" class="form-label"></label> <span class="optional">(optional)</span>

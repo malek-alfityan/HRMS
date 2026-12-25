@@ -97,6 +97,7 @@ public static class DependencyInjection
         services.AddScoped<LeaveServiceEnd>();
         services.AddScoped<ILeaveAtServiceEnd>(provider => provider.GetRequiredService<LeaveServiceEnd>());
         services.AddScoped<IEmployeeChangeHandler, LeaveAfterEmployeeChange>();
+        services.AddScoped<IHolidayChangeHandler, LeaveAfterHolidayChange>();
         services.AddScoped<ILeaveApprovals, LeaveApprovals>();
         services.AddScoped<IMyLeaveRequests, MyLeaveRequests>();
         services.AddScoped<ILeaveBalanceGeneration, LeaveBalanceGeneration>();

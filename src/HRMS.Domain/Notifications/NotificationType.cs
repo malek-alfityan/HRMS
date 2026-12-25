@@ -6,4 +6,5 @@ public enum NotificationType
     LeaveRequestDecided = 2,
     MissingCheckOut = 3,
     ContractEnding = 4,
+    LeaveDaysChanged = 5,
 }

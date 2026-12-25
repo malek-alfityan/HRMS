@@ -26,6 +26,15 @@ internal sealed class LeaveNotifications(LeaveApprovers approvers, IEmployeeSumm
         await AddWaitingAsync(request, alreadyTold: [], cancellationToken);
     }
 
+    /// <summary>Tells the employee that approved leave now counts more or fewer days.</summary>
+    public async Task AddDaysChangedAsync(LeaveRequest request, string messageKey, CancellationToken cancellationToken)
+    {
+        if ((await employees.GetContactsAsync(request.EmployeeId, cancellationToken)).UserId is { } userId)
+        {
+            Add(request, userId, NotificationType.LeaveDaysChanged, employeeName: null, messageKey);
+        }
+    }
+
     /// <summary>Tells the people who can decide now, except those who knew about the request before.</summary>
     public async Task AddWaitingAsync(
         LeaveRequest request, IReadOnlyCollection<string> alreadyTold, CancellationToken cancellationToken)

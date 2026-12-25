@@ -1,4 +1,5 @@
 using HRMS.Application.Attendance;
+using HRMS.Application.Attendance.Contracts;
 using HRMS.Application.Common;
 using HRMS.Domain.Attendance;
 using HRMS.Domain.Common;
@@ -8,7 +9,8 @@ using Microsoft.EntityFrameworkCore;
 
 namespace HRMS.Infrastructure.Attendance;
 
-internal sealed class PublicHolidayService(HrmsDbContext db, CompanyClock clock) : IPublicHolidayService
+internal sealed class PublicHolidayService(HrmsDbContext db, IEnumerable<IHolidayChangeHandler> handlers, CompanyClock clock)
+    : IPublicHolidayService
 {
     public async Task<IReadOnlyList<HolidayItem>> ListAsync(int year, CancellationToken cancellationToken = default) =>
         await db.PublicHolidays
@@ -43,12 +45,10 @@ internal sealed class PublicHolidayService(HrmsDbContext db, CompanyClock clock)
             throw new DomainException(UserMessages.HolidayDateInUse, nameof(HolidayInput.From));
         }
 
-        for (var date = from; date <= to; date = date.AddDays(1))
-        {
-            db.PublicHolidays.Add(PublicHoliday.Create(date, input.NameEn, input.NameAr));
-        }
+        IReadOnlyList<DateOnly> days = [.. Enumerable.Range(0, to.DayNumber - from.DayNumber + 1).Select(from.AddDays)];
+        db.PublicHolidays.AddRange(days.Select(day => PublicHoliday.Create(day, input.NameEn, input.NameAr)));
 
-        await db.SaveChangesAsync(cancellationToken);
+        await SaveAsync(handler => handler.HolidaysAddedAsync(days, cancellationToken), cancellationToken);
     }
 
     public async Task<bool> RenameAsync(int id, string nameEn, string? nameAr, CancellationToken cancellationToken = default)
@@ -73,8 +73,23 @@ internal sealed class PublicHolidayService(HrmsDbContext db, CompanyClock clock)
         }
 
         db.PublicHolidays.Remove(holiday);
-        await db.SaveChangesAsync(cancellationToken);
+        await SaveAsync(handler => handler.HolidayDeletedAsync(holiday.Date, cancellationToken), cancellationToken);
         return true;
+    }
+
+    /// <summary>The holidays and what follows from them in the other modules, all or nothing.</summary>
+    private async Task SaveAsync(Func<IHolidayChangeHandler, Task> handle, CancellationToken cancellationToken)
+    {
+        await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
+        await db.SaveChangesAsync(cancellationToken); // The handlers count the working days with the new calendar.
+
+        foreach (var handler in handlers)
+        {
+            await handle(handler);
+        }
+
+        await db.SaveChangesAsync(cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
     }
 
     private void EnsurePeriodIsValid(DateOnly from, DateOnly to)

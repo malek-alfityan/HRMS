@@ -14,6 +14,12 @@ public static class NotificationKeys
 
     public const string OwnLeaveRejected = "Leave.OwnRejected";
 
+    /// <summary>For the employee: a holiday was added inside their approved leave, so it costs fewer days.</summary>
+    public const string OwnLeaveHolidayAdded = "Leave.OwnHolidayAdded";
+
+    /// <summary>For the employee: that holiday was deleted, so the day counts as leave again.</summary>
+    public const string OwnLeaveHolidayDeleted = "Leave.OwnHolidayDeleted";
+
     /// <summary>For the employee who forgot.</summary>
     public const string OwnMissingCheckOut = "Attendance.OwnMissingCheckOut";
 }

@@ -200,4 +200,18 @@ public class LeaveRequestTests
 
         Assert.Equal((Start, Start, 1), (request.StartDate, request.EndDate, request.WorkingDays));
     }
+
+    [Fact]
+    public void CorrectWorkingDays_WorksOnlyOnApprovedLeave_AndCanReachZero()
+    {
+        var request = NewRequest(hasDirectManager: false);
+        Assert.Throws<DomainException>(() => request.CorrectWorkingDays(1));
+        request.ApproveByHr(HrOfficer, null, Now);
+
+        request.CorrectWorkingDays(0);
+
+        Assert.Equal((LeaveRequestStatus.Approved, 0), (request.Status, request.WorkingDays));
+        Assert.Throws<DomainException>(() => request.CorrectWorkingDays(-1));
+        Assert.Throws<DomainException>(() => request.CorrectWorkingDays(100));
+    }
 }

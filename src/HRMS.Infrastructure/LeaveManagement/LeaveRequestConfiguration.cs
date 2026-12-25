@@ -14,7 +14,7 @@ internal sealed class LeaveRequestConfiguration : IEntityTypeConfiguration<Leave
         builder.ToTable("LeaveRequests", t =>
         {
             t.HasCheckConstraint("CK_LeaveRequests_Dates", "[EndDate] >= [StartDate]");
-            t.HasCheckConstraint("CK_LeaveRequests_WorkingDays", "[WorkingDays] >= 1");
+            t.HasCheckConstraint("CK_LeaveRequests_WorkingDays", "[WorkingDays] >= 0");
         });
 
         builder.Property(r => r.Status).AsText();

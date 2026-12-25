@@ -204,6 +204,9 @@ public static class UserMessages
 
     public const string HolidayDeleted = "The public holiday has been deleted.";
 
+    public static string HolidayDeleteNeedsBalance(string employeeName) =>
+        $"This public holiday cannot be deleted because it is part of an approved leave of {employeeName}, and the remaining balance does not cover the day.";
+
     public const string HolidayDateInUse =
         "One or more of these dates is already a public holiday. Please review the list and choose other dates.";
 

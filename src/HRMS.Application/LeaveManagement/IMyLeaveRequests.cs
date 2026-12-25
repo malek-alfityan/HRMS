@@ -6,10 +6,14 @@ namespace HRMS.Application.LeaveManagement;
 /// <summary>What the employee types in the request form.</summary>
 public sealed record LeaveRequestInput(int LeaveTypeId, DateOnly StartDate, DateOnly EndDate, string? Reason);
 
-/// <summary>A leave type in the request form, with the employee's balance for this year.</summary>
+/// <summary>What the employee can request in one year.</summary>
 /// <param name="AvailableDays">What can still be requested: the days left without the days in pending requests. Null when there is no balance yet.</param>
 /// <param name="PendingDays">Days in requests that wait for an answer.</param>
-public sealed record LeaveChoice(int LeaveTypeId, string Name, bool UsesBalance, decimal? AvailableDays, int PendingDays);
+public sealed record LeaveYear(int Year, decimal? AvailableDays, int PendingDays);
+
+/// <summary>A leave type in the request form.</summary>
+/// <param name="Years">Every year that a request can be in: last year, this year and the next one. Empty for a type without a balance.</param>
+public sealed record LeaveChoice(int LeaveTypeId, string Name, bool UsesBalance, IReadOnlyList<LeaveYear> Years);
 
 public sealed record LeaveRequestItem(
     int Id, string LeaveType, DateOnly StartDate, DateOnly EndDate, int WorkingDays, LeaveRequestStatus Status);

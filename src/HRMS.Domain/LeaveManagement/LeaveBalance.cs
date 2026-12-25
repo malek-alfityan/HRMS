@@ -74,6 +74,16 @@ public sealed class LeaveBalance : AuditableEntity
         IsLimitedByProbation = false;
     }
 
+    /// <summary>
+    /// Sets the days left over from last year when they became known or changed: balances are made in December, before
+    /// last year is over. Days that were already used stay covered.
+    /// </summary>
+    public void SetCarriedOver(decimal days) => CarriedOverDays = CarriedOverAfter(days);
+
+    /// <summary>What <see cref="SetCarriedOver"/> would save, for the summary before it.</summary>
+    public decimal CarriedOverAfter(decimal days) =>
+        Math.Max(NotNegative(days, "Carried over days"), UsedDays - EntitledDays);
+
     /// <summary>Deducts approved leave days. Called in the same transaction as the HR approval.</summary>
     public void Deduct(decimal days)
     {

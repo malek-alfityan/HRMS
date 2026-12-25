@@ -26,28 +26,31 @@ internal sealed class MyLeaveRequests(
             return [];
         }
 
-        var year = clock.Today.Year;
+        var thisYear = clock.Today.Year;
+        int[] years = [thisYear - 1, thisYear, thisYear + 1];
         var requests = db.LeaveRequests.Where(r => r.EmployeeId == employeeId);
-        var pending = requests.Where(r =>
-            r.Id != requestId && r.StartDate.Year == year && LeaveRequestRules.PendingStatuses.Contains(r.Status));
 
         var types = await db.LeaveTypes
             .Where(t => t.IsActive || requests.Any(r => r.Id == requestId && r.LeaveTypeId == t.Id))
             .OrderBy(t => t.NameEn)
-            .Select(t => new
-            {
-                t.Id,
-                t.NameEn,
-                t.UsesBalance,
-                DaysLeft = db.LeaveBalances
-                    .Where(b => b.EmployeeId == employeeId && b.LeaveTypeId == t.Id && b.Year == year)
-                    .Select(b => (decimal?)(b.EntitledDays + b.CarriedOverDays - b.UsedDays))
-                    .SingleOrDefault(),
-                PendingDays = pending.Where(r => r.LeaveTypeId == t.Id).Sum(r => r.WorkingDays),
-            })
+            .Select(t => new { t.Id, t.NameEn, t.UsesBalance })
             .ToListAsync(cancellationToken);
+        var daysLeft = await db.LeaveBalances.AsNoTracking()
+            .Where(b => b.EmployeeId == employeeId && years.Contains(b.Year))
+            .ToDictionaryAsync(b => (b.LeaveTypeId, b.Year), b => b.RemainingDays, cancellationToken);
+        var pending = await requests
+            .Where(r => r.Id != requestId && LeaveRequestRules.PendingStatuses.Contains(r.Status))
+            .GroupBy(r => new { r.LeaveTypeId, r.StartDate.Year })
+            .Select(group => new { group.Key, Days = group.Sum(r => r.WorkingDays) })
+            .ToDictionaryAsync(group => (group.Key.LeaveTypeId, group.Key.Year), group => group.Days, cancellationToken);
 
-        return [.. types.Select(t => new LeaveChoice(t.Id, t.NameEn, t.UsesBalance, t.DaysLeft - t.PendingDays, t.PendingDays))];
+        return [.. types.Select(t => new LeaveChoice(t.Id, t.NameEn, t.UsesBalance, t.UsesBalance ? [.. years.Select(y => YearOf(t.Id, y))] : []))];
+
+        LeaveYear YearOf(int typeId, int year)
+        {
+            var pendingDays = pending.GetValueOrDefault((typeId, year));
+            return new LeaveYear(year, daysLeft.TryGetValue((typeId, year), out var left) ? left - pendingDays : null, pendingDays);
+        }
     }
 
     public async Task<PagedList<LeaveRequestItem>> ListAsync(

@@ -16,6 +16,10 @@ public static class NotificationText
             $"{item.EmployeeName} requested leave for {Period(item)}. It is waiting for your decision.",
         NotificationKeys.OwnLeaveApproved => $"Your leave for {Period(item)} has been approved.",
         NotificationKeys.OwnLeaveRejected => $"Your leave request for {Period(item)} has been rejected.",
+        NotificationKeys.OwnLeaveHolidayAdded =>
+            $"A public holiday was added during your leave for {Period(item)}. It does not count as leave.",
+        NotificationKeys.OwnLeaveHolidayDeleted =>
+            $"A public holiday during your leave for {Period(item)} was removed. The day counts as leave again.",
         _ => throw new InvalidOperationException($"There is no text for the notification '{item.MessageKey}'."),
     };
 

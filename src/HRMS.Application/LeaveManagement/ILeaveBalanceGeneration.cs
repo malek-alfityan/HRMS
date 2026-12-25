@@ -3,9 +3,10 @@ using System.Text.Json;
 
 namespace HRMS.Application.LeaveManagement;
 
-/// <summary>One balance that will be added, or completed after probation.</summary>
+/// <summary>One balance that will be added, completed after probation, or given its carried over days.</summary>
 /// <param name="EntitledDays">The days of the year when this is saved, without the carried over days.</param>
-/// <param name="DaysBefore">Null for a new balance; otherwise the days the employee had during probation.</param>
+/// <param name="DaysBefore">The entitled days as they are now; null for a new balance.</param>
+/// <param name="CarriedOverBefore">The carried over days as they are now; null for a new balance.</param>
 public sealed record LeaveBalanceChange(
     int EmployeeId,
     string EmployeeNumber,
@@ -15,7 +16,11 @@ public sealed record LeaveBalanceChange(
     decimal EntitledDays,
     decimal CarriedOverDays,
     decimal? DaysBefore,
-    bool IsLimitedByProbation);
+    decimal? CarriedOverBefore,
+    bool IsLimitedByProbation)
+{
+    public bool IsNew => DaysBefore is null;
+}
 
 /// <summary>What generating the balances of a year will do. Nothing is saved yet.</summary>
 public sealed record LeaveBalancePlan(int Year, IReadOnlyList<LeaveBalanceChange> Changes)
@@ -25,14 +30,20 @@ public sealed record LeaveBalancePlan(int Year, IReadOnlyList<LeaveBalanceChange
 }
 
 /// <summary>
-/// The balances of the current year (UC-22), for active employees and employees on probation.
-/// It can run again at any time: it adds what is missing and never changes a complete balance.
+/// The balances of a year (UC-22), for active employees and employees on probation.
+/// It can run again at any time: it adds what is missing and corrects the carried over days. The balances of the next
+/// year can be made from December, so people can request leave for January. They get the carried over days when it
+/// runs again in the new year, because only then the unused days of the old year are final.
 /// </summary>
 public interface ILeaveBalanceGeneration
 {
-    Task<LeaveBalancePlan> PlanAsync(CancellationToken cancellationToken = default);
+    /// <summary>The years that can be generated now, this year first.</summary>
+    IReadOnlyList<int> Years { get; }
+
+    /// <param name="year">One of <see cref="Years"/>.</param>
+    Task<LeaveBalancePlan> PlanAsync(int year, CancellationToken cancellationToken = default);
 
     /// <summary>Saves the plan the user confirmed, all or nothing.</summary>
     /// <param name="checksum">Of the plan the user saw. When the data changed since then, nothing is saved.</param>
-    Task GenerateAsync(string checksum, CancellationToken cancellationToken = default);
+    Task GenerateAsync(int year, string checksum, CancellationToken cancellationToken = default);
 }

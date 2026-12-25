@@ -30,15 +30,18 @@ public static partial class DisplayText
         return $"{first.ToString(format, CultureInfo.InvariantCulture)} to {last.ToShortText()}";
     }
 
-    /// <summary>What the employee can still request, under the leave type.</summary>
-    public static string ToBalanceText(this LeaveChoice choice) => choice switch
-    {
-        { UsesBalance: false } => "This type has no yearly balance.",
-        { AvailableDays: null } => "Your balance for this year is not available yet.",
-        { PendingDays: > 0 } =>
-            $"{choice.AvailableDays.Value.ToDaysText()} days available this year, after {choice.PendingDays} in pending requests.",
-        _ => $"{choice.AvailableDays.Value.ToDaysText()} days available this year.",
-    };
+    /// <summary>What the employee can still request in a year, under the leave type.</summary>
+    public static string ToBalanceText(this LeaveChoice choice, int year) =>
+        !choice.UsesBalance
+            ? "This type has no yearly balance."
+            : choice.Years.FirstOrDefault(y => y.Year == year) switch
+            {
+                null => string.Empty,
+                { AvailableDays: null } => $"Your balance for {year} is not available yet.",
+                { PendingDays: > 0 } y =>
+                    $"{y.AvailableDays.Value.ToDaysText()} days available in {year}, after {y.PendingDays} in pending requests.",
+                { } y => $"{y.AvailableDays.Value.ToDaysText()} days available in {year}.",
+            };
 
     /// <summary>For example 24 Dec 2026, 10:15.</summary>
     public static string ToText(this DateTime time) => time.ToString("d MMM yyyy, HH:mm", CultureInfo.InvariantCulture);

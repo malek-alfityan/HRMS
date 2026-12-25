@@ -622,7 +622,7 @@ namespace HRMS.Infrastructure.Persistence.Migrations
                         {
                             t.HasCheckConstraint("CK_LeaveRequests_Dates", "[EndDate] >= [StartDate]");
 
-                            t.HasCheckConstraint("CK_LeaveRequests_WorkingDays", "[WorkingDays] >= 1");
+                            t.HasCheckConstraint("CK_LeaveRequests_WorkingDays", "[WorkingDays] >= 0");
                         });
                 });
 
