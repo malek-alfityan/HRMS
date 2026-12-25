@@ -162,7 +162,7 @@ public static class UserMessages
         "This account can be linked to another record only after the service of its current employee has ended.";
 
     public const string OwnAccountChange =
-        "You cannot manage your own account here. To change your password, use Change password in the menu.";
+        "You cannot manage your own account here. To change your password, use Change password on My profile, or in the menu if you have no profile.";
 
     public const string LastAdministrator = "The system needs at least one active System Administrator.";
 
