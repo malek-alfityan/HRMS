@@ -70,6 +70,10 @@ public sealed class Department : AuditableEntity, ISoftDeletable
         MaxLeavePercent = ValidLeavePercent(maxLeavePercent);
     }
 
+    /// <summary>How many people may be on leave on the same day. Rounded up, so a small department can always send one person.</summary>
+    public int MaxPeopleOnLeave(int employeeCount) =>
+        Math.Max(1, (int)Math.Ceiling(employeeCount * MaxLeavePercent / 100m));
+
     public void AssignManager(int employeeId) =>
         ManagerEmployeeId = Guard.ValidId(employeeId, "Manager");
 

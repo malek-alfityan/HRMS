@@ -1,0 +1,33 @@
+@using HRMS.Application.LeaveManagement
+@model LeaveRequestFormViewModel
+@* The request form, the same on the home page and on the edit page. *@
+@{
+    var choices = (IReadOnlyList<LeaveChoice>)ViewData["Choices"]!;
+    var chosen = choices.FirstOrDefault(choice => choice.LeaveTypeId == Model.LeaveTypeId) ?? choices.FirstOrDefault();
+}
+<div class="col-md-6">
+    <label asp-for="LeaveTypeId" class="form-label"></label>
+    <select asp-for="LeaveTypeId" class="form-select" aria-describedby="balance-text">
+        @foreach (var choice in choices)
+        {
+            <option value="@choice.LeaveTypeId" data-balance="@choice.ToBalanceText()">@choice.Name</option>
+        }
+    </select>
+    <span asp-validation-for="LeaveTypeId" class="field-error"></span>
+    <div id="balance-text" class="form-text">@chosen?.ToBalanceText()</div>
+</div>
+<div class="col-md-6">
+    <label asp-for="Reason" class="form-label"></label> <span class="optional">(optional)</span>
+    <input asp-for="Reason" class="form-control" dir="auto" autocomplete="off" />
+    <span asp-validation-for="Reason" class="field-error"></span>
+</div>
+<div class="col-md-6">
+    <label asp-for="StartDate" class="form-label"></label>
+    <input asp-for="StartDate" class="form-control" type="date" asp-format="{0:yyyy-MM-dd}" />
+    <span asp-validation-for="StartDate" class="field-error"></span>
+</div>
+<div class="col-md-6">
+    <label asp-for="EndDate" class="form-label"></label>
+    <input asp-for="EndDate" class="form-control" type="date" asp-format="{0:yyyy-MM-dd}" />
+    <span asp-validation-for="EndDate" class="field-error"></span>
+</div>

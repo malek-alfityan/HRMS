@@ -1,0 +1,26 @@
+@model HRMS.Application.LeaveManagement.LeaveRequestDetails
+@{
+    ViewData["Title"] = "Cancel leave request";
+}
+
+<a class="back-link" asp-action="Details" asp-route-id="@Model.Request.Id">Back to leave request</a>
+<div class="page-head">
+    <div>
+        <h1>Cancel this leave request?</h1>
+        <p>@Model.Request.LeaveType, @DisplayText.ToPeriodText(Model.Request.StartDate, Model.Request.EndDate)</p>
+    </div>
+</div>
+
+<form class="form-page" asp-action="Cancel" asp-route-id="@Model.Request.Id" method="post">
+    <partial name="_ActionErrors" />
+    <input type="hidden" name="rowVersion" value="@Convert.ToBase64String(Model.RowVersion)" />
+    <div class="card">
+        <div class="card-body">
+            <p class="mb-0">A cancelled request cannot be reopened. You can submit a new one at any time.</p>
+        </div>
+    </div>
+    <div class="form-actions">
+        <button type="submit" class="btn btn-danger">Cancel request</button>
+        <a class="btn btn-outline-secondary" asp-action="Details" asp-route-id="@Model.Request.Id">Keep request</a>
+    </div>
+</form>

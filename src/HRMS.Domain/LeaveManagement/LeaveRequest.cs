@@ -161,11 +161,11 @@ public sealed class LeaveRequest : AuditableEntity
         _approvals.Add(new LeaveApproval(stage, approverEmployeeId, decision, text, Guard.Utc(decidedAtUtc, "Decision time")));
     }
 
-    private void EnsureOwnerCanChange()
+    public void EnsureOwnerCanChange()
     {
         if (!CanBeChangedByOwner)
         {
-            throw new DomainException("The request can no longer be changed because a decision was made.");
+            throw new DomainException("This leave request can no longer be changed because it has already been answered or cancelled.");
         }
     }
 

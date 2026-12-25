@@ -3,7 +3,7 @@ namespace HRMS.Application.Identity.Contracts;
 /// <summary>
 /// What each role may do: the approved role-permission matrix, in one place.
 /// Pages ask for a permission, never for a role, so a change to the matrix is a change to this file only.
-/// Rows for leave requests, reports and the audit log are added with their features.
+/// Rows for leave approvals, reports and the audit log are added with their features.
 /// </summary>
 public static class Permissions
 {
@@ -35,6 +35,9 @@ public static class Permissions
     /// <summary>Public holidays, leave types and balances.</summary>
     public const string ManageLeavePolicies = "Leave.ManagePolicies";
 
+    /// <summary>Request leave for oneself, and see, edit and cancel one's own requests.</summary>
+    public const string RequestLeave = "Leave.Request";
+
     private static readonly Dictionary<string, string[]> RolesByPermission = new()
     {
         [ManageUsers] = [Roles.SystemAdministrator],
@@ -47,6 +50,7 @@ public static class Permissions
         [CorrectAttendance] = [Roles.HRManager, Roles.HROfficer],
         [ManageWorkSettings] = [Roles.SystemAdministrator],
         [ManageLeavePolicies] = [Roles.HRManager],
+        [RequestLeave] = [Roles.HRManager, Roles.HROfficer, Roles.DepartmentManager, Roles.Employee],
     };
 
     public static IReadOnlyCollection<string> All => RolesByPermission.Keys;

@@ -1,0 +1,29 @@
+@model LeaveRequestFormViewModel
+@{
+    ViewData["Title"] = "Edit leave request";
+    var id = ViewContext.RouteData.Values["id"];
+}
+
+<a class="back-link" asp-action="Details" asp-route-id="@id">Back to leave request</a>
+<div class="page-head">
+    <h1>Edit leave request</h1>
+</div>
+
+<form class="form-page" asp-action="Edit" asp-route-id="@id" method="post">
+    <partial name="_ActionErrors" />
+    <input type="hidden" asp-for="RowVersion" />
+    <div class="card">
+        <div class="card-body row g-3">
+            <partial name="_LeaveRequestFields" />
+        </div>
+    </div>
+    <div class="form-actions">
+        <button type="submit" class="btn btn-primary">Save changes</button>
+        <a class="btn btn-outline-secondary" asp-action="Details" asp-route-id="@id">Back</a>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/leave-balance.js" asp-append-version="true"></script>
+}

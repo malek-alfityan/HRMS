@@ -23,7 +23,7 @@ Status: accepted (Phase 4)
 | Manage departments and positions | - | Yes | - | - | - | - |
 | Work hours and weekend | Yes | - | - | - | - | - |
 | Public holidays, leave types and balances | - | Yes | - | - | - | - |
-| Request leave (Phase 5) | - | Yes | Yes | Yes | Yes | - |
+| Request leave | - | Yes | Yes | Yes | Yes | - |
 | Approve leave (Phase 5) | - | Yes | Yes | Direct reports | - | - |
 | View attendance | - | All | All | Self and direct reports | Self | All, read-only |
 | Correct attendance | - | Yes | Yes | Direct reports who work in HR | - | - |

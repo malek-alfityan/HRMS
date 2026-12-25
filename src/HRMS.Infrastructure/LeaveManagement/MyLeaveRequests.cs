@@ -1,0 +1,174 @@
+using HRMS.Application.Common;
+using HRMS.Application.Employees.Contracts;
+using HRMS.Application.LeaveManagement;
+using HRMS.Domain.LeaveManagement;
+using HRMS.Infrastructure.Persistence;
+
+using Microsoft.EntityFrameworkCore;
+
+namespace HRMS.Infrastructure.LeaveManagement;
+
+internal sealed class MyLeaveRequests(
+    HrmsDbContext db, LeaveRequestRules rules, IEmployeeSummaries employees, ICurrentUser currentUser, CompanyClock clock)
+    : IMyLeaveRequests
+{
+    public async Task<IReadOnlyList<LeaveChoice>> ListChoicesAsync(int? requestId = null, CancellationToken cancellationToken = default)
+    {
+        if (await FindEmployeeIdAsync(cancellationToken) is not { } employeeId)
+        {
+            return [];
+        }
+
+        var year = clock.Today.Year;
+        var requests = db.LeaveRequests.Where(r => r.EmployeeId == employeeId);
+        var pending = requests.Where(r =>
+            r.Id != requestId && r.StartDate.Year == year && LeaveRequestRules.PendingStatuses.Contains(r.Status));
+
+        var types = await db.LeaveTypes
+            .Where(t => t.IsActive || requests.Any(r => r.Id == requestId && r.LeaveTypeId == t.Id))
+            .OrderBy(t => t.NameEn)
+            .Select(t => new
+            {
+                t.Id,
+                t.NameEn,
+                t.UsesBalance,
+                DaysLeft = db.LeaveBalances
+                    .Where(b => b.EmployeeId == employeeId && b.LeaveTypeId == t.Id && b.Year == year)
+                    .Select(b => (decimal?)(b.EntitledDays + b.CarriedOverDays - b.UsedDays))
+                    .SingleOrDefault(),
+                PendingDays = pending.Where(r => r.LeaveTypeId == t.Id).Sum(r => r.WorkingDays),
+            })
+            .ToListAsync(cancellationToken);
+
+        return [.. types.Select(t => new LeaveChoice(t.Id, t.NameEn, t.UsesBalance, t.DaysLeft - t.PendingDays, t.PendingDays))];
+    }
+
+    public async Task<PagedList<LeaveRequestItem>> ListAsync(
+        int page = 1, int pageSize = IMyLeaveRequests.PageSize, CancellationToken cancellationToken = default)
+    {
+        var requests = await OwnAsync(cancellationToken);
+        var totalCount = await requests.CountAsync(cancellationToken);
+        page = Math.Clamp(page, 1, PagedList<LeaveRequestItem>.PageCountFor(totalCount, pageSize));
+
+        var items = await (
+            from request in requests
+            join type in db.LeaveTypes on request.LeaveTypeId equals type.Id
+            orderby request.StartDate descending, request.Id descending
+            select new LeaveRequestItem(
+                request.Id, type.NameEn, request.StartDate, request.EndDate, request.WorkingDays, request.Status))
+            .Skip((page - 1) * pageSize)
+            .Take(pageSize)
+            .ToListAsync(cancellationToken);
+
+        return new PagedList<LeaveRequestItem>(items, totalCount, page, pageSize);
+    }
+
+    public async Task<LeaveRequestDetails?> FindAsync(int id, CancellationToken cancellationToken = default)
+    {
+        var found = await (
+            from request in (await OwnAsync(cancellationToken)).Include(r => r.Approvals)
+            where request.Id == id
+            join type in db.LeaveTypes on request.LeaveTypeId equals type.Id
+            select new
+            {
+                Request = request,
+                Type = type.NameEn,
+                RowVersion = EF.Property<byte[]>(request, EntityTypeBuilderExtensions.RowVersion),
+            })
+            .AsNoTracking()
+            .SingleOrDefaultAsync(cancellationToken);
+
+        return found is null
+            ? null
+            : new LeaveRequestDetails(
+                new LeaveRequestItem(
+                    id, found.Type, found.Request.StartDate, found.Request.EndDate, found.Request.WorkingDays, found.Request.Status),
+                found.Request.LeaveTypeId,
+                found.Request.Reason,
+                clock.ToCompanyTime(found.Request.SubmittedAtUtc),
+                found.Request.CanBeChangedByOwner,
+                found.RowVersion);
+    }
+
+    public async Task<int?> SubmitAsync(LeaveRequestInput input, CancellationToken cancellationToken = default)
+    {
+        if (await FindEmployeeIdAsync(cancellationToken) is not { } employeeId)
+        {
+            return null;
+        }
+
+        await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
+        await LockEmployeeAsync(employeeId, cancellationToken);
+
+        var workingDays = await rules.CheckAsync(employeeId, input, current: null, cancellationToken);
+        var hasManager = await db.Employees.AnyAsync(e => e.Id == employeeId && e.ManagerEmployeeId != null, cancellationToken);
+
+        db.LeaveRequests.Add(LeaveRequest.Submit(
+            employeeId, input.LeaveTypeId, input.StartDate, input.EndDate, workingDays, input.Reason, clock.UtcNow, hasManager));
+        await db.SaveChangesAsync(cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
+        return workingDays;
+    }
+
+    public async Task<bool> UpdateAsync(
+        int id, LeaveRequestInput input, byte[] rowVersion, CancellationToken cancellationToken = default)
+    {
+        if (await FindForChangeAsync(id, rowVersion, cancellationToken) is not { } request)
+        {
+            return false;
+        }
+
+        request.EnsureOwnerCanChange();
+
+        await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
+        await LockEmployeeAsync(request.EmployeeId, cancellationToken);
+
+        var workingDays = await rules.CheckAsync(request.EmployeeId, input, request, cancellationToken);
+        request.Update(input.LeaveTypeId, input.StartDate, input.EndDate, workingDays, input.Reason);
+        await db.SaveChangesAsync(cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
+        return true;
+    }
+
+    public async Task<bool> CancelAsync(int id, byte[] rowVersion, CancellationToken cancellationToken = default)
+    {
+        if (await FindForChangeAsync(id, rowVersion, cancellationToken) is not { } request)
+        {
+            return false;
+        }
+
+        request.Cancel();
+        await db.SaveChangesAsync(cancellationToken);
+        return true;
+    }
+
+    private async Task<LeaveRequest?> FindForChangeAsync(int id, byte[] rowVersion, CancellationToken cancellationToken)
+    {
+        // With the decisions: the request may be changed only while there are none.
+        var request = await (await OwnAsync(cancellationToken))
+            .Include(r => r.Approvals)
+            .SingleOrDefaultAsync(r => r.Id == id, cancellationToken);
+
+        if (request is not null)
+        {
+            // Compare with the version the user opened, not with the one read just now.
+            db.Entry(request).Property<byte[]>(EntityTypeBuilderExtensions.RowVersion).OriginalValue = rowVersion;
+        }
+
+        return request;
+    }
+
+    // Without the lock, two requests at the same moment could each miss the other and overlap or use the same days.
+    private Task LockEmployeeAsync(int employeeId, CancellationToken cancellationToken) =>
+        db.Database.ExecuteSqlAsync(
+            $"SELECT Id FROM Employees WITH (UPDLOCK, HOLDLOCK) WHERE Id = {employeeId}", cancellationToken);
+
+    private async Task<IQueryable<LeaveRequest>> OwnAsync(CancellationToken cancellationToken)
+    {
+        var employeeId = await FindEmployeeIdAsync(cancellationToken) ?? 0; // No request belongs to 0.
+        return db.LeaveRequests.Where(r => r.EmployeeId == employeeId);
+    }
+
+    private async Task<int?> FindEmployeeIdAsync(CancellationToken cancellationToken) =>
+        currentUser.UserId is { } userId ? await employees.FindWorkingEmployeeIdAsync(userId, cancellationToken) : null;
+}

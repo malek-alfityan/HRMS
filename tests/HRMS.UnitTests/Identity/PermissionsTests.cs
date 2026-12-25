@@ -16,6 +16,7 @@ public class PermissionsTests
     [InlineData(Permissions.CorrectAttendance, Roles.HRManager, Roles.HROfficer)]
     [InlineData(Permissions.ManageWorkSettings, Roles.SystemAdministrator)]
     [InlineData(Permissions.ManageLeavePolicies, Roles.HRManager)]
+    [InlineData(Permissions.RequestLeave, Roles.HRManager, Roles.HROfficer, Roles.DepartmentManager, Roles.Employee)]
     public void Matrix_IsAsApproved(string permission, params string[] expectedRoles)
     {
         Assert.Equal(expectedRoles.Order(), Permissions.RolesWith(permission).Order());
@@ -24,6 +25,6 @@ public class PermissionsTests
     [Fact]
     public void EveryPermission_IsCoveredByTheMatrixTest()
     {
-        Assert.Equal(10, Permissions.All.Count);
+        Assert.Equal(11, Permissions.All.Count);
     }
 }

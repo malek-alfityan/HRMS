@@ -213,6 +213,36 @@ public static class UserMessages
 
     public const string HolidayTooLong = "Up to 14 days can be added at once. Please check the dates.";
 
+    public const string LeaveRequestSaved = "Your leave request has been saved.";
+
+    public const string LeaveRequestCancelled = "Your leave request has been cancelled.";
+
+    public const string LeaveTypeNotAvailable = "This leave type is not available. Please choose one from the list.";
+
+    public const string LeaveEndBeforeStart = "The last day cannot be before the first day.";
+
+    public const string LeaveAcrossYears =
+        "A request must stay within one calendar year. Please submit a separate request for each year.";
+
+    public const string LeaveStartTooEarly = "This date is too far in the past for this leave type.";
+
+    public const string LeaveBeforeHireDate = "The first day cannot be before your hire date.";
+
+    public const string LeaveTooFarAhead = "Leave can be requested up to one year ahead.";
+
+    public const string LeaveWithoutWorkingDays = "These dates are weekends or public holidays, so no leave is needed.";
+
+    public const string LeaveOverlap = "You already have a leave request for one or more of these days.";
+
+    public const string LeaveBalanceMissing =
+        "Your balance for the year of these dates is not available yet. Please contact Human Resources.";
+
+    public const string LeaveBalanceNotEnough =
+        "Your balance is not enough for these dates. Days in your pending requests are also counted.";
+
+    public const string DepartmentLeaveLimit =
+        "Your department has reached its leave limit on one or more of these days. Please choose other dates.";
+
     public const string LeaveBalancesGenerated = "The leave balances have been saved.";
 
     public const string LeaveBalancesChanged =

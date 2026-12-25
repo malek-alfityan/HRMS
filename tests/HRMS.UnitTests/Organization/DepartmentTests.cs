@@ -83,4 +83,14 @@ public class DepartmentTests
         department.Activate();
         Assert.True(department.IsActive);
     }
+
+    [Theory]
+    [InlineData(1, 1)]
+    [InlineData(5, 1)]
+    [InlineData(6, 2)]
+    [InlineData(10, 2)]
+    public void MaxPeopleOnLeave_IsRoundedUp_AndNeverZero(int employees, int expected)
+    {
+        Assert.Equal(expected, Department.Create("IT", "IT").MaxPeopleOnLeave(employees));
+    }
 }

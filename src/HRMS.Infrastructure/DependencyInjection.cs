@@ -89,6 +89,8 @@ public static class DependencyInjection
         services.AddScoped<IWorkCalendar, WorkCalendar>();
         services.AddScoped<ILeaveTypeService, LeaveTypeService>();
         services.AddScoped<ILeaveBalances, LeaveBalances>();
+        services.AddScoped<LeaveRequestRules>();
+        services.AddScoped<IMyLeaveRequests, MyLeaveRequests>();
         services.AddScoped<ILeaveBalanceGeneration, LeaveBalanceGeneration>();
         services.AddScoped<AuditingSaveChangesInterceptor>();
 

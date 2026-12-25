@@ -1,0 +1,25 @@
+@using HRMS.Application.LeaveManagement
+@model IReadOnlyList<LeaveRequestItem>
+<div class="table-box">
+    <table class="table table-hover">
+        <thead>
+            <tr>
+                <th scope="col">Dates</th>
+                <th scope="col">Leave</th>
+                <th scope="col">Working days</th>
+                <th scope="col">Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var request in Model)
+            {
+                <tr>
+                    <td><a asp-controller="LeaveRequests" asp-action="Details" asp-route-id="@request.Id">@DisplayText.ToPeriodText(request.StartDate, request.EndDate)</a></td>
+                    <td>@request.LeaveType</td>
+                    <td>@request.WorkingDays</td>
+                    <td><partial name="_LeaveStatus" model="request.Status" /></td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

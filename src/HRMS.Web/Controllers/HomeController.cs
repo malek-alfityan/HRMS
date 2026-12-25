@@ -3,8 +3,10 @@ using HRMS.Application.Common;
 using HRMS.Application.Employees.Contracts;
 using HRMS.Application.Identity;
 using HRMS.Application.Identity.Contracts;
+using HRMS.Application.LeaveManagement;
 using HRMS.Web.Models;
 
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace HRMS.Web.Controllers;
@@ -16,14 +18,48 @@ namespace HRMS.Web.Controllers;
 public class HomeController(
     IEmployeeSummaries employeeSummaries,
     IMyAttendance attendance,
+    IMyLeaveRequests leaveRequests,
     IUserAccounts accounts,
     ICurrentUser currentUser,
     CompanyClock clock,
     IExceptionTranslator exceptionTranslator)
     : AppController(exceptionTranslator)
 {
+    private const int LatestRequests = 5;
+
     [HttpGet]
-    public async Task<IActionResult> Index(CancellationToken cancellationToken)
+    public Task<IActionResult> Index(CancellationToken cancellationToken) =>
+        PageAsync(new LeaveRequestFormViewModel(), cancellationToken);
+
+    [HttpPost]
+    public Task<IActionResult> CheckIn() => RecordAsync(() => attendance.CheckInAsync(), UserMessages.CheckedIn);
+
+    [HttpPost]
+    public Task<IActionResult> CheckOut() => RecordAsync(() => attendance.CheckOutAsync(), UserMessages.CheckedOut);
+
+    /// <summary>Submits the leave request form (UC-18).</summary>
+    [HttpPost]
+    [Authorize(Policy = Permissions.RequestLeave)]
+    public async Task<IActionResult> RequestLeave(LeaveRequestFormViewModel model)
+    {
+        int? workingDays = 0;
+
+        if (!ModelState.IsValid || !await TryRunAsync(async () => workingDays = await leaveRequests.SubmitAsync(model.ToInput())))
+        {
+            return await PageAsync(model, HttpContext.RequestAborted);
+        }
+
+        if (workingDays is null)
+        {
+            return NotFound();
+        }
+
+        TempData["Success"] =
+            $"Your leave request for {workingDays} working {(workingDays == 1 ? "day" : "days")} has been submitted.";
+        return RedirectToAction(nameof(Index));
+    }
+
+    private async Task<IActionResult> PageAsync(LeaveRequestFormViewModel form, CancellationToken cancellationToken)
     {
         var profile = await employeeSummaries.FindByUserIdAsync(currentUser.UserId!, cancellationToken);
 
@@ -31,14 +67,14 @@ public class HomeController(
             clock.Today,
             profile?.FirstName,
             await attendance.FindTodayAsync(cancellationToken),
+            profile is not null && currentUser.HasPermission(Permissions.RequestLeave)
+                ? new HomeLeaveViewModel(
+                    form,
+                    await leaveRequests.ListChoicesAsync(cancellationToken: cancellationToken),
+                    (await leaveRequests.ListAsync(pageSize: LatestRequests, cancellationToken: cancellationToken)).Items)
+                : null,
             currentUser.HasPermission(Permissions.ManageUsers) ? await accounts.CountAsync(cancellationToken) : null));
     }
-
-    [HttpPost]
-    public Task<IActionResult> CheckIn() => RecordAsync(() => attendance.CheckInAsync(), UserMessages.CheckedIn);
-
-    [HttpPost]
-    public Task<IActionResult> CheckOut() => RecordAsync(() => attendance.CheckOutAsync(), UserMessages.CheckedOut);
 
     // The request is not cancelled when the user closes the page: a click on the button counts.
     private async Task<IActionResult> RecordAsync(Func<Task<bool>> record, string message)
