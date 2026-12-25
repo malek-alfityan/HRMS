@@ -37,5 +37,7 @@ Status: accepted (Phase 4)
 - Leave needs two approvals: the direct manager, then HR. One is enough when the manager works in HR, when the employee
   is the HR Manager, or when there is no manager who can sign in. Nobody decides on their own request.
 - The requests of HR users go to their direct manager or to an HR Manager, never to a colleague or to their own team.
+- The request of a suspended employee waits until they return. When a manager is suspended or leaves, the requests of the
+  team go to the new manager or to HR, who is notified.
 - Nobody corrects their own attendance. An HR user's attendance is corrected by their direct manager; when no manager
   can do it, another HR user does, so a mistake can always be fixed.

@@ -14,7 +14,7 @@ internal sealed class AttendanceRecords(HrmsDbContext db, EmployeeAccess access,
     public async Task<PagedList<AttendanceRecord>> ListAsync(AttendanceQuery query, CancellationToken cancellationToken = default)
     {
         const int pageSize = IAttendanceRecords.PageSize;
-        var rows = Filter(await RowsAsync(cancellationToken), query);
+        var rows = Filter(await RowsAsync(query.Search, cancellationToken), query);
         var totalCount = await rows.CountAsync(cancellationToken);
         var page = Math.Clamp(query.Page, 1, PagedList<AttendanceRecord>.PageCountFor(totalCount, pageSize));
 
@@ -31,7 +31,7 @@ internal sealed class AttendanceRecords(HrmsDbContext db, EmployeeAccess access,
 
     public async Task<AttendanceDetails?> FindAsync(int id, CancellationToken cancellationToken = default)
     {
-        var rows = await RowsAsync(cancellationToken);
+        var rows = await RowsAsync(search: null, cancellationToken);
         var found = await rows
             .Where(row => row.Session.Id == id)
             .Select(row => new { Row = row, RowVersion = EF.Property<byte[]>(row.Session, EntityTypeBuilderExtensions.RowVersion) })
@@ -53,16 +53,16 @@ internal sealed class AttendanceRecords(HrmsDbContext db, EmployeeAccess access,
             found.RowVersion);
     }
 
-    private async Task<IQueryable<Row>> RowsAsync(CancellationToken cancellationToken) =>
+    private async Task<IQueryable<Row>> RowsAsync(string? search, CancellationToken cancellationToken) =>
         from session in db.AttendanceSessions.AsNoTracking()
-        join employee in await access.VisibleEmployeesAsync(cancellationToken) on session.EmployeeId equals employee.Id
+        join employee in (await access.VisibleEmployeesAsync(cancellationToken)).SearchByNameOrNumber(search)
+            on session.EmployeeId equals employee.Id
         join department in db.Departments on employee.DepartmentId equals department.Id
         select new Row
         {
             Session = session,
             EmployeeNumber = employee.EmployeeNumber,
             EmployeeName = employee.FirstNameEn + " " + employee.LastNameEn,
-            EmployeeNameAr = employee.FirstNameAr + " " + employee.LastNameAr,
             DepartmentId = department.Id,
             Department = department.NameEn,
         };
@@ -82,13 +82,6 @@ internal sealed class AttendanceRecords(HrmsDbContext db, EmployeeAccess access,
         if (query.DepartmentId is not null)
         {
             rows = rows.Where(row => row.DepartmentId == query.DepartmentId);
-        }
-
-        if (!string.IsNullOrWhiteSpace(query.Search))
-        {
-            var text = query.Search.Trim();
-            rows = rows.Where(row =>
-                row.EmployeeNumber.Contains(text) || row.EmployeeName.Contains(text) || row.EmployeeNameAr.Contains(text));
         }
 
         return query.Show switch
@@ -121,8 +114,6 @@ internal sealed class AttendanceRecords(HrmsDbContext db, EmployeeAccess access,
         public required string EmployeeNumber { get; init; }
 
         public required string EmployeeName { get; init; }
-
-        public required string EmployeeNameAr { get; init; }
 
         public required int DepartmentId { get; init; }
 

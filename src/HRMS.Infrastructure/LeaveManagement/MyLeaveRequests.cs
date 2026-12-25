@@ -2,6 +2,7 @@ using HRMS.Application.Common;
 using HRMS.Application.Employees.Contracts;
 using HRMS.Application.LeaveManagement;
 using HRMS.Domain.LeaveManagement;
+using HRMS.Infrastructure.Employees;
 using HRMS.Infrastructure.Persistence;
 
 using Microsoft.EntityFrameworkCore;
@@ -107,7 +108,7 @@ internal sealed class MyLeaveRequests(
         await approvers.EnsureSomeoneCanDecideAsync(employeeId, cancellationToken);
 
         await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
-        await LockEmployeeAsync(employeeId, cancellationToken);
+        await db.LockEmployeeAsync(employeeId, cancellationToken);
 
         var workingDays = await rules.CheckAsync(employeeId, input, current: null, cancellationToken);
         var hasManager = await approvers.HasAbleManagerAsync(employeeId, cancellationToken);
@@ -133,7 +134,7 @@ internal sealed class MyLeaveRequests(
         request.EnsureOwnerCanChange();
 
         await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
-        await LockEmployeeAsync(request.EmployeeId, cancellationToken);
+        await db.LockEmployeeAsync(request.EmployeeId, cancellationToken);
 
         var workingDays = await rules.CheckAsync(request.EmployeeId, input, request, cancellationToken);
         request.Update(input.LeaveTypeId, input.StartDate, input.EndDate, workingDays, input.Reason);
@@ -169,11 +170,6 @@ internal sealed class MyLeaveRequests(
 
         return request;
     }
-
-    // Without the lock, two requests at the same moment could each miss the other and overlap or use the same days.
-    private Task LockEmployeeAsync(int employeeId, CancellationToken cancellationToken) =>
-        db.Database.ExecuteSqlAsync(
-            $"SELECT Id FROM Employees WITH (UPDLOCK, HOLDLOCK) WHERE Id = {employeeId}", cancellationToken);
 
     private async Task<IQueryable<LeaveRequest>> OwnAsync(CancellationToken cancellationToken)
     {

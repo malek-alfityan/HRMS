@@ -3,6 +3,7 @@ using HRMS.Application.Identity.Contracts;
 using HRMS.Domain.Common;
 using HRMS.Domain.Employees;
 using HRMS.Domain.LeaveManagement;
+using HRMS.Infrastructure.Employees;
 using HRMS.Infrastructure.Persistence;
 
 using Microsoft.EntityFrameworkCore;
@@ -30,9 +31,8 @@ internal sealed class LeaveApprovers(HrmsDbContext db, IUserDirectory users)
         return
             from request in db.LeaveRequests
             where request.Status == LeaveRequestStatus.PendingManager || request.Status == LeaveRequestStatus.PendingHr
-            join employee in db.Employees on request.EmployeeId equals employee.Id
+            join employee in db.Employees.Working() on request.EmployeeId equals employee.Id
             where employee.IdentityUserId != userId
-            where employee.EmploymentStatus == EmploymentStatus.Active || employee.EmploymentStatus == EmploymentStatus.Probation
             where request.Status == LeaveRequestStatus.PendingManager && managers.Any(m => m.Id == employee.ManagerEmployeeId)
                 ? managers.Any(m => m.Id == employee.ManagerEmployeeId && m.IdentityUserId == userId)
                 : employee.IdentityUserId != null && people.Hr.Contains(employee.IdentityUserId) ? isHrManager : decidesForHr
@@ -74,7 +74,7 @@ internal sealed class LeaveApprovers(HrmsDbContext db, IUserDirectory users)
         if (userId is not null
             && people.HrManagers.Contains(userId)
             && !await HasAbleManagerAsync(employeeId, cancellationToken)
-            && !await WorkingEmployees().AnyAsync(
+            && !await WorkingWithAccount().AnyAsync(
                 e => e.Id != employeeId && people.HrManagers.Contains(e.IdentityUserId!), cancellationToken))
         {
             throw new DomainException(UserMessages.LeaveWithoutApprover);
@@ -92,10 +92,7 @@ internal sealed class LeaveApprovers(HrmsDbContext db, IUserDirectory users)
     /// <summary>The accounts that can decide on this request now.</summary>
     public async Task<IReadOnlyList<string>> ListDecidersAsync(LeaveRequest request, CancellationToken cancellationToken)
     {
-        if (!await db.Employees.AnyAsync(
-                e => e.Id == request.EmployeeId
-                    && (e.EmploymentStatus == EmploymentStatus.Active || e.EmploymentStatus == EmploymentStatus.Probation),
-                cancellationToken))
+        if (!await db.Employees.Working().AnyAsync(e => e.Id == request.EmployeeId, cancellationToken))
         {
             return [];
         }
@@ -120,18 +117,17 @@ internal sealed class LeaveApprovers(HrmsDbContext db, IUserDirectory users)
         var userId = await FindUserIdAsync(request.EmployeeId, cancellationToken);
         var hr = userId is not null && people.Hr.Contains(userId) ? people.HrManagers : people.Hr;
 
-        return await WorkingEmployees()
+        return await WorkingWithAccount()
             .Where(e => e.Id != request.EmployeeId && hr.Contains(e.IdentityUserId!))
             .Select(e => e.IdentityUserId!)
             .ToListAsync(cancellationToken);
     }
 
     private IQueryable<Employee> AbleManagers(People people) =>
-        WorkingEmployees().Where(m => people.Approvers.Contains(m.IdentityUserId!));
+        WorkingWithAccount().Where(m => people.Approvers.Contains(m.IdentityUserId!));
 
-    private IQueryable<Employee> WorkingEmployees() =>
-        db.Employees.Where(e => e.IdentityUserId != null
-            && (e.EmploymentStatus == EmploymentStatus.Active || e.EmploymentStatus == EmploymentStatus.Probation));
+    private IQueryable<Employee> WorkingWithAccount() =>
+        db.Employees.Working().Where(e => e.IdentityUserId != null);
 
     private Task<string?> FindUserIdAsync(int employeeId, CancellationToken cancellationToken) =>
         db.Employees.Where(e => e.Id == employeeId).Select(e => e.IdentityUserId).SingleOrDefaultAsync(cancellationToken);

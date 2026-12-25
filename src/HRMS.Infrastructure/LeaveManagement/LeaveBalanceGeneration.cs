@@ -3,6 +3,7 @@ using HRMS.Application.LeaveManagement;
 using HRMS.Domain.Common;
 using HRMS.Domain.Employees;
 using HRMS.Domain.LeaveManagement;
+using HRMS.Infrastructure.Employees;
 using HRMS.Infrastructure.Persistence;
 
 using Microsoft.EntityFrameworkCore;
@@ -22,7 +23,7 @@ internal sealed class LeaveBalanceGeneration(HrmsDbContext db, CompanyClock cloc
             .ToListAsync(cancellationToken);
 
         var employees = await db.Employees.AsNoTracking()
-            .Where(e => e.EmploymentStatus == EmploymentStatus.Active || e.EmploymentStatus == EmploymentStatus.Probation)
+            .Working()
             .Where(e => e.HireDate <= yearEnd)
             .OrderBy(e => e.FirstNameEn)
             .ThenBy(e => e.LastNameEn)

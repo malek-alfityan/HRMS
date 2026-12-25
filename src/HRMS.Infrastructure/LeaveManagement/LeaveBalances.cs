@@ -1,6 +1,7 @@
 using HRMS.Application.Common;
 using HRMS.Application.Identity.Contracts;
 using HRMS.Application.LeaveManagement;
+using HRMS.Infrastructure.Employees;
 using HRMS.Infrastructure.Persistence;
 
 using Microsoft.EntityFrameworkCore;
@@ -29,22 +30,13 @@ internal sealed class LeaveBalances(HrmsDbContext db, ICurrentUser currentUser, 
         var rows =
             from balance in db.LeaveBalances
             where balance.LeaveTypeId == typeId && balance.Year == year
-            join employee in db.Employees on balance.EmployeeId equals employee.Id
+            join employee in db.Employees.SearchByNameOrNumber(query.Search) on balance.EmployeeId equals employee.Id
             join department in db.Departments on employee.DepartmentId equals department.Id
             select new { Balance = balance, Employee = employee, Department = department };
 
         if (query.DepartmentId is not null)
         {
             rows = rows.Where(row => row.Department.Id == query.DepartmentId);
-        }
-
-        if (!string.IsNullOrWhiteSpace(query.Search))
-        {
-            var text = query.Search.Trim();
-            rows = rows.Where(row =>
-                row.Employee.EmployeeNumber.Contains(text)
-                || (row.Employee.FirstNameEn + " " + row.Employee.LastNameEn).Contains(text)
-                || (row.Employee.FirstNameAr + " " + row.Employee.LastNameAr).Contains(text));
         }
 
         var totalCount = await rows.CountAsync(cancellationToken);

@@ -28,8 +28,8 @@ internal sealed class EmployeeSummaries(HrmsDbContext db) : IEmployeeSummaries
 
     public Task<int?> FindWorkingEmployeeIdAsync(string userId, CancellationToken cancellationToken = default) =>
         db.Employees
-            .Where(e => e.IdentityUserId == userId
-                && (e.EmploymentStatus == EmploymentStatus.Active || e.EmploymentStatus == EmploymentStatus.Probation))
+            .Working()
+            .Where(e => e.IdentityUserId == userId)
             .Select(e => (int?)e.Id)
             .SingleOrDefaultAsync(cancellationToken);
 

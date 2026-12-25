@@ -3,6 +3,7 @@ using HRMS.Application.Common;
 using HRMS.Domain.Attendance;
 using HRMS.Domain.Common;
 using HRMS.Domain.Employees;
+using HRMS.Infrastructure.Employees;
 using HRMS.Infrastructure.Persistence;
 
 using Microsoft.EntityFrameworkCore;
@@ -96,9 +97,7 @@ internal sealed class AttendanceCorrections(HrmsDbContext db, CorrectionScope sc
     private async Task<List<AttendanceSession>> LockOtherSessionsAsync(
         int employeeId, DateOnly workDate, int? exceptId, CancellationToken cancellationToken)
     {
-        // Without the lock, two corrections at the same moment could each miss the other and overlap.
-        await db.Database.ExecuteSqlAsync(
-            $"SELECT Id FROM Employees WITH (UPDLOCK, HOLDLOCK) WHERE Id = {employeeId}", cancellationToken);
+        await db.LockEmployeeAsync(employeeId, cancellationToken);
 
         return await db.AttendanceSessions
             .Where(s => s.EmployeeId == employeeId && s.WorkDate == workDate && s.Id != exceptId)

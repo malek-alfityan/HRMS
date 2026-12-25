@@ -1,0 +1,37 @@
+using HRMS.Domain.Employees;
+using HRMS.Infrastructure.Persistence;
+
+using Microsoft.EntityFrameworkCore;
+
+namespace HRMS.Infrastructure.Employees;
+
+/// <summary>Conditions on employees that several modules need, each written once.</summary>
+internal static class EmployeeQueries
+{
+    /// <summary>The employees who work now: not suspended and not gone.</summary>
+    public static IQueryable<Employee> Working(this IQueryable<Employee> employees) =>
+        employees.Where(e => e.EmploymentStatus == EmploymentStatus.Active || e.EmploymentStatus == EmploymentStatus.Probation);
+
+    /// <summary>By number or name, English or Arabic. An empty text keeps everyone.</summary>
+    public static IQueryable<Employee> SearchByNameOrNumber(this IQueryable<Employee> employees, string? search)
+    {
+        if (string.IsNullOrWhiteSpace(search))
+        {
+            return employees;
+        }
+
+        var text = search.Trim();
+        return employees.Where(e =>
+            e.EmployeeNumber.Contains(text)
+            || (e.FirstNameEn + " " + e.LastNameEn).Contains(text)
+            || (e.FirstNameAr + " " + e.LastNameAr).Contains(text));
+    }
+
+    /// <summary>
+    /// Until the transaction of the caller ends, another request for the same employee waits here. Without it, two requests
+    /// at the same moment could each miss the other and save times or leave that overlap.
+    /// </summary>
+    public static Task LockEmployeeAsync(this HrmsDbContext db, int employeeId, CancellationToken cancellationToken) =>
+        db.Database.ExecuteSqlAsync(
+            $"SELECT Id FROM Employees WITH (UPDLOCK, HOLDLOCK) WHERE Id = {employeeId}", cancellationToken);
+}
