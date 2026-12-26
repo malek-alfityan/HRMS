@@ -159,7 +159,7 @@ public partial class DashboardTests(TestDatabase database) : WebTest
                 ["Days absent"] = "1",
                 ["Days on leave"] = "1",
                 ["Days suspended"] = "0",
-                ["Hours missing"] = "15.3", // 1:30, 4:50 and the absent day of 9:00.
+                ["Hours missing"] = "6.3", // 1:30 and 4:50; the absent day is not in it.
             },
             Attendance(html));
         Assert.Contains("1 record without a check-out is not in the hours.", html);

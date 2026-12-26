@@ -22,7 +22,7 @@ public sealed record PendingLeave(int ForManager, int ForHr)
 }
 
 /// <summary>Attendance in a period. The days of all employees are added up: 3 employees who came 2 days are 6 days present.</summary>
-/// <param name="Missing">Work hours that were not done on past working days, without part-time employees.</param>
+/// <param name="Missing">Work hours that were not done on past days with a check-in, without part-time employees.</param>
 /// <param name="MissingCheckOuts">Records without a check-out; the hours of their days are not known.</param>
 public sealed record AttendanceTotals(
     int DaysPresent, int DaysLate, int DaysAbsent, int DaysOnLeave, int DaysSuspended, TimeSpan Worked, TimeSpan Missing, int MissingCheckOuts)

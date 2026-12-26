@@ -84,9 +84,9 @@ internal sealed class AttendanceSummary(HrmsDbContext db, IWorkCalendar calendar
         var workDay = await db.WorkSettings.Select(s => new { s.WorkStart, s.WorkEnd }).SingleAsync(cancellationToken);
         var workDayMinutes = (long)(workDay.WorkEnd - workDay.WorkStart).TotalMinutes;
         var partTime = employees.Where(e => e.EmploymentType == EmploymentType.PartTime).Select(e => e.Id);
-        var partTimeIds = await partTime.ToHashSetAsync(cancellationToken);
 
-        // Extra time on one day does not make up for another day. Someone on leave or suspended had no hours to do,
+        // Only days with a check-in: an absent day is already counted as a day. Extra time on one day does not make up
+        // for another day. Someone on leave or suspended had no hours to do,
         // also when they checked in on that day.
         var tooShort = await onWorkingDays
             .Where(s => s.WorkDate < today
@@ -114,11 +114,8 @@ internal sealed class AttendanceSummary(HrmsDbContext db, IWorkCalendar calendar
                 onLeave.GetValueOrDefault(id),
                 suspended.GetValueOrDefault(id),
                 TimeSpan.FromMinutes(records.GetValueOrDefault(id)?.Minutes ?? 0),
-                TimeSpan.FromMinutes(MissingMinutes(id)),
+                TimeSpan.FromMinutes(tooShort.GetValueOrDefault(id)),
                 records.GetValueOrDefault(id)?.MissingCheckOuts ?? 0));
-
-        long MissingMinutes(int id) =>
-            partTimeIds.Contains(id) ? 0 : tooShort.GetValueOrDefault(id) + (absent.GetValueOrDefault(id) * workDayMinutes);
 
         // One id for each day to count.
         Task<Dictionary<int, int>> CountAsync(IQueryable<int> employeeIds) =>

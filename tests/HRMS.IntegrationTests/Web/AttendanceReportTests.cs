@@ -62,15 +62,15 @@ public partial class AttendanceReportTests(TestDatabase database) : WebTest
             [
                 "Away User|0|0|0|5|0|0|0 h 00 min",
                 "Part User|1|0|4|0|0|0|Part time",
-                "Worker User|4|1|1|0|0|1|11 h 00 min",
-                "All 3 employees|5|1|5|5|0|1|11 h 00 min",
+                "Worker User|4|1|1|0|0|1|2 h 00 min",
+                "All 3 employees|5|1|5|5|0|1|2 h 00 min",
             ],
             Rows(html));
         Assert.Contains("4 present, 1 late, 1 absent, 1 without check-out", html);
         Assert.Contains("Hours missing", html);
 
         var dashboard = await HtmlAsync(await client.GetAsync($"/Dashboard?{Week}"));
-        Assert.Equal("5|1|5|5|0|11", string.Join('|', CountPattern().Matches(dashboard).Select(match => match.Groups[1].Value)));
+        Assert.Equal("5|1|5|5|0|2", string.Join('|', CountPattern().Matches(dashboard).Select(match => match.Groups[1].Value)));
         Assert.Contains($"/Reports/Attendance?{Week}", dashboard);
 
         // One day shows what was worked on it.
