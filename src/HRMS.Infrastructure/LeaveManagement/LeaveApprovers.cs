@@ -39,6 +39,19 @@ internal sealed class LeaveApprovers(HrmsDbContext db, IUserDirectory users)
             select request;
     }
 
+    /// <summary>The requests that wait for a direct manager now, whoever it is. The other pending ones wait for HR.</summary>
+    public async Task<IQueryable<LeaveRequest>> WaitingForManagersAsync(CancellationToken cancellationToken)
+    {
+        var managers = AbleManagers(await LoadAsync(cancellationToken));
+
+        return
+            from request in db.LeaveRequests
+            where request.Status == LeaveRequestStatus.PendingManager
+            join employee in db.Employees on request.EmployeeId equals employee.Id
+            where managers.Any(m => m.Id == employee.ManagerEmployeeId)
+            select request;
+    }
+
     /// <summary>The requests this user may open: of the people they decide for, and those they decided before.</summary>
     public async Task<IQueryable<LeaveRequest>> VisibleToAsync(string userId, int employeeId, CancellationToken cancellationToken)
     {

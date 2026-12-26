@@ -20,6 +20,9 @@ public class EmployeeActionViewModel
 
 public sealed class SuspendViewModel : EmployeeActionViewModel
 {
+    [Display(Name = "Last day of suspension")]
+    public DateOnly? LastDay { get; set; }
+
     [Display(Name = "Reason")]
     [Required(ErrorMessage = "Please enter the reason.")]
     [StringLength(Employee.ReasonMaxLength, ErrorMessage = "The reason must be {1} characters or fewer.")]

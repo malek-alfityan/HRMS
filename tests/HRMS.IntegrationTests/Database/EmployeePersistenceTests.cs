@@ -86,10 +86,10 @@ public class EmployeePersistenceTests(TestDatabase database)
         var firstCopy = await first.Employees.SingleAsync(e => e.Id == employeeId);
         var secondCopy = await second.Employees.SingleAsync(e => e.Id == employeeId);
 
-        firstCopy.Suspend("Investigation");
+        firstCopy.Suspend("Investigation", TestData.Today);
         await first.SaveChangesAsync(); // The row's RowVersion changes here.
 
-        secondCopy.Suspend("Another reason");
+        secondCopy.Suspend("Another reason", TestData.Today);
 
         // The second user still holds the old RowVersion, so their save must not overwrite the first one.
         await Assert.ThrowsAsync<DbUpdateConcurrencyException>(() => second.SaveChangesAsync());

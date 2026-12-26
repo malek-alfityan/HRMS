@@ -17,7 +17,9 @@ public interface IEmployeeStatusChanges
     /// <summary>Ends the probation, or brings a suspended employee back.</summary>
     Task<bool> ActivateAsync(int employeeId, byte[] rowVersion, CancellationToken cancellationToken = default);
 
-    Task<bool> SuspendAsync(int employeeId, string reason, byte[] rowVersion, CancellationToken cancellationToken = default);
+    /// <param name="lastDay">The employee comes back by themselves on the next day. Null: they stay suspended until HR activates them.</param>
+    Task<bool> SuspendAsync(
+        int employeeId, string reason, DateOnly? lastDay, byte[] rowVersion, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// Permanent. The department stops having the employee as its manager, and their direct reports get the chosen

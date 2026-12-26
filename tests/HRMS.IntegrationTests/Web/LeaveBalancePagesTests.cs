@@ -90,7 +90,7 @@ public partial class LeaveBalancePagesTests(TestDatabase database) : WebTest
         await using (var db = database.CreateContext())
         {
             (await db.LeaveBalances.SingleAsync(b => b.Id == balance.Id)).Deduct(1);
-            (await db.Employees.SingleAsync(e => e.Id == employeeId)).Activate();
+            (await db.Employees.SingleAsync(e => e.Id == employeeId)).Activate(TestData.Today);
             await db.SaveChangesAsync();
         }
 

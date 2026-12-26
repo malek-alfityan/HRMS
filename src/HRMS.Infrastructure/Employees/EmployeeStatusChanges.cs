@@ -16,19 +16,19 @@ internal sealed class EmployeeStatusChanges(
         ChangeAsync(
             employeeId,
             rowVersion,
-            employee => employee.Activate(),
+            employee => employee.Activate(clock.Today),
             new EmployeeChange(employeeId, EmployeeChangeKind.Activated),
             cancellationToken);
 
     public Task<bool> SuspendAsync(
-        int employeeId, string reason, byte[] rowVersion, CancellationToken cancellationToken = default) =>
+        int employeeId, string reason, DateOnly? lastDay, byte[] rowVersion, CancellationToken cancellationToken = default) =>
         ChangeAsync(
             employeeId,
             rowVersion,
             employee =>
             {
                 EnsureNotOwnRecord(employee);
-                employee.Suspend(reason);
+                employee.Suspend(reason, clock.Today, lastDay);
             },
             new EmployeeChange(employeeId, EmployeeChangeKind.Suspended),
             cancellationToken);
@@ -95,6 +95,7 @@ internal sealed class EmployeeStatusChanges(
     {
         var employee = await db.Employees
             .Include(e => e.History)
+            .Include(e => e.Suspensions.Where(s => s.EndedOn == null))
             .SingleOrDefaultAsync(e => e.Id == employeeId, cancellationToken);
         if (employee is null)
         {

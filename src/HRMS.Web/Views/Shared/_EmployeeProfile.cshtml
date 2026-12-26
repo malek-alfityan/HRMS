@@ -45,6 +45,11 @@
                         <dt>Suspension reason</dt>
                         <dd>@Model.SuspensionReason</dd>
                     }
+                    @if (Model.SuspendedUntil is { } suspendedUntil)
+                    {
+                        <dt>Last day of suspension</dt>
+                        <dd>@suspendedUntil.ToText()</dd>
+                    }
                     @if (Model.EndDate is { } endDate)
                     {
                         <dt>Last working day</dt>

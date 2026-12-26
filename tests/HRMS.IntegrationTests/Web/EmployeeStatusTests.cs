@@ -4,9 +4,11 @@ using System.Text.RegularExpressions;
 using HRMS.Application.Common;
 using HRMS.Application.Identity.Contracts;
 using HRMS.Domain.Employees;
+using HRMS.Infrastructure.Employees;
 using HRMS.IntegrationTests.Database;
 
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace HRMS.IntegrationTests.Web;
 
@@ -43,6 +45,62 @@ public partial class EmployeeStatusTests(TestDatabase database) : WebTest(checkS
         Assert.Equal(HttpStatusCode.OK, (await again.GetAsync("/")).StatusCode);
         var saved = await LoadAsync(employee);
         Assert.Equal((EmploymentStatus.Active, (string?)null), (saved.EmploymentStatus, saved.SuspensionReason));
+    }
+
+    [DatabaseFact]
+    public async Task Suspension_WithALastDay_EndsByItself()
+    {
+        var home = await database.AddHomeAsync();
+        var officer = await SignedInAsync(Roles.HROfficer);
+        var today = Services.GetRequiredService<CompanyClock>().Today;
+        var (over, lastDay, open) = (
+            await database.AddEmployeeAsync(home, status: EmploymentStatus.Probation),
+            await database.AddEmployeeAsync(home),
+            await database.AddEmployeeAsync(home));
+
+        Assert.Contains(
+            "cannot be before today",
+            await RefusedAsync(officer, "Suspend", over, new() { ["Reason"] = "Review", ["LastDay"] = $"{today.AddDays(-1):yyyy-MM-dd}" }));
+        foreach (var id in new[] { over, lastDay })
+        {
+            await SaveAsync(
+                officer, "Suspend", id, new() { ["Reason"] = "Review", ["LastDay"] = $"{today:yyyy-MM-dd}" }, UserMessages.EmployeeSuspended);
+        }
+
+        await SaveAsync(officer, "Suspend", open, new() { ["Reason"] = "Review" }, UserMessages.EmployeeSuspended);
+        Assert.Contains("<dt>Last day of suspension</dt>", await officer.GetStringAsync($"/Employees/Details/{over}"));
+        await using (var db = database.CreateContext())
+        {
+            await db.Suspensions.Where(s => s.EmployeeId == over).ExecuteUpdateAsync(set => set
+                .SetProperty(s => s.StartDate, today.AddDays(-9))
+                .SetProperty(s => s.PlannedLastDay, today.AddDays(-3)));
+        }
+
+        using (var scope = Services.CreateScope())
+        {
+            var ends = scope.ServiceProvider.GetRequiredService<SuspensionEnds>();
+            Assert.Equal(1, await ends.ReturnAllAsync(CancellationToken.None));
+            Assert.Equal(0, await ends.ReturnAllAsync(CancellationToken.None));
+        }
+
+        Assert.Equal(EmploymentStatus.Probation, (await LoadAsync(over)).EmploymentStatus); // As before, not Active.
+        Assert.Equal(EmploymentStatus.Suspended, (await LoadAsync(lastDay)).EmploymentStatus); // Today is still included.
+        Assert.Equal(EmploymentStatus.Suspended, (await LoadAsync(open)).EmploymentStatus);
+        await using (var db = database.CreateContext())
+        {
+            Assert.Equal(today.AddDays(-2), (await db.Suspensions.SingleAsync(s => s.EmployeeId == over)).EndedOn);
+        }
+    }
+
+    [DatabaseFact]
+    public async Task SuspendPage_OffersTheDismissal_WithTheReasonChosen()
+    {
+        var employee = await database.AddEmployeeAsync(await database.AddHomeAsync());
+        var client = await SignedInAsync(Roles.HRManager);
+        var address = $"/Employees/EndService/{employee}?reason=Dismissal";
+
+        Assert.Contains($"href=\"{address}\"", await client.GetStringAsync($"/Employees/Suspend/{employee}"));
+        Assert.Matches("<option (selected=\"selected\" value=\"Dismissal\"|value=\"Dismissal\" selected=\"selected\")", await client.GetStringAsync(address));
     }
 
     [DatabaseFact]

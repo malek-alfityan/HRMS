@@ -449,6 +449,62 @@ namespace HRMS.Infrastructure.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("HRMS.Domain.Employees.Suspension", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("CreatedByUserId")
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<int>("EmployeeId")
+                        .HasColumnType("int");
+
+                    b.Property<DateOnly?>("EndedOn")
+                        .HasColumnType("date");
+
+                    b.Property<DateOnly?>("PlannedLastDay")
+                        .HasColumnType("date");
+
+                    b.Property<DateOnly>("StartDate")
+                        .HasColumnType("date");
+
+                    b.Property<string>("StatusBefore")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<DateTime?>("UpdatedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("UpdatedByUserId")
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("EmployeeId")
+                        .IsUnique()
+                        .HasDatabaseName("IX_Suspensions_OneCurrentPerEmployee")
+                        .HasFilter("[EndedOn] IS NULL");
+
+                    b.HasIndex("EmployeeId", "StartDate");
+
+                    b.ToTable("Suspensions", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_Suspensions_EndedOn", "[EndedOn] IS NULL OR [EndedOn] >= [StartDate]");
+
+                            t.HasCheckConstraint("CK_Suspensions_PlannedLastDay", "[PlannedLastDay] IS NULL OR [PlannedLastDay] >= [StartDate]");
+                        });
+                });
+
             modelBuilder.Entity("HRMS.Domain.LeaveManagement.LeaveApproval", b =>
                 {
                     b.Property<int>("Id")
@@ -1169,6 +1225,15 @@ namespace HRMS.Infrastructure.Persistence.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("HRMS.Domain.Employees.Suspension", b =>
+                {
+                    b.HasOne("HRMS.Domain.Employees.Employee", null)
+                        .WithMany("Suspensions")
+                        .HasForeignKey("EmployeeId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("HRMS.Domain.LeaveManagement.LeaveApproval", b =>
                 {
                     b.HasOne("HRMS.Domain.Employees.Employee", null)
@@ -1293,6 +1358,8 @@ namespace HRMS.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("HRMS.Domain.Employees.Employee", b =>
                 {
                     b.Navigation("History");
+
+                    b.Navigation("Suspensions");
                 });
 
             modelBuilder.Entity("HRMS.Domain.LeaveManagement.LeaveRequest", b =>

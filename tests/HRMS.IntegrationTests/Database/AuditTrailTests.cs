@@ -99,7 +99,7 @@ public class AuditTrailTests(TestDatabase database)
         await using var db = database.CreateContext();
         var employee = await AddEmployeeAsync(db);
 
-        employee.Suspend("Confidential reason");
+        employee.Suspend("Confidential reason", TestData.Today);
         await db.SaveChangesAsync();
 
         var log = (await LogsOfAsync("Employee", employee.Id))[^1];

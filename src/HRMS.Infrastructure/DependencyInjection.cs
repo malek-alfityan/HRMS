@@ -56,6 +56,9 @@ public static class DependencyInjection
         var scanMinutes = configuration.GetValue<int?>("Hrms:MissingCheckOutScanMinutes")
             ?? throw new InvalidOperationException("Setting 'Hrms:MissingCheckOutScanMinutes' is missing from configuration.");
 
+        var suspensionScanMinutes = configuration.GetValue<int?>("Hrms:SuspensionEndScanMinutes")
+            ?? throw new InvalidOperationException("Setting 'Hrms:SuspensionEndScanMinutes' is missing from configuration.");
+
         services.AddSingleton(TimeProvider.System);
         services.AddSingleton(provider => new CompanyClock(
             provider.GetRequiredService<TimeProvider>(), TimeZoneInfo.FindSystemTimeZoneById(timeZoneId)));
@@ -71,6 +74,9 @@ public static class DependencyInjection
         services.AddScoped<EmployeeChangeSaver>();
         services.AddScoped<IEmployeeAssignments, EmployeeAssignments>();
         services.AddScoped<IEmployeeStatusChanges, EmployeeStatusChanges>();
+        services.AddScoped<SuspensionEnds>();
+        services.AddSingleton(new SuspensionEndSettings(suspensionScanMinutes));
+        services.AddHostedService<SuspensionEndWorker>();
         services.AddSingleton(new EmployeeDeletionSettings(deleteWindowHours));
         services.AddScoped<IEmployeeDeletion, EmployeeDeletion>();
         services.AddScoped<IEmployeePhotos, EmployeePhotos>();
@@ -104,6 +110,7 @@ public static class DependencyInjection
         services.AddScoped<IMyLeaveRequests, MyLeaveRequests>();
         services.AddScoped<ILeaveBalanceGeneration, LeaveBalanceGeneration>();
         services.AddScoped<ReportScope>();
+        services.AddScoped<AttendanceSummary>();
         services.AddScoped<IDashboard, Dashboard>();
         services.AddScoped<AuditingSaveChangesInterceptor>();
 

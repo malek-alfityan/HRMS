@@ -134,6 +134,9 @@ internal sealed class EmployeeDirectory(HrmsDbContext db, EmployeeAccess access,
                 employee.ContractEndDate,
                 employee.EndDate,
                 canSeeReasons ? employee.SuspensionReason : null,
+                canSeeReasons
+                    ? employee.Suspensions.Where(s => s.EndedOn == null).Select(s => s.PlannedLastDay).SingleOrDefault()
+                    : null,
                 canSeeReasons ? employee.TerminationReason : null,
                 canSeeReasons ? employee.TerminationNote : null,
                 employee.PhotoPath != null))

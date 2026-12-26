@@ -20,6 +20,7 @@ public sealed class Employee : AuditableEntity, ISoftDeletable
     public const int ReasonMaxLength = 500;
 
     private readonly List<EmploymentHistory> _history = [];
+    private readonly List<Suspension> _suspensions = [];
 
     // Used by EF Core when it loads a row; the parameter names match the properties.
     private Employee(
@@ -104,6 +105,9 @@ public sealed class Employee : AuditableEntity, ISoftDeletable
     public string? DeletedByUserId { get; private set; }
 
     public IReadOnlyCollection<EmploymentHistory> History => _history.AsReadOnly();
+
+    /// <summary>Load them before the status of a suspended employee changes.</summary>
+    public IReadOnlyCollection<Suspension> Suspensions => _suspensions.AsReadOnly();
 
     public static Employee Create(
         string employeeNumber,
@@ -218,7 +222,7 @@ public sealed class Employee : AuditableEntity, ISoftDeletable
     }
 
     /// <summary>Ends probation, or brings a suspended employee back.</summary>
-    public void Activate()
+    public void Activate(DateOnly today)
     {
         EnsureNotTerminated();
 
@@ -227,11 +231,28 @@ public sealed class Employee : AuditableEntity, ISoftDeletable
             throw new DomainException("This employee is already active.");
         }
 
+        EndSuspension(today);
         EmploymentStatus = EmploymentStatus.Active;
-        SuspensionReason = null;
     }
 
-    public void Suspend(string reason)
+    /// <summary>
+    /// The planned time is over: the employee goes on as before, so a probation continues. The return counts from the day
+    /// after the planned last day, also when the system notices it later.
+    /// </summary>
+    public void ReturnFromSuspension()
+    {
+        if (EmploymentStatus != EmploymentStatus.Suspended
+            || _suspensions.Single(s => s.IsCurrent) is not { PlannedLastDay: { } lastDay } suspension)
+        {
+            throw new DomainException("Only a suspension with a planned last day ends by itself.");
+        }
+
+        EndSuspension(lastDay.AddDays(1));
+        EmploymentStatus = suspension.StatusBefore;
+    }
+
+    /// <param name="lastDay">The employee returns on the next day. Null when it is not known yet.</param>
+    public void Suspend(string reason, DateOnly today, DateOnly? lastDay = null)
     {
         EnsureNotTerminated();
 
@@ -240,7 +261,13 @@ public sealed class Employee : AuditableEntity, ISoftDeletable
             throw new DomainException("This employee is already suspended.");
         }
 
+        if (lastDay < today)
+        {
+            throw new DomainException("The last day of the suspension cannot be before today.", nameof(lastDay));
+        }
+
         SuspensionReason = Guard.Required(reason, ReasonMaxLength, "Suspension reason");
+        _suspensions.Add(new Suspension(today, lastDay, EmploymentStatus));
         EmploymentStatus = EmploymentStatus.Suspended;
     }
 
@@ -269,10 +296,19 @@ public sealed class Employee : AuditableEntity, ISoftDeletable
         TerminationNote = reason == Employees.TerminationReason.Retirement
             ? Guard.Optional(note, ReasonMaxLength, "Termination note")
             : Guard.Required(note, ReasonMaxLength, "Termination note");
+        EndSuspension(lastWorkingDay.AddDays(1));
         EmploymentStatus = EmploymentStatus.Terminated;
-        SuspensionReason = null;
         EndDate = lastWorkingDay;
         current.Close(lastWorkingDay);
+    }
+
+    private void EndSuspension(DateOnly firstDayAfter)
+    {
+        if (EmploymentStatus == EmploymentStatus.Suspended)
+        {
+            _suspensions.Single(s => s.IsCurrent).End(firstDayAfter);
+            SuspensionReason = null;
+        }
     }
 
     /// <summary>Gives an employee who had no contract end date a first one, for example when they move to a fixed contract.</summary>

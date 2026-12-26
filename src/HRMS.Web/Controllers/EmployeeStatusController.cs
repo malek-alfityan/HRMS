@@ -36,11 +36,17 @@ public class EmployeeStatusController(
     [HttpPost]
     public Task<IActionResult> Suspend(int id, SuspendViewModel model) =>
         SaveAsync(
-            id, model, CanSuspend, () => statusChanges.SuspendAsync(id, model.Reason, model.RowVersion), UserMessages.EmployeeSuspended);
+            id, model, CanSuspend, () => statusChanges.SuspendAsync(id, model.Reason, model.LastDay, model.RowVersion), UserMessages.EmployeeSuspended);
 
+    /// <param name="reason">Chosen in advance, for example by the link on the Suspend page.</param>
     [HttpGet]
-    public Task<IActionResult> EndService(int id) =>
-        OpenAsync(id, _ => true, current => new EndServiceViewModel { LastWorkingDay = clock.Today, RowVersion = current.RowVersion });
+    public Task<IActionResult> EndService(int id, TerminationReason? reason) =>
+        OpenAsync(id, _ => true, current => new EndServiceViewModel
+        {
+            Reason = reason,
+            LastWorkingDay = clock.Today,
+            RowVersion = current.RowVersion,
+        });
 
     [HttpPost]
     public Task<IActionResult> EndService(int id, EndServiceViewModel model) =>

@@ -26,6 +26,7 @@ written to the audit log.
 | LeaveRequest | The owner cancels it while it is pending: status becomes `Cancelled`. |
 | LeaveApproval | Permanent record of each decision. |
 | EmploymentHistory | Permanent record of transfers and promotions. |
+| Suspension | Permanent record; it gets an end date when the employee returns. |
 | AttendanceSession | HR corrects it: status becomes `Corrected`, old and new values go to the audit log. |
 | LeaveBalance | One row per employee, type and year; only adjusted. |
 | WorkSettings | A single row; only edited. |

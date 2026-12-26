@@ -1,4 +1,5 @@
 @using HRMS.Application.Employees
+@using HRMS.Domain.Employees
 @model SuspendViewModel
 @{
     ViewData["Title"] = "Suspend employee";
@@ -9,13 +10,30 @@
 
 <partial name="_EmployeeActionHead" model="current" />
 
+<nav class="choices form-page" aria-label="Suspend or dismiss">
+    <a asp-action="Suspend" asp-route-id="@id" aria-current="page">
+        <strong>Suspend</strong>
+        <span>For a period. The employee returns afterwards.</span>
+    </a>
+    <a asp-action="EndService" asp-route-id="@id" asp-route-reason="@TerminationReason.Dismissal">
+        <strong>Dismiss</strong>
+        <span>Ends the service. This is permanent.</span>
+    </a>
+</nav>
+
 <form class="form-page" asp-action="Suspend" asp-route-id="@id" method="post">
     <partial name="_ActionErrors" />
     <input type="hidden" asp-for="RowVersion" />
     <section class="card">
         <div class="card-body">
-            <p>Suspension is temporary. The employee keeps the department and position, but cannot sign in until you activate them again from the profile page.</p>
+            <p>Suspension is temporary. The employee keeps the department and position, but cannot sign in until they return. You can also activate them earlier from the profile page.</p>
             <p>An employee who is checked in is checked out now. Approved leave does not change, and leave requests without an answer wait until the employee returns.</p>
+            <div class="mb-3">
+                <label asp-for="LastDay" class="form-label"></label> <span class="optional">(optional)</span>
+                <input asp-for="LastDay" class="form-control" type="date" asp-format="{0:yyyy-MM-dd}" aria-describedby="last-day-help" />
+                <span asp-validation-for="LastDay" class="field-error"></span>
+                <div id="last-day-help" class="form-text">The employee returns automatically on the next day. Leave it empty if you do not know yet.</div>
+            </div>
             <label asp-for="Reason" class="form-label"></label>
             <textarea asp-for="Reason" class="form-control" rows="3" aria-describedby="reason-help"></textarea>
             <span asp-validation-for="Reason" class="field-error"></span>

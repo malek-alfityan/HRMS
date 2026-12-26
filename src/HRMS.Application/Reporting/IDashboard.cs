@@ -14,6 +14,20 @@ public sealed record Headcount(
     public int Active => ByStatus[EmploymentStatus.Active] + ByStatus[EmploymentStatus.Probation];
 }
 
+/// <summary>Leave requests without a final answer.</summary>
+public sealed record PendingLeave(int ForManager, int ForHr)
+{
+    public int Total => ForManager + ForHr;
+}
+
+/// <summary>Attendance in a period. The days of all employees are added up: 3 employees who came 2 days are 6 days present.</summary>
+/// <param name="MissingCheckOuts">Records without a check-out; they are not in <paramref name="Worked"/>.</param>
+public sealed record AttendanceTotals(
+    int DaysPresent, int DaysLate, int DaysAbsent, int DaysOnLeave, TimeSpan Worked, int MissingCheckOuts)
+{
+    public static readonly AttendanceTotals None = new(0, 0, 0, 0, TimeSpan.Zero, 0);
+}
+
 /// <summary>
 /// The numbers of the dashboard (FR-07). HR and the Auditor get the whole company; a department manager gets
 /// the employees who report to them, without the manager.
@@ -22,6 +36,10 @@ public interface IDashboard
 {
     Task<Headcount> CountEmployeesAsync(CancellationToken cancellationToken = default);
 
+    Task<PendingLeave> CountPendingLeaveAsync(CancellationToken cancellationToken = default);
+
     /// <summary>The employees with a hire date from <paramref name="from"/> to <paramref name="to"/>, both included, even if they left later.</summary>
     Task<int> CountNewHiresAsync(DateOnly from, DateOnly to, CancellationToken cancellationToken = default);
+
+    Task<AttendanceTotals> CountAttendanceAsync(DateOnly from, DateOnly to, CancellationToken cancellationToken = default);
 }

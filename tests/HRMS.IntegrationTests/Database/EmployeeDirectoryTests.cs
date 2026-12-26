@@ -48,7 +48,7 @@ public sealed class EmployeeDirectoryTests : IAsyncDisposable
         var active = await AddAsync(team);
         var probation = await AddAsync(team, status: EmploymentStatus.Probation);
         var suspended = await AddAsync(team);
-        suspended.Suspend("Under review");
+        suspended.Suspend("Under review", TestData.Today);
         var terminated = await AddAsync(team);
         terminated.Terminate(new DateOnly(2025, 6, 1), TerminationReason.Retirement);
         _db.Employees.Remove(await AddAsync(team));
@@ -160,7 +160,7 @@ public sealed class EmployeeDirectoryTests : IAsyncDisposable
         var team = await AddTeamAsync();
         var manager = await AddAsync(team, withAccount: true);
         var suspended = await AddAsync(team, managerId: manager.Id, withAccount: true);
-        suspended.Suspend("Under review");
+        suspended.Suspend("Under review", TestData.Today);
         var former = await AddAsync(team, managerId: manager.Id);
         former.Terminate(new DateOnly(2025, 6, 1), TerminationReason.Dismissal, "Private note");
         await _db.SaveChangesAsync();

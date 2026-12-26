@@ -6,6 +6,7 @@ namespace HRMS.UnitTests.Employees;
 public class EmployeeTests
 {
     private static readonly DateOnly HireDate = new(2026, 1, 1);
+    private static readonly DateOnly Today = new(2026, 9, 1);
 
     private static Employee NewEmployee(
         EmploymentStatus status = EmploymentStatus.Probation,
@@ -170,8 +171,8 @@ public class EmployeeTests
         var employee = NewEmployee();
         employee.Terminate(new DateOnly(2026, 9, 30), TerminationReason.ContractEnded, "Contract not renewed");
 
-        Assert.Throws<DomainException>(employee.Activate);
-        Assert.Throws<DomainException>(() => employee.Suspend("Investigation"));
+        Assert.Throws<DomainException>(() => employee.Activate(Today));
+        Assert.Throws<DomainException>(() => employee.Suspend("Investigation", Today));
         Assert.Throws<DomainException>(() =>
             employee.ChangeAssignment(3, 4, null, new DateOnly(2026, 10, 1), EmploymentChangeReason.Transfer));
     }
@@ -181,7 +182,7 @@ public class EmployeeTests
     {
         var employee = NewEmployee();
 
-        Assert.Throws<DomainException>(() => employee.Suspend("  "));
+        Assert.Throws<DomainException>(() => employee.Suspend("  ", Today));
     }
 
     [Fact]
@@ -189,12 +190,76 @@ public class EmployeeTests
     {
         var employee = NewEmployee();
 
-        employee.Suspend("Administrative investigation");
+        employee.Suspend("Administrative investigation", Today);
         Assert.Equal(EmploymentStatus.Suspended, employee.EmploymentStatus);
         Assert.Equal("Administrative investigation", employee.SuspensionReason);
 
-        employee.Activate();
+        employee.Activate(Today);
         Assert.Equal(EmploymentStatus.Active, employee.EmploymentStatus);
+        Assert.Null(employee.SuspensionReason);
+    }
+
+    [Fact]
+    public void Suspension_IsKept_WithItsDates()
+    {
+        var employee = NewEmployee();
+
+        employee.Suspend("Investigation", Today, Today.AddDays(9));
+        employee.Activate(Today.AddDays(3)); // HR ends it earlier.
+
+        var suspension = Assert.Single(employee.Suspensions);
+        Assert.Equal(
+            (Today, Today.AddDays(9), Today.AddDays(3)),
+            (suspension.StartDate, suspension.PlannedLastDay, suspension.EndedOn));
+    }
+
+    [Theory]
+    [InlineData(EmploymentStatus.Active)]
+    [InlineData(EmploymentStatus.Probation)]
+    public void ReturnFromSuspension_GoesOnAsBefore_FromTheDayAfterThePlannedLastDay(EmploymentStatus before)
+    {
+        var employee = NewEmployee(before);
+        employee.Suspend("Investigation", Today, Today.AddDays(9));
+
+        employee.ReturnFromSuspension();
+
+        Assert.Equal((before, (string?)null), (employee.EmploymentStatus, employee.SuspensionReason));
+        Assert.Equal(Today.AddDays(10), Assert.Single(employee.Suspensions).EndedOn);
+    }
+
+    [Fact]
+    public void ReturnFromSuspension_NeedsAPlannedLastDay()
+    {
+        var employee = NewEmployee();
+        Assert.Throws<DomainException>(employee.ReturnFromSuspension);
+
+        employee.Suspend("Investigation", Today);
+
+        Assert.Throws<DomainException>(employee.ReturnFromSuspension);
+        Assert.Equal(EmploymentStatus.Suspended, employee.EmploymentStatus);
+    }
+
+    [Fact]
+    public void Suspend_RejectsALastDayBeforeToday()
+    {
+        var employee = NewEmployee();
+
+        Assert.Throws<DomainException>(() => employee.Suspend("Investigation", Today, Today.AddDays(-1)));
+        Assert.Empty(employee.Suspensions);
+
+        employee.Suspend("Investigation", Today, Today);
+        Assert.Equal(EmploymentStatus.Suspended, employee.EmploymentStatus);
+    }
+
+    [Fact]
+    public void Terminate_EndsTheSuspension()
+    {
+        var employee = NewEmployee();
+        employee.Suspend("Investigation", Today);
+
+        employee.Terminate(Today.AddDays(-5), TerminationReason.Dismissal, "Misconduct"); // Before the suspension started.
+
+        Assert.Equal(Today, Assert.Single(employee.Suspensions).EndedOn);
         Assert.Null(employee.SuspensionReason);
     }
 
@@ -202,11 +267,11 @@ public class EmployeeTests
     public void SuspendOrActivate_Twice_IsRefused()
     {
         var employee = NewEmployee(EmploymentStatus.Active);
-        Assert.Throws<DomainException>(employee.Activate);
+        Assert.Throws<DomainException>(() => employee.Activate(Today));
 
-        employee.Suspend("First reason");
+        employee.Suspend("First reason", Today);
 
-        Assert.Throws<DomainException>(() => employee.Suspend("Second reason"));
+        Assert.Throws<DomainException>(() => employee.Suspend("Second reason", Today));
         Assert.Equal("First reason", employee.SuspensionReason);
     }
 
@@ -234,7 +299,7 @@ public class EmployeeTests
     {
         var employee = NewEmployee(EmploymentStatus.Probation);
 
-        employee.Activate();
+        employee.Activate(Today);
 
         Assert.Equal(EmploymentStatus.Active, employee.EmploymentStatus);
     }

@@ -11,6 +11,8 @@ public static class TestData
 {
     public static readonly DateOnly HireDate = new(2025, 1, 1);
 
+    public static DateOnly Today => DateOnly.FromDateTime(DateTime.UtcNow);
+
     public static async Task<TestHome> AddHomeAsync(this TestDatabase database, string departmentName = "Test department")
     {
         await using var db = database.CreateContext();
@@ -44,7 +46,7 @@ public static class TestData
 
         if (status == EmploymentStatus.Suspended)
         {
-            employee.Suspend("Test");
+            employee.Suspend("Test", Today);
         }
 
         if (userId is not null)

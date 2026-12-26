@@ -6,7 +6,9 @@ namespace HRMS.Web.Models;
 /// <param name="From">The chosen period, both days included.</param>
 public sealed record DashboardViewModel(
     Headcount Headcount,
+    PendingLeave PendingLeave,
     int NewHires,
+    AttendanceTotals Attendance,
     DateOnly From,
     DateOnly To,
     bool SeesEveryone);

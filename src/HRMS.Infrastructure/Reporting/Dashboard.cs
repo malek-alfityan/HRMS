@@ -1,6 +1,8 @@
 using HRMS.Application.Reporting;
 using HRMS.Domain.Employees;
+using HRMS.Domain.LeaveManagement;
 using HRMS.Infrastructure.Employees;
+using HRMS.Infrastructure.LeaveManagement;
 using HRMS.Infrastructure.Persistence;
 
 using Microsoft.EntityFrameworkCore;
@@ -8,7 +10,8 @@ using Microsoft.EntityFrameworkCore;
 namespace HRMS.Infrastructure.Reporting;
 
 /// <summary>SQL Server does the counting; no employee is loaded.</summary>
-internal sealed class Dashboard(HrmsDbContext db, ReportScope scope) : IDashboard
+internal sealed class Dashboard(
+    HrmsDbContext db, ReportScope scope, LeaveApprovers approvers, AttendanceSummary attendance) : IDashboard
 {
     public async Task<Headcount> CountEmployeesAsync(CancellationToken cancellationToken = default)
     {
@@ -31,6 +34,20 @@ internal sealed class Dashboard(HrmsDbContext db, ReportScope scope) : IDashboar
             Enum.GetValues<EmploymentStatus>().ToDictionary(status => status, status => byStatus.GetValueOrDefault(status)),
             byDepartment);
     }
+
+    public async Task<PendingLeave> CountPendingLeaveAsync(CancellationToken cancellationToken = default)
+    {
+        var employees = await scope.EmployeesAsync(cancellationToken);
+        var total = await CountAsync(db.LeaveRequests.Where(r => LeaveRequestRules.PendingStatuses.Contains(r.Status)));
+        var forManager = await CountAsync(await approvers.WaitingForManagersAsync(cancellationToken));
+        return new PendingLeave(forManager, total - forManager);
+
+        Task<int> CountAsync(IQueryable<LeaveRequest> requests) =>
+            requests.CountAsync(r => employees.Any(e => e.Id == r.EmployeeId), cancellationToken);
+    }
+
+    public Task<AttendanceTotals> CountAttendanceAsync(DateOnly from, DateOnly to, CancellationToken cancellationToken = default) =>
+        attendance.CountAsync(from, to, cancellationToken);
 
     public async Task<int> CountNewHiresAsync(DateOnly from, DateOnly to, CancellationToken cancellationToken = default)
     {

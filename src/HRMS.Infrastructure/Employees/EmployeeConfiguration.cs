@@ -56,6 +56,12 @@ internal sealed class EmployeeConfiguration : IEntityTypeConfiguration<Employee>
             .OnDelete(DeleteBehavior.Restrict);
         builder.Navigation(e => e.History).UsePropertyAccessMode(PropertyAccessMode.Field);
 
+        builder.HasMany(e => e.Suspensions)
+            .WithOne()
+            .HasForeignKey(s => s.EmployeeId)
+            .OnDelete(DeleteBehavior.Restrict);
+        builder.Navigation(e => e.Suspensions).UsePropertyAccessMode(PropertyAccessMode.Field);
+
         builder.HasAuditColumns().HasSoftDeleteColumns().HasRowVersion();
     }
 }

@@ -109,7 +109,7 @@ public partial class EmployeeDeletionTests(TestDatabase database) : WebTest
         var opened = VersionIn(await client.GetStringAsync($"/Employees/Delete/{employee}"));
         await using (var db = database.CreateContext())
         {
-            (await db.Employees.SingleAsync(e => e.Id == employee)).Suspend("Test");
+            (await db.Employees.SingleAsync(e => e.Id == employee)).Suspend("Test", TestData.Today);
             await db.SaveChangesAsync();
         }
 

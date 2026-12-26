@@ -45,7 +45,7 @@ public sealed record EmployeeListItem(
     int Id, string EmployeeNumber, string Name, string Department, string Position, EmploymentStatus Status, DateOnly HireDate);
 
 /// <summary>The full record of one employee, with names instead of ids.</summary>
-/// <param name="SuspensionReason">Only for HR and the Auditor; null for everyone else. The same for the two termination values.</param>
+/// <param name="SuspensionReason">Only for HR and the Auditor; null for everyone else. The same for the planned last day and the two termination values.</param>
 public sealed record EmployeeProfile(
     int Id,
     string EmployeeNumber,
@@ -65,6 +65,7 @@ public sealed record EmployeeProfile(
     DateOnly? ContractEndDate,
     DateOnly? EndDate,
     string? SuspensionReason,
+    DateOnly? SuspendedUntil,
     TerminationReason? TerminationReason,
     string? TerminationNote,
     bool HasPhoto)

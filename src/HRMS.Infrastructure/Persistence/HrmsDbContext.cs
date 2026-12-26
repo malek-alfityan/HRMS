@@ -40,6 +40,8 @@ public sealed class HrmsDbContext : IdentityDbContext<ApplicationUser>
 
     public DbSet<EmploymentHistory> EmploymentHistory => Set<EmploymentHistory>();
 
+    public DbSet<Suspension> Suspensions => Set<Suspension>();
+
     // Attendance
     public DbSet<AttendanceSession> AttendanceSessions => Set<AttendanceSession>();
 

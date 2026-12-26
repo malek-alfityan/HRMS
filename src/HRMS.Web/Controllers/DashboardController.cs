@@ -27,7 +27,9 @@ public class DashboardController(
 
         return View(new DashboardViewModel(
             await dashboard.CountEmployeesAsync(cancellationToken),
+            await dashboard.CountPendingLeaveAsync(cancellationToken),
             await dashboard.CountNewHiresAsync(first, last, cancellationToken),
+            await dashboard.CountAttendanceAsync(first, last, cancellationToken),
             first,
             last,
             currentUser.HasPermission(Permissions.ViewAllEmployees)));
