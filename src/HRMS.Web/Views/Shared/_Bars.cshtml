@@ -1,0 +1,16 @@
+@model IReadOnlyCollection<Bar>
+@* A bar chart as a list: the number is always written, so nothing depends on seeing the bar. *@
+@{
+    var largest = Math.Max(1, Model.Max(bar => bar.Value));
+}
+
+<dl class="bars">
+    @foreach (var bar in Model)
+    {
+        <dt>@bar.Label</dt>
+        <dd>
+            <svg aria-hidden="true"><rect width="@(100 * bar.Value / largest)%" height="100%" rx="3" /></svg>
+            @bar.Value
+        </dd>
+    }
+</dl>

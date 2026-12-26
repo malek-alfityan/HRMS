@@ -10,6 +10,7 @@ using HRMS.Application.LeaveManagement;
 using HRMS.Application.Notifications;
 using HRMS.Application.Notifications.Contracts;
 using HRMS.Application.Organization;
+using HRMS.Application.Reporting;
 using HRMS.Domain.Audit;
 using HRMS.Infrastructure.Attendance;
 using HRMS.Infrastructure.Audit;
@@ -20,6 +21,7 @@ using HRMS.Infrastructure.Notifications;
 using HRMS.Infrastructure.Organization;
 using HRMS.Infrastructure.Persistence;
 using HRMS.Infrastructure.Persistence.Interceptors;
+using HRMS.Infrastructure.Reporting;
 
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
@@ -101,6 +103,8 @@ public static class DependencyInjection
         services.AddScoped<ILeaveApprovals, LeaveApprovals>();
         services.AddScoped<IMyLeaveRequests, MyLeaveRequests>();
         services.AddScoped<ILeaveBalanceGeneration, LeaveBalanceGeneration>();
+        services.AddScoped<ReportScope>();
+        services.AddScoped<IDashboard, Dashboard>();
         services.AddScoped<AuditingSaveChangesInterceptor>();
 
         services.AddDbContext<HrmsDbContext>((serviceProvider, options) => options

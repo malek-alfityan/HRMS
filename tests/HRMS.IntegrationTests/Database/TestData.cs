@@ -31,12 +31,13 @@ public static class TestData
         string firstName = "Sami",
         string? email = null,
         EmploymentStatus status = EmploymentStatus.Active,
-        DateOnly? contractEndDate = null)
+        DateOnly? contractEndDate = null,
+        DateOnly? hireDate = null)
     {
         await using var db = database.CreateContext();
         var number = UniqueCode();
         var employee = Employee.Create(
-            number, firstName, "User", email ?? $"{number}@test.local", HireDate,
+            number, firstName, "User", email ?? $"{number}@test.local", hireDate ?? HireDate,
             status == EmploymentStatus.Suspended ? EmploymentStatus.Active : status,
             contractEndDate is null ? EmploymentType.FullTime : EmploymentType.Contract,
             home.DepartmentId, home.PositionId, managerId, contractEndDate);

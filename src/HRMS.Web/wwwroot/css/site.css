@@ -143,6 +143,16 @@ img.avatar { object-fit: cover; }
 .counts { display: flex; flex-wrap: wrap; gap: 1rem 3rem; list-style: none; margin: 0; padding: 0; color: var(--hrms-muted); }
 .counts strong { display: block; color: var(--hrms-text); font-size: 1.75rem; line-height: 1.2; }
 
+/* Dashboard */
+.section-title { font-size: 1.25rem; }
+.card h3 { font-size: 1.0625rem; font-weight: 700; margin: 0 0 1rem; }
+.big-number { display: block; font-size: 2.5rem; line-height: 1.15; }
+.bars { display: grid; grid-template-columns: minmax(0, max-content) minmax(45%, 1fr); gap: .75rem 1rem; align-items: center; margin: 0; }
+.bars dt { font-weight: 400; overflow-wrap: anywhere; }
+.bars dd { display: flex; align-items: center; gap: .75rem; margin: 0; font-weight: 600; }
+.bars svg { flex: 1; height: 14px; min-width: 0; }
+.bars rect { fill: var(--hrms-sidebar-active); }
+
 .error-page { max-width: 37.5rem; }
 .error-page p { margin: 1rem 0; }
 .error-page h1 { font-size: 1.75rem; }

@@ -18,6 +18,8 @@ public static class SiteMenu
 {
     private static readonly MenuItem[] Items =
     [
+        new("People", "Dashboard", "Dashboard",
+            Permissions.ViewReports),
         new("People", "Employees", "Employees",
             Permissions.ViewAllEmployees, Permissions.ViewDirectReports),
         new("Organization", "Departments", "Departments",

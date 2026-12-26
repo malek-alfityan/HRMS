@@ -1,0 +1,71 @@
+@using HRMS.Domain.Employees
+@model DashboardViewModel
+@{
+    ViewData["Title"] = "Dashboard";
+    var headcount = Model.Headcount;
+}
+
+<div class="page-head">
+    <div>
+        <h1>Dashboard</h1>
+        <p>@(Model.SeesEveryone ? "All employees" : "Employees who report to you")</p>
+    </div>
+</div>
+
+<section aria-labelledby="today">
+    <h2 id="today" class="section-title">Today</h2>
+    <div class="row g-4">
+        <div class="col-lg-4">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h3>Active employees</h3>
+                    <strong class="big-number">@headcount.Active</strong>
+                    <p class="mb-0">@headcount.ByStatus[EmploymentStatus.Active] active and @headcount.ByStatus[EmploymentStatus.Probation] on probation</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-8">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h3>Employees by status</h3>
+                    <partial name="_Bars" model="headcount.ByStatus.Select(row => new Bar(row.Key.ToText(), row.Value)).ToList()" />
+                </div>
+            </div>
+        </div>
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body">
+                    <h3>Active employees by department</h3>
+                    @if (headcount.ActiveByDepartment.Count == 0)
+                    {
+                        <p class="mb-0">There are no active employees.</p>
+                    }
+                    else
+                    {
+                        <partial name="_Bars" model="headcount.ActiveByDepartment.Select(row => new Bar(row.Department, row.Employees)).ToList()" />
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="mt-4 pt-2" aria-labelledby="period">
+    <h2 id="period" class="section-title">In a period</h2>
+    <form class="filters" method="get" asp-action="Index">
+        <input class="form-control" type="date" name="from" value="@Model.From.ToString("yyyy-MM-dd")" aria-label="From" />
+        <input class="form-control" type="date" name="to" value="@Model.To.ToString("yyyy-MM-dd")" aria-label="To" />
+        <button type="submit" class="btn btn-outline-secondary">Show</button>
+    </form>
+    <div class="row g-4">
+        <div class="col-lg-4">
+            <div class="card">
+                <div class="card-body">
+                    <h3>New hires</h3>
+                    <strong class="big-number">@Model.NewHires</strong>
+                    <p class="mb-0">Hired @(Model.From == Model.To ? "on" : "from") @DisplayText.ToPeriodText(Model.From, Model.To)</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
