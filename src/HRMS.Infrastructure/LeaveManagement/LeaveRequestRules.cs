@@ -1,4 +1,3 @@
-using HRMS.Application.Attendance.Contracts;
 using HRMS.Application.Common;
 using HRMS.Application.LeaveManagement;
 using HRMS.Domain.Common;
@@ -11,7 +10,7 @@ using Microsoft.EntityFrameworkCore;
 namespace HRMS.Infrastructure.LeaveManagement;
 
 /// <summary>Everything a leave request must pass, in one place for submitting, editing and approving.</summary>
-internal sealed class LeaveRequestRules(HrmsDbContext db, IWorkCalendar calendar, CompanyClock clock)
+internal sealed class LeaveRequestRules(HrmsDbContext db, LeaveCalendar calendar, CompanyClock clock)
 {
     /// <summary>Requests that hold their days: approved, or still waiting for an answer.</summary>
     public static readonly LeaveRequestStatus[] ActiveStatuses =
@@ -35,7 +34,7 @@ internal sealed class LeaveRequestRules(HrmsDbContext db, IWorkCalendar calendar
 
         await CheckDatesAsync(employeeId, type, input, current, cancellationToken);
 
-        var workingDays = await calendar.ListWorkingDaysAsync(start, end, cancellationToken);
+        var workingDays = await calendar.ListDaysAsync(employeeId, start, end, cancellationToken);
         if (workingDays.Count == 0)
         {
             throw new DomainException(UserMessages.LeaveWithoutWorkingDays, nameof(input.StartDate));
@@ -80,7 +79,7 @@ internal sealed class LeaveRequestRules(HrmsDbContext db, IWorkCalendar calendar
             cancellationToken);
 
         var type = await db.LeaveTypes.AsNoTracking().SingleAsync(t => t.Id == request.LeaveTypeId, cancellationToken);
-        var workingDays = await calendar.ListWorkingDaysAsync(request.StartDate, request.EndDate, cancellationToken);
+        var workingDays = await calendar.ListDaysAsync(request.EmployeeId, request.StartDate, request.EndDate, cancellationToken);
         if (workingDays.Count == 0)
         {
             throw new DomainException(UserMessages.LeaveApprovalWithoutWorkingDays);

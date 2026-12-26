@@ -2,7 +2,7 @@
 
 <div class="card-body">
     <h2>Leave</h2>
-    @if (Model is { PendingCancelled: 0, ApprovedCancelled: 0, ShortenedFrom: null })
+    @if (Model is { PendingCancelled: 0, ApprovedCancelled: 0, ShortenedFrom: null, ReturnedDays: 0 })
     {
         <p class="mb-0">No leave requests are affected.</p>
     }

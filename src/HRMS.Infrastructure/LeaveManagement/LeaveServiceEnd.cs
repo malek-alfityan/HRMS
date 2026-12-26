@@ -1,4 +1,3 @@
-using HRMS.Application.Attendance.Contracts;
 using HRMS.Application.LeaveManagement;
 using HRMS.Domain.LeaveManagement;
 using HRMS.Infrastructure.Persistence;
@@ -11,7 +10,7 @@ namespace HRMS.Infrastructure.LeaveManagement;
 /// Closes the leave of an employee whose service ends. The page that asks for confirmation and the change itself
 /// use the same plan, so they always agree.
 /// </summary>
-internal sealed class LeaveServiceEnd(HrmsDbContext db, IWorkCalendar calendar) : ILeaveAtServiceEnd
+internal sealed class LeaveServiceEnd(HrmsDbContext db, LeaveCalendar calendar) : ILeaveAtServiceEnd
 {
     public async Task<LeaveAtServiceEnd> PreviewAsync(
         int employeeId, DateOnly lastWorkingDay, CancellationToken cancellationToken = default)
@@ -20,8 +19,8 @@ internal sealed class LeaveServiceEnd(HrmsDbContext db, IWorkCalendar calendar) 
 
         return new LeaveAtServiceEnd(
             plan.Count(p => p.Request.Status != LeaveRequestStatus.Approved),
-            plan.Count(p => p.Request.Status == LeaveRequestStatus.Approved && p.DaysKept == 0),
-            plan.SingleOrDefault(p => p.DaysKept > 0)?.Request.EndDate, // Approved leave never overlaps, so at most one.
+            plan.Count(p => p.Request.Status == LeaveRequestStatus.Approved && p is { EndsLater: true, DaysKept: 0 }),
+            plan.SingleOrDefault(p => p is { EndsLater: true, DaysKept: > 0 })?.Request.EndDate, // Approved leave never overlaps, so at most one.
             plan.Sum(p => p.DaysToReturn));
     }
 
@@ -34,13 +33,14 @@ internal sealed class LeaveServiceEnd(HrmsDbContext db, IWorkCalendar calendar) 
 
             if (step.DaysToReturn > 0)
             {
-                var balance = await db.LeaveBalances.SingleAsync(
-                    b => b.EmployeeId == employeeId && b.LeaveTypeId == request.LeaveTypeId && b.Year == request.StartDate.Year,
-                    cancellationToken);
-                balance.Return(step.DaysToReturn);
+                await db.ReturnToBalanceAsync(request, step.DaysToReturn, cancellationToken);
             }
 
-            if (step.DaysKept > 0)
+            if (!step.EndsLater)
+            {
+                request.CorrectWorkingDays(step.DaysKept);
+            }
+            else if (step.DaysKept > 0)
             {
                 request.Shorten(lastWorkingDay, step.DaysKept);
             }
@@ -53,11 +53,17 @@ internal sealed class LeaveServiceEnd(HrmsDbContext db, IWorkCalendar calendar) 
 
     private async Task<List<Step>> PlanAsync(int employeeId, DateOnly lastWorkingDay, CancellationToken cancellationToken)
     {
+        // Days of a suspension that lasts until the end are not used, the same as when the employee returns.
+        var suspendedFrom = await db.Suspensions
+            .Where(s => s.EmployeeId == employeeId && s.EndedOn == null)
+            .Select(s => (DateOnly?)s.StartDate)
+            .SingleOrDefaultAsync(cancellationToken);
+
         var rows = await (
             from request in db.LeaveRequests
             where request.EmployeeId == employeeId
             where LeaveRequestRules.PendingStatuses.Contains(request.Status)
-                || (request.Status == LeaveRequestStatus.Approved && request.EndDate > lastWorkingDay)
+                || (request.Status == LeaveRequestStatus.Approved && (request.EndDate > lastWorkingDay || request.EndDate >= suspendedFrom))
             join type in db.LeaveTypes on request.LeaveTypeId equals type.Id
             select new { Request = request, type.UsesBalance })
             .ToListAsync(cancellationToken);
@@ -68,21 +74,31 @@ internal sealed class LeaveServiceEnd(HrmsDbContext db, IWorkCalendar calendar) 
             var request = row.Request;
             if (request.Status != LeaveRequestStatus.Approved)
             {
-                plan.Add(new Step(request, DaysKept: 0, DaysToReturn: 0)); // Nothing was deducted yet.
+                plan.Add(new Step(request, EndsLater: true, DaysKept: 0, DaysToReturn: 0)); // Nothing was deducted yet.
                 continue;
             }
 
-            var daysKept = request.StartDate > lastWorkingDay
-                ? 0
-                : (await calendar.ListWorkingDaysAsync(request.StartDate, lastWorkingDay, cancellationToken)).Count;
+            var endsLater = request.EndDate > lastWorkingDay;
+            var daysKept = endsLater
+                ? await calendar.CountOverlapAsync(request, request.StartDate, lastWorkingDay, cancellationToken)
+                : request.WorkingDays;
 
-            // A holiday that was removed after the approval must not make the leave longer than it was.
-            daysKept = Math.Min(daysKept, request.WorkingDays);
-            plan.Add(new Step(request, daysKept, row.UsesBalance ? request.WorkingDays - daysKept : 0));
+            if (suspendedFrom is { } firstDay)
+            {
+                daysKept = Math.Max(0, daysKept - await calendar.CountOverlapAsync(request, firstDay, lastWorkingDay, cancellationToken));
+            }
+
+            if (!endsLater && daysKept == request.WorkingDays)
+            {
+                continue;
+            }
+
+            plan.Add(new Step(request, endsLater, daysKept, row.UsesBalance ? request.WorkingDays - daysKept : 0));
         }
 
         return plan;
     }
 
-    private sealed record Step(LeaveRequest Request, int DaysKept, int DaysToReturn);
+    /// <param name="EndsLater">The request does not end by the last working day, so it is shortened or cancelled.</param>
+    private sealed record Step(LeaveRequest Request, bool EndsLater, int DaysKept, int DaysToReturn);
 }

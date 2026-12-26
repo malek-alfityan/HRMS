@@ -3,6 +3,7 @@ using System.Net;
 using HRMS.Application.Common;
 using HRMS.Application.Identity.Contracts;
 using HRMS.Application.Notifications.Contracts;
+using HRMS.Domain.Employees;
 using HRMS.Domain.LeaveManagement;
 using HRMS.IntegrationTests.Database;
 
@@ -82,6 +83,30 @@ public class HolidayLeaveTests(TestDatabase database) : WebTest
         await AddHolidayAsync(hr, sunday.AddDays(1), sunday.AddDays(1));
 
         Assert.Equal((3, 3m), await StateAsync(leave));
+    }
+
+    [DatabaseFact]
+    public async Task Holiday_AfterASuspension_ChangesOnlyTheDaysThatStillCount()
+    {
+        var sunday = SundayOf(8);
+        var (hr, _) = await AddSignedInUserAsync(Roles.HRManager);
+        var employee = await database.AddEmployeeAsync(await database.AddHomeAsync(), status: EmploymentStatus.Suspended);
+        await using (var db = database.CreateContext())
+        {
+            // Sunday and Monday, already returned to the balance.
+            await db.Suspensions.Where(s => s.EmployeeId == employee).ExecuteUpdateAsync(set => set
+                .SetProperty(s => s.StartDate, sunday)
+                .SetProperty(s => s.EndedOn, sunday.AddDays(2)));
+        }
+
+        var leave = await AddLeaveAsync(employee, sunday, days: 5, balance: 5, workingDays: 3);
+
+        await AddHolidayAsync(hr, sunday, sunday);
+        Assert.Equal((3, 3m), await StateAsync(leave));
+        await AddHolidayAsync(hr, sunday.AddDays(2), sunday.AddDays(2));
+        Assert.Equal((2, 2m), await StateAsync(leave));
+        Assert.Equal(HttpStatusCode.Redirect, (await DeleteHolidayAsync(hr, sunday)).StatusCode);
+        Assert.Equal((2, 2m), await StateAsync(leave));
     }
 
     private static DateOnly SundayOf(int month) =>

@@ -137,7 +137,8 @@ public sealed class LeaveRequest : AuditableEntity
     }
 
     /// <summary>
-    /// A public holiday inside approved leave was added or deleted. Zero is possible: the whole leave became holidays.
+    /// Approved leave costs more or fewer days: a public holiday was added or deleted, or the employee was suspended.
+    /// Zero is possible, when no day of the leave is left.
     /// </summary>
     public void CorrectWorkingDays(int workingDays)
     {

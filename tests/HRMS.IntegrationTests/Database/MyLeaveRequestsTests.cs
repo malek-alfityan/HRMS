@@ -250,7 +250,7 @@ public class MyLeaveRequestsTests(TestDatabase database)
     {
         await using var db = database.CreateContext();
         var clock = new CompanyClock(new FixedTime(today ?? Sunday), TimeZoneInfo.FindSystemTimeZoneById("Asia/Amman"));
-        var rules = new LeaveRequestRules(db, new WorkCalendar(db), clock);
+        var rules = new LeaveRequestRules(db, new LeaveCalendar(db, new WorkCalendar(db)), clock);
         var approvers = new LeaveApprovers(db, new UserDirectory(db));
         var employees = new EmployeeSummaries(db);
         var notifications = new LeaveNotifications(approvers, employees, new NotificationSender(db, clock));

@@ -1,4 +1,3 @@
-using HRMS.Application.Attendance.Contracts;
 using HRMS.Application.Common;
 using HRMS.Application.Employees.Contracts;
 using HRMS.Application.LeaveManagement;
@@ -16,7 +15,7 @@ internal sealed class LeaveApprovals(
     LeaveApprovers approvers,
     LeaveRequestRules rules,
     LeaveNotifications notifications,
-    IWorkCalendar calendar,
+    LeaveCalendar calendar,
     IEmployeeSummaries employees,
     ICurrentUser currentUser,
     CompanyClock clock)
@@ -227,7 +226,7 @@ internal sealed class LeaveApprovals(
             return new LeaveApprovalFacts(daysLeft, null, null);
         }
 
-        var days = await calendar.ListWorkingDaysAsync(request.StartDate, request.EndDate, cancellationToken);
+        var days = await calendar.ListDaysAsync(request.EmployeeId, request.StartDate, request.EndDate, cancellationToken);
         var (onLeave, limit) = await rules.GetDepartmentLoadAsync(request.EmployeeId, days, cancellationToken);
         return new LeaveApprovalFacts(daysLeft, onLeave, limit);
     }

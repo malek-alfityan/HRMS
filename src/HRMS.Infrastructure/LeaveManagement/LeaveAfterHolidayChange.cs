@@ -15,7 +15,7 @@ namespace HRMS.Infrastructure.LeaveManagement;
 /// to the balance. When a holiday added by mistake is deleted, the day is deducted again. Requests that still wait
 /// need nothing, because their days are counted again at the final approval.
 /// </summary>
-internal sealed class LeaveAfterHolidayChange(HrmsDbContext db, IWorkCalendar calendar, LeaveNotifications notifications)
+internal sealed class LeaveAfterHolidayChange(HrmsDbContext db, LeaveCalendar calendar, LeaveNotifications notifications)
     : IHolidayChangeHandler
 {
     public Task HolidaysAddedAsync(IReadOnlyList<DateOnly> days, CancellationToken cancellationToken) =>
@@ -43,7 +43,7 @@ internal sealed class LeaveAfterHolidayChange(HrmsDbContext db, IWorkCalendar ca
         {
             var request = row.Request;
             var before = request.WorkingDays;
-            var now = (await calendar.ListWorkingDaysAsync(request.StartDate, request.EndDate, cancellationToken)).Count;
+            var now = (await calendar.ListDaysAsync(request.EmployeeId, request.StartDate, request.EndDate, cancellationToken)).Count;
             var changed = days.Count(day => day >= request.StartDate && day <= request.EndDate);
 
             // Only these holidays may change the number. Another reason for a difference, such as a new weekend,
@@ -68,15 +68,15 @@ internal sealed class LeaveAfterHolidayChange(HrmsDbContext db, IWorkCalendar ca
 
     private async Task ChangeBalanceAsync(LeaveRequest request, int moreDays, string employeeName, CancellationToken cancellationToken)
     {
+        if (moreDays < 0)
+        {
+            await db.ReturnToBalanceAsync(request, -moreDays, cancellationToken);
+            return;
+        }
+
         var balance = await db.LeaveBalances.SingleAsync(
             b => b.EmployeeId == request.EmployeeId && b.LeaveTypeId == request.LeaveTypeId && b.Year == request.StartDate.Year,
             cancellationToken);
-
-        if (moreDays < 0)
-        {
-            balance.Return(-moreDays);
-            return;
-        }
 
         if (balance.RemainingDays < moreDays)
         {

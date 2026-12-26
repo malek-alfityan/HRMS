@@ -20,6 +20,8 @@ public static class NotificationText
             $"A public holiday was added during your leave for {Period(item)}. It does not count as leave.",
         NotificationKeys.OwnLeaveHolidayDeleted =>
             $"A public holiday during your leave for {Period(item)} was removed. The day counts as leave again.",
+        NotificationKeys.OwnLeaveSuspended =>
+            $"You were suspended during your leave for {Period(item)}. Those days do not count as leave.",
         _ => throw new InvalidOperationException($"There is no text for the notification '{item.MessageKey}'."),
     };
 

@@ -99,12 +99,14 @@ public static class DependencyInjection
         services.AddScoped<IWorkCalendar, WorkCalendar>();
         services.AddScoped<ILeaveTypeService, LeaveTypeService>();
         services.AddScoped<ILeaveBalances, LeaveBalances>();
+        services.AddScoped<LeaveCalendar>();
         services.AddScoped<LeaveRequestRules>();
         services.AddScoped<LeaveApprovers>();
         services.AddScoped<LeaveNotifications>();
         services.AddScoped<LeaveServiceEnd>();
         services.AddScoped<ILeaveAtServiceEnd>(provider => provider.GetRequiredService<LeaveServiceEnd>());
         services.AddScoped<IEmployeeChangeHandler, LeaveAfterEmployeeChange>();
+        services.AddScoped<IEmployeeChangeHandler, LeaveAfterSuspension>();
         services.AddScoped<IHolidayChangeHandler, LeaveAfterHolidayChange>();
         services.AddScoped<ILeaveApprovals, LeaveApprovals>();
         services.AddScoped<IMyLeaveRequests, MyLeaveRequests>();

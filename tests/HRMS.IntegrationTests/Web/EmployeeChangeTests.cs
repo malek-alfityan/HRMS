@@ -7,6 +7,7 @@ using HRMS.Application.Notifications.Contracts;
 using HRMS.Domain.Attendance;
 using HRMS.Domain.Employees;
 using HRMS.Domain.LeaveManagement;
+using HRMS.Infrastructure.Employees;
 using HRMS.Infrastructure.Identity;
 using HRMS.IntegrationTests.Database;
 
@@ -123,6 +124,68 @@ public partial class EmployeeChangeTests(TestDatabase database) : WebTest
 
         Assert.Contains("name=\"RowVersion\"", await manager.Client.GetStringAsync($"/LeaveApprovals/Details/{pending}"));
         Assert.Equal([NotificationKeys.LeaveWaiting], await NotificationsAsync(manager, pending));
+    }
+
+    [DatabaseFact]
+    public async Task ReturnFromSuspension_GivesTheLeaveDaysBack_Once()
+    {
+        var employee = await AddPersonAsync(Roles.Employee, await database.AddHomeAsync());
+        var hr = await AddPersonAsync(Roles.HRManager, await database.AddHomeAsync());
+        await using (var db = database.CreateContext())
+        {
+            await db.Employees.Where(e => e.Id == employee.EmployeeId)
+                .ExecuteUpdateAsync(set => set.SetProperty(e => e.EmploymentStatus, EmploymentStatus.Probation));
+        }
+
+        var type = await AddTypeAsync(employee, balance: 10);
+        var before = await AddLeaveAsync(employee, type, Monday.AddDays(-1), days: 1, approver: hr);
+        var during = await AddLeaveAsync(employee, type, Monday, days: 4, approver: hr);
+        var pending = await AddLeaveAsync(employee, type, Monday.AddDays(6), days: 2);
+        await SuspendAsync(hr, employee, from: Tuesday, lastDay: Monday.AddDays(6)); // Until the next Sunday.
+        Assert.Equal(5m, await UsedDaysAsync(type));
+
+        using (var scope = Services.CreateScope())
+        {
+            await scope.ServiceProvider.GetRequiredService<SuspensionEnds>().ReturnAllAsync(CancellationToken.None);
+        }
+
+        Assert.Equal((LeaveRequestStatus.Approved, Monday.AddDays(3), 1), await LeaveAsync(during));
+        Assert.Equal(1, (await LeaveAsync(before)).WorkingDays);
+        Assert.Equal(2m, await UsedDaysAsync(type));
+        Assert.Equal([NotificationKeys.OwnLeaveSuspended], await NotificationsAsync(employee, during));
+        Assert.Empty(await NotificationsAsync(employee, before));
+        Assert.Contains("You were suspended during your leave for 8 to 11 Jun 2026.", await HtmlAsync(await employee.Client.GetAsync("/Notifications")));
+
+        await SaveAsync(hr, "Activate", employee, []); // The end of the probation returns nothing again.
+        Assert.Equal(2m, await UsedDaysAsync(type));
+
+        // A request that waited during the suspension costs only the day after it.
+        var url = $"/LeaveApprovals/Details/{pending}";
+        var version = RowVersionPattern().Match(await HtmlAsync(await hr.Client.GetAsync(url))).Groups[1].Value;
+        await PostFormAsync(hr.Client, url, $"/LeaveApprovals/Approve/{pending}", new() { ["RowVersion"] = version });
+        Assert.Equal((LeaveRequestStatus.Approved, Monday.AddDays(7), 1), await LeaveAsync(pending));
+        Assert.Equal(3m, await UsedDaysAsync(type));
+    }
+
+    [DatabaseTheory]
+    [InlineData(2, 2)] // The leave is shortened to the last working day.
+    [InlineData(10, 3)] // The leave was already over.
+    public async Task EndServiceOfASuspendedEmployee_GivesTheLeaveDaysBack(int lastWorkingDay, int leaveEnds)
+    {
+        var employee = await AddPersonAsync(Roles.Employee, await database.AddHomeAsync());
+        var hr = await AddPersonAsync(Roles.HRManager, await database.AddHomeAsync());
+        var type = await AddTypeAsync(employee, balance: 10);
+        var leave = await AddLeaveAsync(employee, type, Monday, days: 4, approver: hr);
+        await SuspendAsync(hr, employee, from: Tuesday);
+        var last = Monday.AddDays(lastWorkingDay);
+
+        var preview = await HtmlAsync(await hr.Client.GetAsync(
+            $"/Employees/EndServiceLeave/{employee.EmployeeId}?lastWorkingDay={last:yyyy-MM-dd}"));
+        Assert.Contains("3 days return to the leave balance.", preview);
+        await EndServiceAsync(hr, employee, last);
+
+        Assert.Equal((LeaveRequestStatus.Approved, Monday.AddDays(leaveEnds), 1), await LeaveAsync(leave));
+        Assert.Equal(1m, await UsedDaysAsync(type));
     }
 
     [DatabaseFact]
@@ -250,6 +313,16 @@ public partial class EmployeeChangeTests(TestDatabase database) : WebTest
         return await db.Notifications
             .Where(n => n.RecipientUserId == person.User.Id && n.RelatedId == requestId && n.RelatedEntity == nameof(LeaveRequest))
             .Select(n => n.MessageKey).ToListAsync();
+    }
+
+    /// <summary>Suspends today and then moves the suspension to the past.</summary>
+    private async Task SuspendAsync(Person hr, Person employee, DateOnly from, DateOnly? lastDay = null)
+    {
+        await StopAsync(hr, employee, "Suspend");
+        await using var db = database.CreateContext();
+        await db.Suspensions.Where(s => s.EmployeeId == employee.EmployeeId).ExecuteUpdateAsync(set => set
+            .SetProperty(s => s.StartDate, from)
+            .SetProperty(s => s.PlannedLastDay, lastDay));
     }
 
     private static Task StopAsync(Person hr, Person employee, string page) =>

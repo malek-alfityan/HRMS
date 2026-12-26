@@ -20,6 +20,9 @@ public static class NotificationKeys
     /// <summary>For the employee: that holiday was deleted, so the day counts as leave again.</summary>
     public const string OwnLeaveHolidayDeleted = "Leave.OwnHolidayDeleted";
 
+    /// <summary>For the employee: they were suspended during approved leave, so those days are back in the balance.</summary>
+    public const string OwnLeaveSuspended = "Leave.OwnSuspended";
+
     /// <summary>For the employee who forgot.</summary>
     public const string OwnMissingCheckOut = "Attendance.OwnMissingCheckOut";
 }
