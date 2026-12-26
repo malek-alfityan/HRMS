@@ -90,11 +90,13 @@ public interface IEmployeeReports
     const int PageSize = 20;
 
     /// <summary>A page number past the end gives the last page.</summary>
-    Task<PagedList<EmployeeReportRow>> ListDirectoryAsync(DirectoryQuery query, CancellationToken cancellationToken = default);
+    Task<PagedList<EmployeeReportRow>> ListDirectoryAsync(
+        DirectoryQuery query, int pageSize = PageSize, CancellationToken cancellationToken = default);
 
     /// <summary>By department and then position, in alphabetical order.</summary>
     Task<IReadOnlyList<PositionHeadcount>> CountByPositionAsync(int? departmentId, CancellationToken cancellationToken = default);
 
     /// <summary>A page number past the end gives the last page.</summary>
-    Task<PagedList<EmployeeReportRow>> ListNewHiresAsync(NewHiresQuery query, CancellationToken cancellationToken = default);
+    Task<PagedList<EmployeeReportRow>> ListNewHiresAsync(
+        NewHiresQuery query, int pageSize = PageSize, CancellationToken cancellationToken = default);
 }

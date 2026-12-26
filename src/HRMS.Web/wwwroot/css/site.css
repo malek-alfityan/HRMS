@@ -175,6 +175,8 @@ img.avatar { object-fit: cover; }
   .compact h1 { font-size: 1.25rem; }
   .compact .page-head { margin-bottom: .875rem; }
   .compact .page-head p { margin-top: .125rem; }
+  .compact .with-export { flex-wrap: nowrap; }
+  .compact .export { --bs-btn-font-size: .8125rem; --bs-btn-padding-x: .75rem; white-space: nowrap; }
   .compact .section-title { font-size: .9375rem; margin-bottom: .625rem; }
   .compact .period { margin-top: 1.125rem; }
   .compact .row { --bs-gutter-x: .625rem; --bs-gutter-y: .625rem; }

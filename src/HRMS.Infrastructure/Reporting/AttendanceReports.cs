@@ -14,7 +14,8 @@ namespace HRMS.Infrastructure.Reporting;
 /// </summary>
 internal sealed class AttendanceReports(HrmsDbContext db, ReportScope scope, AttendanceSummary summary) : IAttendanceReport
 {
-    public async Task<AttendanceReport> CreateAsync(AttendanceReportQuery query, CancellationToken cancellationToken = default)
+    public async Task<AttendanceReport> CreateAsync(
+        AttendanceReportQuery query, int pageSize = IAttendanceReport.PageSize, CancellationToken cancellationToken = default)
     {
         var (first, last) = query.Period;
         var employees = (await scope.EmployeesAsync(cancellationToken)).InDepartment(query.DepartmentId);
@@ -43,7 +44,6 @@ internal sealed class AttendanceReports(HrmsDbContext db, ReportScope scope, Att
                 person.IsPartTime,
                 totals.GetValueOrDefault(person.Id, AttendanceTotals.None)));
 
-        const int pageSize = IAttendanceReport.PageSize;
         var sorted = Sort(rows, query)
             .ThenBy(row => row.Name, StringComparer.OrdinalIgnoreCase)
             .ThenBy(row => row.EmployeeNumber, StringComparer.Ordinal)

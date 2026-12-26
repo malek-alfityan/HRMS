@@ -14,7 +14,7 @@ namespace HRMS.Infrastructure.Reporting;
 internal sealed class EmployeeReports(HrmsDbContext db, ReportScope scope, CompanyClock clock) : IEmployeeReports
 {
     public async Task<PagedList<EmployeeReportRow>> ListDirectoryAsync(
-        DirectoryQuery query, CancellationToken cancellationToken = default)
+        DirectoryQuery query, int pageSize = IEmployeeReports.PageSize, CancellationToken cancellationToken = default)
     {
         var employees = (await scope.EmployeesAsync(cancellationToken)).InDepartment(query.DepartmentId);
 
@@ -41,7 +41,7 @@ internal sealed class EmployeeReports(HrmsDbContext db, ReportScope scope, Compa
             _ => employees.Where(e => e.EmploymentStatus != EmploymentStatus.Terminated),
         };
 
-        return await ToPageAsync(employees, query.Sort, query.Descending, query.Page, cancellationToken);
+        return await ToPageAsync(employees, query.Sort, query.Descending, query.Page, pageSize, cancellationToken);
     }
 
     public async Task<IReadOnlyList<PositionHeadcount>> CountByPositionAsync(
@@ -65,18 +65,22 @@ internal sealed class EmployeeReports(HrmsDbContext db, ReportScope scope, Compa
     }
 
     public async Task<PagedList<EmployeeReportRow>> ListNewHiresAsync(
-        NewHiresQuery query, CancellationToken cancellationToken = default)
+        NewHiresQuery query, int pageSize = IEmployeeReports.PageSize, CancellationToken cancellationToken = default)
     {
         var employees = (await scope.EmployeesAsync(cancellationToken)).InDepartment(query.DepartmentId)
             .HiredIn(query.From, query.To);
 
-        return await ToPageAsync(employees, query.Sort, query.Descending, query.Page, cancellationToken);
+        return await ToPageAsync(employees, query.Sort, query.Descending, query.Page, pageSize, cancellationToken);
     }
 
     private async Task<PagedList<EmployeeReportRow>> ToPageAsync(
-        IQueryable<Employee> employees, EmployeeReportSort sort, bool descending, int page, CancellationToken cancellationToken)
+        IQueryable<Employee> employees,
+        EmployeeReportSort sort,
+        bool descending,
+        int page,
+        int pageSize,
+        CancellationToken cancellationToken)
     {
-        const int pageSize = IEmployeeReports.PageSize;
         var totalCount = await employees.CountAsync(cancellationToken);
         page = Math.Clamp(page, 1, PagedList<EmployeeReportRow>.PageCountFor(totalCount, pageSize));
         var onLeave = db.EmployeesOnLeave(clock.Today);

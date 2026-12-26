@@ -6,9 +6,4 @@
     LeaveRequestStatus.Approved => "status-active",
     LeaveRequestStatus.Rejected => "status-suspended",
     _ => "",
-})">@(Model switch
-{
-    LeaveRequestStatus.PendingManager => "Waiting for manager",
-    LeaveRequestStatus.PendingHr => "Waiting for HR",
-    _ => Model.ToText(),
-})</span>
+})">@Model.ToText()</span>

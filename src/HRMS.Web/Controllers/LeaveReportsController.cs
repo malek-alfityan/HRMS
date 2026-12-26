@@ -1,3 +1,4 @@
+using HRMS.Application.Audit.Contracts;
 using HRMS.Application.Common;
 using HRMS.Application.Identity.Contracts;
 using HRMS.Application.LeaveManagement;
@@ -17,9 +18,11 @@ public class LeaveReportsController(
     ILeaveReports reports,
     IDepartmentService departments,
     ILeaveTypeService leaveTypes,
+    ICurrentUser currentUser,
+    IAuditLogger auditLogger,
     CompanyClock clock,
     IExceptionTranslator exceptionTranslator)
-    : AppController(exceptionTranslator)
+    : ReportPageController(auditLogger, currentUser, exceptionTranslator)
 {
     [HttpGet]
     public async Task<IActionResult> LeaveRequests(
@@ -28,6 +31,7 @@ public class LeaveReportsController(
         int? departmentId,
         int? leaveTypeId,
         LeaveReportStatus status,
+        bool export,
         CancellationToken cancellationToken,
         LeaveReportSort sort = LeaveReportSort.Requested,
         bool descending = true,
@@ -44,8 +48,25 @@ public class LeaveReportsController(
             Page = page,
         };
 
+        if (export)
+        {
+            var requests = await reports.ListRequestsAsync(query, EveryRow, cancellationToken);
+            return await CsvAsync("Leave requests", FileDates(query.Period), requests.Items,
+            [
+                new("Employee", row => row.Employee),
+                new("Type", row => row.LeaveType),
+                new("First day", row => row.StartDate),
+                new("Last day", row => row.EndDate),
+                new("Days", row => row.WorkingDays),
+                new("Submitted", row => row.RequestedOn),
+                new("Decided by", row => row.Decision?.Name),
+                new("Decided on", row => row.Decision?.Date),
+                new("Status", row => row.Status.ToText()),
+            ], cancellationToken);
+        }
+
         return View(new LeaveRequestsViewModel(
-            await reports.ListRequestsAsync(query, cancellationToken),
+            await reports.ListRequestsAsync(query, cancellationToken: cancellationToken),
             await departments.ListOptionsAsync(cancellationToken),
             await leaveTypes.ListAsync(cancellationToken),
             query));
@@ -53,12 +74,28 @@ public class LeaveReportsController(
 
     [HttpGet]
     public async Task<IActionResult> LeaveSummary(
-        DateOnly? from, DateOnly? to, int? departmentId, LeaveReportGroup group, CancellationToken cancellationToken)
+        DateOnly? from, DateOnly? to, int? departmentId, LeaveReportGroup group, bool export, CancellationToken cancellationToken)
     {
         var period = ReportPeriod.Create(from, to, clock.Today);
+        var rows = await reports.SummarizeAsync(period, departmentId, group, cancellationToken);
+
+        if (export)
+        {
+            return await CsvAsync("Leave approvals summary", FileDates(period), rows,
+            [
+                new(group == LeaveReportGroup.Department ? "Department" : "Leave type", row => row.Name),
+                new("Requests", row => row.Requests),
+                new("Approved", row => row.Approved),
+                new("Rejected", row => row.Rejected),
+                new("Pending", row => row.Pending),
+                new("Cancelled", row => row.Cancelled),
+                new("Approval rate %", row => row.ApprovalRate is { } rate ? Math.Round(rate * 100) : null),
+                new("Days approved", row => row.DaysApproved),
+            ], cancellationToken);
+        }
 
         return View(new LeaveSummaryViewModel(
-            await reports.SummarizeAsync(period, departmentId, group, cancellationToken),
+            rows,
             await departments.ListOptionsAsync(cancellationToken),
             period,
             departmentId,

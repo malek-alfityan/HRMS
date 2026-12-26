@@ -24,11 +24,12 @@
 
 <div class="compact">
     <a class="back-link" asp-action="Index">All reports</a>
-    <div class="page-head">
+    <div class="page-head with-export">
         <div>
             <h1>Employee directory</h1>
             <p>@employees.TotalCount @(employees.TotalCount == 1 ? "employee" : "employees")</p>
         </div>
+        <partial name="_ExportLink" />
     </div>
 
     <form class="filters" method="get" asp-action="Directory">

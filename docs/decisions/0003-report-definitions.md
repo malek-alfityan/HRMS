@@ -46,6 +46,9 @@ A day is never counted as absence when it is:
 ## Good to know
 
 - The leave reports do not show the reason of a request or of a rejection, because it can be personal.
+- Every report can be downloaded as a CSV file, with all rows of the chosen filters and without the total row, so Excel can
+  add the numbers up itself. The download has the same permission as the page and is written to the audit log.
+- Text that Excel would read as a formula gets a `'` in front, so a name can never run something on the reader's computer.
 - Dates are company dates (`Hrms:TimeZoneId`), not UTC.
 - An employee added before their first day already has the status Active, so they count as active from the day they are added.
 - The numbers are counted by SQL Server when the page opens. Nothing is stored, so they cannot be out of date.

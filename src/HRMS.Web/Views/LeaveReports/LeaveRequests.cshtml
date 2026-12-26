@@ -27,11 +27,12 @@
 
 <div class="compact">
     <a class="back-link" asp-controller="Reports" asp-action="Index">All reports</a>
-    <div class="page-head">
+    <div class="page-head with-export">
         <div>
             <h1>Leave requests</h1>
             <p>@requests.TotalCount @(requests.TotalCount == 1 ? "request" : "requests") submitted @(query.Period.IsOneDay ? "on" : "from") @DisplayText.ToPeriodText(query.Period.From, query.Period.To)</p>
         </div>
+        <partial name="_ExportLink" />
     </div>
 
     <form class="filters" method="get" asp-action="LeaveRequests">

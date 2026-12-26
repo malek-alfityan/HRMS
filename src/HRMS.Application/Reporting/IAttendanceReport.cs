@@ -46,5 +46,6 @@ public interface IAttendanceReport
     const int PageSize = 20;
 
     /// <summary>A page number past the end gives the last page.</summary>
-    Task<AttendanceReport> CreateAsync(AttendanceReportQuery query, CancellationToken cancellationToken = default);
+    Task<AttendanceReport> CreateAsync(
+        AttendanceReportQuery query, int pageSize = PageSize, CancellationToken cancellationToken = default);
 }

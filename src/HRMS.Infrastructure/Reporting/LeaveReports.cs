@@ -15,7 +15,7 @@ namespace HRMS.Infrastructure.Reporting;
 internal sealed class LeaveReports(HrmsDbContext db, ReportScope scope, CompanyClock clock) : ILeaveReports
 {
     public async Task<PagedList<LeaveReportRow>> ListRequestsAsync(
-        LeaveRequestsQuery query, CancellationToken cancellationToken = default)
+        LeaveRequestsQuery query, int pageSize = ILeaveReports.PageSize, CancellationToken cancellationToken = default)
     {
         var rows = await SubmittedInAsync(query.Period, query.DepartmentId, cancellationToken);
 
@@ -33,7 +33,6 @@ internal sealed class LeaveReports(HrmsDbContext db, ReportScope scope, CompanyC
             _ => rows,
         };
 
-        const int pageSize = ILeaveReports.PageSize;
         var totalCount = await rows.CountAsync(cancellationToken);
         var page = Math.Clamp(query.Page, 1, PagedList<LeaveReportRow>.PageCountFor(totalCount, pageSize));
 

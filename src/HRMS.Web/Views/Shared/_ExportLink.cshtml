@@ -1,0 +1,8 @@
+@using Microsoft.AspNetCore.Http.Extensions
+@* The address of the open report with its filters and order, but without the page: a file has all rows. *@
+@{
+    var request = ViewContext.HttpContext.Request;
+    var filters = request.Query.Where(item => !string.Equals(item.Key, "page", StringComparison.OrdinalIgnoreCase));
+    var address = request.PathBase + request.Path + new QueryBuilder(filters) { { "export", "true" } }.ToQueryString();
+}
+<a class="btn btn-outline-secondary export" href="@address">Export CSV</a>

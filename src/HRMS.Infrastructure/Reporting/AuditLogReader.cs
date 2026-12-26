@@ -21,6 +21,8 @@ internal sealed class AuditLogReader(HrmsDbContext db, ICurrentUser currentUser,
 {
     private const string PageEntity = "Page"; // A refused page; its id is the address.
 
+    private const string ReportEntity = "Report"; // A downloaded report; its id is the title.
+
     private static readonly string[] AccountEntities = [UserAudit.EntityName, PageEntity];
 
     private static readonly Dictionary<AuditRecordKind, string[]> EntitiesByKind = new()
@@ -30,6 +32,7 @@ internal sealed class AuditLogReader(HrmsDbContext db, ICurrentUser currentUser,
         [AuditRecordKind.Leave] = [nameof(LeaveRequest), nameof(LeaveBalance), nameof(LeaveType)],
         [AuditRecordKind.Organization] = [nameof(Department), nameof(Position)],
         [AuditRecordKind.Settings] = [nameof(WorkSettings), nameof(PublicHoliday)],
+        [AuditRecordKind.Exports] = [ReportEntity],
         [AuditRecordKind.Accounts] = AccountEntities,
     };
 
@@ -135,7 +138,7 @@ internal sealed class AuditLogReader(HrmsDbContext db, ICurrentUser currentUser,
     private static string? RecordName(AuditLog log, List<AuditFieldChange> changes, Names names) => log switch
     {
         { EntityId: null } or { EntityName: nameof(WorkSettings) } => null, // There is only one row of work settings.
-        { EntityName: PageEntity } => log.EntityId,
+        { EntityName: PageEntity or ReportEntity } => log.EntityId,
 
         // A record that is gone for good can still be named from its own entry.
         _ => names.Find(log.EntityName, log.EntityId)

@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Text.RegularExpressions;
 
 using HRMS.Application.LeaveManagement;
+using HRMS.Domain.LeaveManagement;
 
 namespace HRMS.Web.Models;
 
@@ -10,6 +11,13 @@ public static partial class DisplayText
 {
     /// <summary>FullTime becomes "Full time".</summary>
     public static string ToText(this Enum value) => ToWords(value.ToString());
+
+    public static string ToText(this LeaveRequestStatus status) => status switch
+    {
+        LeaveRequestStatus.PendingManager => "Waiting for manager",
+        LeaveRequestStatus.PendingHr => "Waiting for HR",
+        _ => ToWords(status.ToString()),
+    };
 
     /// <summary>The same for a name that is already text.</summary>
     public static string ToWords(string name) =>

@@ -12,6 +12,9 @@ public enum AuditRecordKind
     Organization,
     Settings,
 
+    /// <summary>Reports that someone downloaded.</summary>
+    Exports,
+
     /// <summary>User accounts, sign-ins and refused pages.</summary>
     Accounts,
 }

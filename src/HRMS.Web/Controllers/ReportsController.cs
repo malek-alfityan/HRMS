@@ -1,3 +1,4 @@
+using HRMS.Application.Audit.Contracts;
 using HRMS.Application.Common;
 using HRMS.Application.Identity.Contracts;
 using HRMS.Application.Organization;
@@ -17,38 +18,72 @@ public class ReportsController(
     IDepartmentService departments,
     IPositionService positions,
     ICurrentUser currentUser,
+    IAuditLogger auditLogger,
     CompanyClock clock,
     IExceptionTranslator exceptionTranslator)
-    : AppController(exceptionTranslator)
+    : ReportPageController(auditLogger, currentUser, exceptionTranslator)
 {
     [HttpGet]
     public IActionResult Index()
     {
-        ViewData["SeesEveryone"] = currentUser.HasPermission(Permissions.ViewAllEmployees);
-        ViewData["SeesLeave"] = currentUser.HasPermission(Permissions.ViewLeaveReports);
+        ViewData["SeesEveryone"] = CurrentUser.HasPermission(Permissions.ViewAllEmployees);
+        ViewData["SeesLeave"] = CurrentUser.HasPermission(Permissions.ViewLeaveReports);
         return View();
     }
 
     [HttpGet]
-    public async Task<IActionResult> Directory(DirectoryQuery query, CancellationToken cancellationToken) =>
-        View(new DirectoryViewModel(
-            await reports.ListDirectoryAsync(query, cancellationToken),
+    public async Task<IActionResult> Directory(DirectoryQuery query, bool export, CancellationToken cancellationToken)
+    {
+        if (export)
+        {
+            var employees = await reports.ListDirectoryAsync(query, EveryRow, cancellationToken);
+            return await CsvAsync("Employee directory", FileDate(clock.Today), employees.Items,
+            [
+                new("Number", row => row.EmployeeNumber),
+                new("Name", row => row.Name),
+                new("Department", row => row.Department),
+                new("Position", row => row.Position),
+                new("Manager", row => row.Manager),
+                new("Work email", row => row.WorkEmail),
+                new("Type", row => row.Type.ToText()),
+                new("Status", row => row.Status.ToText()),
+                new("On leave today", row => row.IsOnLeave ? "Yes" : "No"),
+            ], cancellationToken);
+        }
+
+        return View(new DirectoryViewModel(
+            await reports.ListDirectoryAsync(query, cancellationToken: cancellationToken),
             await departments.ListOptionsAsync(cancellationToken),
             await positions.ListAsync(search: null, departmentId: null, isActive: null, cancellationToken),
             query));
+    }
 
     [HttpGet]
-    public async Task<IActionResult> ByPosition(int? departmentId, CancellationToken cancellationToken) =>
-        View(new ByPositionViewModel(
-            await reports.CountByPositionAsync(departmentId, cancellationToken),
-            await departments.ListOptionsAsync(cancellationToken),
-            departmentId));
+    public async Task<IActionResult> ByPosition(int? departmentId, bool export, CancellationToken cancellationToken)
+    {
+        var headcounts = await reports.CountByPositionAsync(departmentId, cancellationToken);
+
+        if (export)
+        {
+            return await CsvAsync("By department and position", FileDate(clock.Today), headcounts,
+            [
+                new("Department", row => row.Department),
+                new("Position", row => row.Position),
+                new("Active", row => row.Active),
+                new("Probation", row => row.Probation),
+                new("Total", row => row.Total),
+            ], cancellationToken);
+        }
+
+        return View(new ByPositionViewModel(headcounts, await departments.ListOptionsAsync(cancellationToken), departmentId));
+    }
 
     [HttpGet]
     public async Task<IActionResult> NewHires(
         DateOnly? from,
         DateOnly? to,
         int? departmentId,
+        bool export,
         CancellationToken cancellationToken,
         EmployeeReportSort sort = EmployeeReportSort.HireDate,
         bool descending = true,
@@ -65,8 +100,22 @@ public class ReportsController(
             Page = page,
         };
 
+        if (export)
+        {
+            var employees = await reports.ListNewHiresAsync(query, EveryRow, cancellationToken);
+            return await CsvAsync("New hires", FileDates(period), employees.Items,
+            [
+                new("Number", row => row.EmployeeNumber),
+                new("Name", row => row.Name),
+                new("Department", row => row.Department),
+                new("Position", row => row.Position),
+                new("Hire date", row => row.HireDate),
+                new("Status now", row => row.Status.ToText()),
+            ], cancellationToken);
+        }
+
         return View(new NewHiresViewModel(
-            await reports.ListNewHiresAsync(query, cancellationToken),
+            await reports.ListNewHiresAsync(query, cancellationToken: cancellationToken),
             await departments.ListOptionsAsync(cancellationToken),
             query));
     }
@@ -78,6 +127,7 @@ public class ReportsController(
         int? departmentId,
         AttendanceReportSort sort,
         bool descending,
+        bool export,
         CancellationToken cancellationToken,
         int page = 1)
     {
@@ -90,9 +140,33 @@ public class ReportsController(
             Page = page,
         };
 
+        if (export)
+        {
+            var isOneDay = query.Period.IsOneDay;
+            var report = await attendance.CreateAsync(query, EveryRow, cancellationToken);
+            return await CsvAsync("Attendance summary", FileDates(query.Period), report.Employees.Items,
+            [
+                new("Number", row => row.EmployeeNumber),
+                new("Name", row => row.Name),
+                new("Department", row => row.Department),
+                new("Present", row => row.Totals.DaysPresent),
+                new("Late", row => row.Totals.DaysLate),
+                new("Absent", row => row.Totals.DaysAbsent),
+                new("On leave", row => row.Totals.DaysOnLeave),
+                new("Suspended", row => row.Totals.DaysSuspended),
+                new("No check-out", row => row.Totals.MissingCheckOuts),
+                isOneDay
+                    ? new("Hours worked", row => Hours(row.Totals.Worked))
+                    : new("Hours missing", row => row.IsPartTime ? null : Hours(row.Totals.Missing)),
+            ], cancellationToken);
+        }
+
         return View(new AttendanceReportViewModel(
-            await attendance.CreateAsync(query, cancellationToken),
+            await attendance.CreateAsync(query, cancellationToken: cancellationToken),
             await departments.ListOptionsAsync(cancellationToken),
             query));
     }
+
+    // Numbers, so that Excel can add them up.
+    private static double Hours(TimeSpan time) => Math.Round(time.TotalHours, 2);
 }

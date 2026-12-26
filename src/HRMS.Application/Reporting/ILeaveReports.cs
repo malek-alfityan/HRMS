@@ -82,7 +82,8 @@ public interface ILeaveReports
     const int PageSize = 20;
 
     /// <summary>A page number past the end gives the last page.</summary>
-    Task<PagedList<LeaveReportRow>> ListRequestsAsync(LeaveRequestsQuery query, CancellationToken cancellationToken = default);
+    Task<PagedList<LeaveReportRow>> ListRequestsAsync(
+        LeaveRequestsQuery query, int pageSize = PageSize, CancellationToken cancellationToken = default);
 
     /// <summary>In alphabetical order, only leave types or departments with requests.</summary>
     Task<IReadOnlyList<LeaveSummaryRow>> SummarizeAsync(

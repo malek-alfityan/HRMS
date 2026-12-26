@@ -164,6 +164,7 @@ public static class AuditText
         "Updated" => "changed",
         "Deleted" => "deleted",
         "Restored" => "restored",
+        "Exported" => "exported",
         _ => null,
     };
 }
