@@ -1,3 +1,4 @@
+using HRMS.Application.Common;
 using HRMS.Application.Reporting;
 using HRMS.Domain.Employees;
 using HRMS.Domain.LeaveManagement;
@@ -11,11 +12,13 @@ namespace HRMS.Infrastructure.Reporting;
 
 /// <summary>SQL Server does the counting; no employee is loaded.</summary>
 internal sealed class Dashboard(
-    HrmsDbContext db, ReportScope scope, LeaveApprovers approvers, AttendanceSummary attendance) : IDashboard
+    HrmsDbContext db, ReportScope scope, LeaveApprovers approvers, AttendanceSummary attendance, CompanyClock clock) : IDashboard
 {
     public async Task<Headcount> CountEmployeesAsync(CancellationToken cancellationToken = default)
     {
         var employees = await scope.EmployeesAsync(cancellationToken);
+
+        var onLeave = db.EmployeesOnLeave(clock.Today);
 
         var byStatus = await employees
             .GroupBy(e => e.EmploymentStatus)
@@ -32,6 +35,7 @@ internal sealed class Dashboard(
 
         return new Headcount(
             Enum.GetValues<EmploymentStatus>().ToDictionary(status => status, status => byStatus.GetValueOrDefault(status)),
+            await employees.Working().CountAsync(e => onLeave.Contains(e.Id), cancellationToken),
             byDepartment);
     }
 
@@ -52,6 +56,6 @@ internal sealed class Dashboard(
     public async Task<int> CountNewHiresAsync(DateOnly from, DateOnly to, CancellationToken cancellationToken = default)
     {
         var employees = await scope.EmployeesAsync(cancellationToken);
-        return await employees.CountAsync(e => e.HireDate >= from && e.HireDate <= to, cancellationToken);
+        return await employees.HiredIn(from, to).CountAsync(cancellationToken);
     }
 }

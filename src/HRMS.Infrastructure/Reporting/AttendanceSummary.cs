@@ -49,6 +49,13 @@ internal sealed class AttendanceSummary(HrmsDbContext db, ReportScope scope, IWo
                 && !db.AttendanceSessions.Any(s => s.EmployeeId == e.Id && s.WorkDate == day)))
             .CountAsync(cancellationToken);
 
+        var suspended = await employees
+            .SelectMany(e => days.Where(day =>
+                e.Suspensions.Any(s => s.StartDate <= day && (s.EndedOn == null || s.EndedOn > day))
+                && !approvedLeave.Any(r => r.EmployeeId == e.Id && r.StartDate <= day && r.EndDate >= day)
+                && !db.AttendanceSessions.Any(s => s.EmployeeId == e.Id && s.WorkDate == day)))
+            .CountAsync(cancellationToken);
+
         var absent = await employees
             .Where(e => e.IdentityUserId != null) // Without an account nobody can check in.
             .SelectMany(e => pastDays.Where(day =>
@@ -66,6 +73,6 @@ internal sealed class AttendanceSummary(HrmsDbContext db, ReportScope scope, IWo
         var missingCheckOuts = await sessions.CountAsync(
             s => s.Status == AttendanceStatus.MissingCheckOut, cancellationToken);
 
-        return new AttendanceTotals(present, late, absent, onLeave, TimeSpan.FromMinutes(minutes), missingCheckOuts);
+        return new AttendanceTotals(present, late, absent, onLeave, suspended, TimeSpan.FromMinutes(minutes), missingCheckOuts);
     }
 }

@@ -112,6 +112,7 @@ public static class DependencyInjection
         services.AddScoped<ReportScope>();
         services.AddScoped<AttendanceSummary>();
         services.AddScoped<IDashboard, Dashboard>();
+        services.AddScoped<IEmployeeReports, EmployeeReports>();
         services.AddScoped<AuditingSaveChangesInterceptor>();
 
         services.AddDbContext<HrmsDbContext>((serviceProvider, options) => options

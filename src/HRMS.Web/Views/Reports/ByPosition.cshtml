@@ -1,0 +1,71 @@
+@model ByPositionViewModel
+@{
+    ViewData["Title"] = "By department and position";
+    var total = Model.Positions.Sum(p => p.Total);
+}
+
+<div class="compact">
+    <a class="back-link" asp-action="Index">All reports</a>
+    <div class="page-head">
+        <div>
+            <h1>By department and position</h1>
+            <p>@total active @(total == 1 ? "employee" : "employees")</p>
+        </div>
+    </div>
+
+    <form class="filters" method="get" asp-action="ByPosition">
+        <partial name="_DepartmentFilter" model="Model.Departments" view-data="@(new ViewDataDictionary(ViewData) { ["DepartmentId"] = Model.DepartmentId })" />
+        <button type="submit" class="btn btn-outline-secondary">Show</button>
+    </form>
+
+    @if (Model.Positions.Count == 0)
+    {
+        <p class="empty">There are no active employees.</p>
+    }
+    else
+    {
+        <div class="table-box">
+            <table class="table report-groups">
+                <thead>
+                    <tr>
+                        <th scope="col">Department and position</th>
+                        <th scope="col">Active</th>
+                        <th scope="col">Probation</th>
+                        <th scope="col">Total</th>
+                    </tr>
+                </thead>
+                @foreach (var department in Model.Positions.GroupBy(p => p.DepartmentId))
+                {
+                    <tbody>
+                        <tr class="group">
+                            <th scope="rowgroup">@department.First().Department</th>
+                            <td>@department.Sum(p => p.Active)</td>
+                            <td>@department.Sum(p => p.Probation)</td>
+                            <td>@department.Sum(p => p.Total)</td>
+                        </tr>
+                        @foreach (var position in department)
+                        {
+                            <tr>
+                                <th scope="row">@position.Position</th>
+                                <td>@position.Active</td>
+                                <td>@position.Probation</td>
+                                <td>@position.Total</td>
+                            </tr>
+                        }
+                    </tbody>
+                }
+                @if (Model.DepartmentId is null)
+                {
+                    <tfoot>
+                        <tr>
+                            <th scope="row">All departments</th>
+                            <td>@Model.Positions.Sum(p => p.Active)</td>
+                            <td>@Model.Positions.Sum(p => p.Probation)</td>
+                            <td>@total</td>
+                        </tr>
+                    </tfoot>
+                }
+            </table>
+        </div>
+    }
+</div>

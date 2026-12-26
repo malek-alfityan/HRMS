@@ -6,11 +6,12 @@
     var headcount = Model.Headcount;
     var leave = Model.PendingLeave;
     var attendance = Model.Attendance;
+    var period = Model.Period;
 
     string Number(double value) => value.ToString("#,##0.#", CultureInfo.InvariantCulture);
 }
 
-<div class="dashboard">
+<div class="compact">
     <div class="page-head">
         <div>
             <h1>Dashboard</h1>
@@ -21,7 +22,7 @@
     <section aria-labelledby="today">
         <h2 id="today" class="section-title">Today</h2>
         <div class="row g-4">
-            <div class="col-6">
+            <div class="col-6 col-lg-3">
                 <div class="card h-100">
                     <div class="card-body">
                         <h3>Active employees</h3>
@@ -30,7 +31,25 @@
                     </div>
                 </div>
             </div>
-            <div class="col-6">
+            <div class="col-6 col-lg-3">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <h3>On leave today</h3>
+                        <strong class="big-number">@headcount.OnLeave</strong>
+                        <p class="mb-0">Part of the active</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-lg-3">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <h3>Suspended</h3>
+                        <strong class="big-number">@headcount.ByStatus[EmploymentStatus.Suspended]</strong>
+                        <p class="mb-0">Not in the active</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-lg-3">
                 <div class="card h-100">
                     <div class="card-body">
                         <h3>Pending leave</h3>
@@ -68,8 +87,8 @@
     <section class="period" aria-labelledby="period">
         <h2 id="period" class="section-title">In a period</h2>
         <form class="filters" method="get" asp-action="Index">
-            <input class="form-control" type="date" name="from" value="@Model.From.ToString("yyyy-MM-dd")" aria-label="From" />
-            <input class="form-control" type="date" name="to" value="@Model.To.ToString("yyyy-MM-dd")" aria-label="To" />
+            <input class="form-control" type="date" name="from" value="@period.From.ToString("yyyy-MM-dd")" aria-label="From" />
+            <input class="form-control" type="date" name="to" value="@period.To.ToString("yyyy-MM-dd")" aria-label="To" />
             <button type="submit" class="btn btn-outline-secondary">Show</button>
         </form>
         <div class="row g-4">
@@ -77,8 +96,8 @@
                 <div class="card h-100">
                     <div class="card-body new-hires">
                         <h3>New hires</h3>
-                        <strong class="big-number">@Model.NewHires</strong>
-                        <p class="mb-0">Hired @(Model.From == Model.To ? "on" : "from") @DisplayText.ToPeriodText(Model.From, Model.To)</p>
+                        <strong class="big-number"><a asp-controller="Reports" asp-action="NewHires" asp-route-from="@period.From.ToString("yyyy-MM-dd")" asp-route-to="@period.To.ToString("yyyy-MM-dd")" aria-label="@Model.NewHires new hires, open the report">@Model.NewHires</a></strong>
+                        <p class="mb-0">Hired @(period.From == period.To ? "on" : "from") @DisplayText.ToPeriodText(period.From, period.To)</p>
                     </div>
                 </div>
             </div>
@@ -91,6 +110,7 @@
                             <li><strong>@Number(attendance.DaysLate)</strong> Days late</li>
                             <li><strong>@Number(attendance.DaysAbsent)</strong> Days absent</li>
                             <li><strong>@Number(attendance.DaysOnLeave)</strong> Days on leave</li>
+                            <li><strong>@Number(attendance.DaysSuspended)</strong> Days suspended</li>
                             <li><strong>@Number(attendance.Worked.TotalHours)</strong> Hours worked</li>
                         </ul>
                         @if (attendance.MissingCheckOuts > 0)

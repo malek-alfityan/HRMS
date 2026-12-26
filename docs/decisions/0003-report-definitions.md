@@ -9,12 +9,15 @@ The dashboard and the reports use the same definitions, so the same question alw
 | Number | Definition |
 | --- | --- |
 | Active employees | Status Active or Probation, and not deleted. Suspended and terminated employees are not counted. |
+| On leave today | Active employees with approved leave today. They are still active, so they are part of that number. |
+| Suspended | Status Suspended. Never part of the active employees. |
 | Employees by status | Everyone who is not deleted, by their status now. Includes terminated employees. |
-| Active employees by department | The active employees, by their department now. The departments add up to the number of active employees. |
+| Active employees by department and position | The active employees, by their department and position now. The departments add up to the number of active employees. |
 | Pending leave | Requests without a final answer. "Manager" means the direct manager can decide now; all others wait for HR. |
 | Days present | Working days with at least one check-in. |
 | Days late | Days present on which the first check-in was late. |
 | Days on leave | Working days of approved leave without a check-in. |
+| Days suspended | Working days of a suspension without a check-in and without approved leave. |
 | Days absent | Working days that are over, without a check-in and without approved leave. See below. |
 | Hours worked | All time between check-in and check-out, also on weekends and holidays. Records without a check-out add nothing and are counted separately. |
 | New hires | Hire date inside the chosen period, both days included. Counted even if the employee left later. |

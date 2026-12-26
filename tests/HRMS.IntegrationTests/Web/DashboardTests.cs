@@ -6,7 +6,6 @@ using HRMS.Application.Common;
 using HRMS.Application.Identity.Contracts;
 using HRMS.Domain.Attendance;
 using HRMS.Domain.Employees;
-using HRMS.Domain.LeaveManagement;
 using HRMS.IntegrationTests.Database;
 
 using Microsoft.EntityFrameworkCore;
@@ -45,8 +44,8 @@ public partial class DashboardTests(TestDatabase database) : WebTest
         await database.AddEmployeeAsync(home, managerId);
         await database.AddEmployeeAsync(other, managerId, status: EmploymentStatus.Probation);
         await database.AddEmployeeAsync(home, managerId, status: EmploymentStatus.Suspended);
-        await EndServiceAsync(await database.AddEmployeeAsync(home, managerId));
-        await DeleteAsync(await database.AddEmployeeAsync(home, managerId));
+        await database.EndServiceAsync(await database.AddEmployeeAsync(home, managerId));
+        await database.DeleteEmployeeAsync(await database.AddEmployeeAsync(home, managerId));
         await database.AddEmployeeAsync(home); // Same department, but reports to nobody.
 
         var html = await HtmlAsync(await client.GetAsync("/Dashboard"));
@@ -67,7 +66,7 @@ public partial class DashboardTests(TestDatabase database) : WebTest
 
         var html = await HtmlAsync(await client.GetAsync("/Dashboard"));
 
-        Assert.Equal([0, 0, 0], BigNumbers(html));
+        Assert.Equal([0, 0, 0, 0, 0], BigNumbers(html));
         Assert.All(Attendance(html).Values, value => Assert.Equal("0", value));
         Assert.Contains("There are no active employees.", html);
     }
@@ -93,6 +92,28 @@ public partial class DashboardTests(TestDatabase database) : WebTest
         Assert.Equal(active, bars.Skip(Enum.GetValues<EmploymentStatus>().Length).Sum(bar => bar.Value));
     }
 
+    [DatabaseFact]
+    public async Task OnLeave_AndSuspended_AreSeparateNumbers()
+    {
+        var (client, user) = await AddSignedInUserAsync(Roles.DepartmentManager);
+        var home = await database.AddHomeAsync();
+        var managerId = await database.AddEmployeeAsync(home, userId: user.Id);
+        var today = Services.GetRequiredService<CompanyClock>().Today;
+        await AddMemberAsync(EmploymentStatus.Active, today.AddDays(-1), today);
+        await AddMemberAsync(EmploymentStatus.Probation, today, today.AddDays(1));
+        await AddMemberAsync(EmploymentStatus.Active, today.AddDays(1), today.AddDays(1)); // Starts tomorrow.
+        await AddMemberAsync(EmploymentStatus.Active, today, today, isApproved: false);
+        await AddMemberAsync(EmploymentStatus.Suspended, today, today); // Only with the suspended.
+
+        var numbers = BigNumbers(await HtmlAsync(await client.GetAsync("/Dashboard")));
+
+        Assert.Equal([4, 2, 1], numbers.Take(3));
+
+        async Task AddMemberAsync(EmploymentStatus status, DateOnly start, DateOnly end, bool isApproved = true) =>
+            await database.AddLeaveAsync(
+                await database.AddEmployeeAsync(home, managerId, status: status), start, end, isApproved);
+    }
+
     [DatabaseTheory]
     [InlineData("?from=2031-03-10&to=2031-03-20", 3, "Hired from 10 to 20 Mar 2031")] // Both days count, and who left later.
     [InlineData("?from=2031-03-20&to=2031-03-10", 3, "Hired from 10 to 20 Mar 2031")] // The wrong way round.
@@ -106,12 +127,12 @@ public partial class DashboardTests(TestDatabase database) : WebTest
         var managerId = await database.AddEmployeeAsync(home, userId: user.Id);
         await database.AddEmployeeAsync(home, managerId, hireDate: new DateOnly(2031, 3, 9));
         await database.AddEmployeeAsync(home, managerId, hireDate: new DateOnly(2031, 3, 10));
-        await EndServiceAsync(await database.AddEmployeeAsync(home, managerId, hireDate: new DateOnly(2031, 3, 15)));
+        await database.EndServiceAsync(await database.AddEmployeeAsync(home, managerId, hireDate: new DateOnly(2031, 3, 15)));
         await database.AddEmployeeAsync(home, managerId, hireDate: new DateOnly(2031, 3, 20));
 
         var html = await HtmlAsync(await client.GetAsync($"/Dashboard{period}"));
 
-        Assert.Equal(expected, BigNumbers(html)[2]);
+        Assert.Equal(expected, BigNumbers(html)[4]);
         Assert.Contains(text, html);
     }
 
@@ -126,8 +147,8 @@ public partial class DashboardTests(TestDatabase database) : WebTest
         await AddSessionAsync(employee, Sunday, "13:00:00", "17:00:00"); // The same day counts once.
         await AddSessionAsync(employee, Sunday.AddDays(1), "08:00:50", "12:10:10"); // On the screen 08:00 to 12:10.
         await AddSessionAsync(employee, Sunday.AddDays(2), "08:00:00", checkOut: null);
-        await AddLeaveAsync(employee, Sunday.AddDays(2), Sunday.AddDays(3), isApproved: true); // They came on the first day.
-        await AddLeaveAsync(employee, Sunday.AddDays(4), Sunday.AddDays(4), isApproved: false); // Absent.
+        await database.AddLeaveAsync(employee, Sunday.AddDays(2), Sunday.AddDays(3), isApproved: true); // They came on the first day.
+        await database.AddLeaveAsync(employee, Sunday.AddDays(4), Sunday.AddDays(4), isApproved: false); // Absent.
         await AddSessionAsync(employee, Sunday.AddDays(5), "10:00:00", "12:00:00"); // Friday: only the hours.
 
         var html = await HtmlAsync(await client.GetAsync($"/Dashboard?from={Sunday:yyyy-MM-dd}&to={Sunday.AddDays(6):yyyy-MM-dd}"));
@@ -139,6 +160,7 @@ public partial class DashboardTests(TestDatabase database) : WebTest
                 ["Days late"] = "1",
                 ["Days absent"] = "1",
                 ["Days on leave"] = "1",
+                ["Days suspended"] = "0",
                 ["Hours worked"] = "13.7", // 3:30, 4:00, 4:10 and 2:00.
             },
             Attendance(html));
@@ -162,7 +184,7 @@ public partial class DashboardTests(TestDatabase database) : WebTest
 
         var member = await AddMemberAsync();
         await ExpectAsync(5, week); // Without Friday and Saturday.
-        await DeleteAsync(member);
+        await database.DeleteEmployeeAsync(member);
 
         await database.AddEmployeeAsync(home, managerId); // Without an account.
         await ExpectAsync(0, week);
@@ -193,6 +215,12 @@ public partial class DashboardTests(TestDatabase database) : WebTest
         }
 
         await ExpectAsync(8, week);
+        Assert.Equal("2", Attendance(await HtmlAsync(await client.GetAsync($"/Dashboard{week}")))["Days suspended"]);
+
+        // A day of approved leave inside the suspension counts as leave, not twice.
+        await database.AddLeaveAsync(suspended, Sunday.AddDays(2), Sunday.AddDays(2), isApproved: true);
+        var totals = Attendance(await HtmlAsync(await client.GetAsync($"/Dashboard{week}")));
+        Assert.Equal(("1", "1"), (totals["Days suspended"], totals["Days on leave"]));
 
         var today = Services.GetRequiredService<CompanyClock>().Today;
         await ExpectAsync(0, $"?from={today:yyyy-MM-dd}&to={today.AddDays(30):yyyy-MM-dd}"); // They can still come.
@@ -215,21 +243,21 @@ public partial class DashboardTests(TestDatabase database) : WebTest
         var home = await database.AddHomeAsync();
         var managerId = await database.AddEmployeeAsync(home, userId: user.Id);
         var employee = await database.AddEmployeeAsync(home, managerId);
-        await AddLeaveAsync(employee, Sunday, Sunday, isApproved: false, hasManager: true);
-        await AddLeaveAsync(employee, Sunday.AddDays(1), Sunday.AddDays(1), isApproved: false);
-        await AddLeaveAsync(employee, Sunday.AddDays(2), Sunday.AddDays(2), isApproved: true);
-        await AddLeaveAsync(managerId, Sunday, Sunday, isApproved: false); // The manager's own request.
+        await database.AddLeaveAsync(employee, Sunday, Sunday, isApproved: false, hasManager: true);
+        await database.AddLeaveAsync(employee, Sunday.AddDays(1), Sunday.AddDays(1), isApproved: false);
+        await database.AddLeaveAsync(employee, Sunday.AddDays(2), Sunday.AddDays(2), isApproved: true);
+        await database.AddLeaveAsync(managerId, Sunday, Sunday, isApproved: false); // The manager's own request.
 
         var html = await HtmlAsync(await client.GetAsync("/Dashboard"));
 
-        Assert.Equal(2, BigNumbers(html)[1]);
+        Assert.Equal(2, BigNumbers(html)[3]);
         Assert.Contains("1 manager, 1 HR", html);
 
         // A manager without an account cannot decide, so HR does.
         var hr = await SignedInAsync(Roles.HRManager);
         var before = await WithHrAsync();
         var withoutAccount = await database.AddEmployeeAsync(home);
-        await AddLeaveAsync(
+        await database.AddLeaveAsync(
             await database.AddEmployeeAsync(home, withoutAccount), Sunday, Sunday, isApproved: false, hasManager: true);
         Assert.Equal(before + 1, await WithHrAsync());
 
@@ -264,37 +292,6 @@ public partial class DashboardTests(TestDatabase database) : WebTest
         DateTime Time(string time) => date.ToDateTime(TimeOnly.Parse(time, CultureInfo.InvariantCulture), DateTimeKind.Utc);
     }
 
-    private async Task AddLeaveAsync(int employeeId, DateOnly start, DateOnly end, bool isApproved, bool hasManager = false)
-    {
-        await using var db = database.CreateContext();
-        var type = LeaveType.Create($"Type {TestData.UniqueCode()}", null, true, false, 0, false);
-        db.LeaveTypes.Add(type);
-        await db.SaveChangesAsync();
-        var request = LeaveRequest.Submit(employeeId, type.Id, start, end, 1, null, DateTime.UtcNow, hasManager);
-        if (isApproved)
-        {
-            request.ApproveByHr(await database.AddEmployeeAsync(await database.AddHomeAsync()), null, DateTime.UtcNow);
-        }
-
-        db.LeaveRequests.Add(request);
-        await db.SaveChangesAsync();
-    }
-
-    private async Task EndServiceAsync(int employeeId)
-    {
-        await using var db = database.CreateContext();
-        var employee = await db.Employees.Include(e => e.History).SingleAsync(e => e.Id == employeeId);
-        employee.Terminate(employee.HireDate.AddDays(30), TerminationReason.Resignation, "Test");
-        await db.SaveChangesAsync();
-    }
-
-    private async Task DeleteAsync(int employeeId)
-    {
-        await using var db = database.CreateContext();
-        db.Employees.Remove(await db.Employees.SingleAsync(e => e.Id == employeeId));
-        await db.SaveChangesAsync();
-    }
-
     private static List<int> BigNumbers(string html) =>
         [.. BigNumberPattern().Matches(html).Select(match => int.Parse(match.Groups[1].Value))];
 
@@ -310,7 +307,7 @@ public partial class DashboardTests(TestDatabase database) : WebTest
     [GeneratedRegex(", (\\d+) HR<")]
     private static partial Regex WithHrPattern();
 
-    [GeneratedRegex("class=\"big-number\">(\\d+)<")]
+    [GeneratedRegex("class=\"big-number\">(?:<a[^>]*>)?(\\d+)<")]
     private static partial Regex BigNumberPattern();
 
     [GeneratedRegex("<dt>([^<]+)</dt>\\s*<dd>\\s*<svg.*?</svg>\\s*(\\d+)", RegexOptions.Singleline)]

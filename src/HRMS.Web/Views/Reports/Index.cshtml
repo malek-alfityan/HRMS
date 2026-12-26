@@ -1,0 +1,28 @@
+@{
+    ViewData["Title"] = "Reports";
+}
+
+<div class="compact">
+    <div class="page-head">
+        <div>
+            <h1>Reports</h1>
+            <p>@((bool)ViewData["SeesEveryone"]! ? "All employees" : "Employees who report to you")</p>
+        </div>
+    </div>
+
+    <h2 class="section-title">Employees</h2>
+    <div class="report-links">
+        <a asp-action="Directory">
+            <strong>Employee directory</strong>
+            <span>Everyone with their department, position, manager and work email.</span>
+        </a>
+        <a asp-action="ByPosition">
+            <strong>By department and position</strong>
+            <span>How many people work in each department and position.</span>
+        </a>
+        <a asp-action="NewHires">
+            <strong>New hires</strong>
+            <span>Who was hired in a period.</span>
+        </a>
+    </div>
+</div>

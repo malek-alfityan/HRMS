@@ -21,17 +21,14 @@ public class DashboardController(
     [HttpGet]
     public async Task<IActionResult> Index(DateOnly? from, DateOnly? to, CancellationToken cancellationToken)
     {
-        var last = to ?? clock.Today;
-        var first = from ?? new DateOnly(last.Year, last.Month, 1);
-        (first, last) = first <= last ? (first, last) : (last, first);
+        var period = ReportPeriod.Create(from, to, clock.Today);
 
         return View(new DashboardViewModel(
             await dashboard.CountEmployeesAsync(cancellationToken),
             await dashboard.CountPendingLeaveAsync(cancellationToken),
-            await dashboard.CountNewHiresAsync(first, last, cancellationToken),
-            await dashboard.CountAttendanceAsync(first, last, cancellationToken),
-            first,
-            last,
+            await dashboard.CountNewHiresAsync(period.From, period.To, cancellationToken),
+            await dashboard.CountAttendanceAsync(period.From, period.To, cancellationToken),
+            period,
             currentUser.HasPermission(Permissions.ViewAllEmployees)));
     }
 }

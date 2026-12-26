@@ -1,0 +1,119 @@
+@using HRMS.Application.Reporting
+@using HRMS.Domain.Employees
+@model DirectoryViewModel
+@{
+    ViewData["Title"] = "Employee directory";
+    var query = Model.Query;
+    var employees = Model.Employees;
+
+    // Keeps the filters. Null leaves a default value out of the address.
+    string Address(EmployeeReportSort sort, bool descending, int page) => Url.Action("Directory", new
+    {
+        departmentId = query.DepartmentId,
+        positionId = query.PositionId,
+        status = query.Status == DirectoryStatus.Current ? null : query.Status.ToString(),
+        type = query.Type?.ToString(),
+        sort = sort == EmployeeReportSort.Number ? null : sort.ToString(),
+        descending = descending ? "true" : null,
+        page = page == 1 ? (int?)null : page,
+    })!;
+
+    SortHeaderViewModel Header(EmployeeReportSort sort, string title) =>
+        new(title, sort == query.Sort ? query.Descending : null, Address(sort, sort == query.Sort && !query.Descending, page: 1));
+}
+
+<div class="compact">
+    <a class="back-link" asp-action="Index">All reports</a>
+    <div class="page-head">
+        <div>
+            <h1>Employee directory</h1>
+            <p>@employees.TotalCount @(employees.TotalCount == 1 ? "employee" : "employees")</p>
+        </div>
+    </div>
+
+    <form class="filters" method="get" asp-action="Directory">
+        <partial name="_DepartmentFilter" model="Model.Departments" view-data="@(new ViewDataDictionary(ViewData) { ["DepartmentId"] = query.DepartmentId })" />
+        <select class="form-select" name="positionId" aria-label="Position">
+            <option value="">All positions</option>
+            @foreach (var position in Model.Positions)
+            {
+                <option value="@position.Id" selected="@(position.Id == query.PositionId)">@position.Title</option>
+            }
+        </select>
+        <select class="form-select" name="status" aria-label="Status">
+            @foreach (var status in Enum.GetValues<DirectoryStatus>())
+            {
+                <option value="@status" selected="@(status == query.Status)">@(status switch
+                {
+                    DirectoryStatus.Current => "Current employees",
+                    DirectoryStatus.OnLeave => "On leave today",
+                    DirectoryStatus.All => "All statuses",
+                    _ => status.ToText(),
+                })</option>
+            }
+        </select>
+        <select class="form-select" name="type" aria-label="Employment type">
+            <option value="">All types</option>
+            @foreach (var type in Enum.GetValues<EmploymentType>())
+            {
+                <option value="@type" selected="@(type == query.Type)">@type.ToText()</option>
+            }
+        </select>
+        @if (query.Sort != EmployeeReportSort.Number)
+        {
+            <input type="hidden" name="sort" value="@query.Sort" />
+        }
+        @if (query.Descending)
+        {
+            <input type="hidden" name="descending" value="true" />
+        }
+        <button type="submit" class="btn btn-outline-secondary">Show</button>
+    </form>
+
+    @if (employees.TotalCount == 0)
+    {
+        <p class="empty">There are no employees for these filters.</p>
+    }
+    else
+    {
+        <div class="table-box">
+            <table class="table table-hover stacked">
+                <thead>
+                    <tr>
+                        <partial name="_SortHeader" model="@Header(EmployeeReportSort.Number, "Number")" />
+                        <partial name="_SortHeader" model="@Header(EmployeeReportSort.Name, "Name")" />
+                        <partial name="_SortHeader" model="@Header(EmployeeReportSort.Department, "Department")" />
+                        <partial name="_SortHeader" model="@Header(EmployeeReportSort.Position, "Position")" />
+                        <th scope="col">Manager</th>
+                        <th scope="col">Work email</th>
+                        <th scope="col">Type</th>
+                        <partial name="_SortHeader" model="@Header(EmployeeReportSort.Status, "Status")" />
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var employee in employees.Items)
+                    {
+                        <tr>
+                            <td class="wide-only">@employee.EmployeeNumber</td>
+                            <td class="stacked-title"><a asp-controller="Employees" asp-action="Details" asp-route-id="@employee.Id">@employee.Name</a></td>
+                            <td class="wide-only">@employee.Department</td>
+                            <td class="stacked-text"><span class="phone-only">@employee.Department, </span>@employee.Position</td>
+                            <td class="wide-only">@(employee.Manager ?? "None")</td>
+                            <td class="wide-only">@employee.WorkEmail</td>
+                            <td class="wide-only text-nowrap">@employee.Type.ToText()</td>
+                            <td class="stacked-status">
+                                <partial name="_EmployeeStatus" model="employee.Status" />
+                                @if (employee.IsOnLeave)
+                                {
+                                    <span class="status status-leave">On leave</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <partial name="_Pager" model="@(new PagerViewModel(employees.FirstRow, employees.LastRow, employees.TotalCount, employees.Page, employees.PageCount, "employee", "employees", page => Address(query.Sort, query.Descending, page)))" />
+    }
+</div>

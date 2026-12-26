@@ -1,5 +1,8 @@
 using HRMS.Domain.Employees;
+using HRMS.Domain.LeaveManagement;
 using HRMS.Domain.Organization;
+
+using Microsoft.EntityFrameworkCore;
 
 namespace HRMS.IntegrationTests.Database;
 
@@ -57,6 +60,38 @@ public static class TestData
         db.Employees.Add(employee);
         await db.SaveChangesAsync();
         return employee.Id;
+    }
+
+    public static async Task AddLeaveAsync(
+        this TestDatabase database, int employeeId, DateOnly start, DateOnly end, bool isApproved, bool hasManager = false)
+    {
+        await using var db = database.CreateContext();
+        var type = LeaveType.Create($"Type {UniqueCode()}", null, true, false, 0, false);
+        db.LeaveTypes.Add(type);
+        await db.SaveChangesAsync();
+        var request = LeaveRequest.Submit(employeeId, type.Id, start, end, 1, null, DateTime.UtcNow, hasManager);
+        if (isApproved)
+        {
+            request.ApproveByHr(await database.AddEmployeeAsync(await database.AddHomeAsync()), null, DateTime.UtcNow);
+        }
+
+        db.LeaveRequests.Add(request);
+        await db.SaveChangesAsync();
+    }
+
+    public static async Task EndServiceAsync(this TestDatabase database, int employeeId)
+    {
+        await using var db = database.CreateContext();
+        var employee = await db.Employees.Include(e => e.History).SingleAsync(e => e.Id == employeeId);
+        employee.Terminate(employee.HireDate.AddDays(30), TerminationReason.Resignation, "Test");
+        await db.SaveChangesAsync();
+    }
+
+    public static async Task DeleteEmployeeAsync(this TestDatabase database, int employeeId)
+    {
+        await using var db = database.CreateContext();
+        db.Employees.Remove(await db.Employees.SingleAsync(e => e.Id == employeeId));
+        await db.SaveChangesAsync();
     }
 
     public static string UniqueCode() => $"T{Guid.NewGuid():N}"[..12].ToUpperInvariant();

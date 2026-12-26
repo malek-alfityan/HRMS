@@ -12,6 +12,10 @@ internal static class EmployeeQueries
     public static IQueryable<Employee> Working(this IQueryable<Employee> employees) =>
         employees.Where(e => e.EmploymentStatus == EmploymentStatus.Active || e.EmploymentStatus == EmploymentStatus.Probation);
 
+    /// <summary>Both days included. Also those who left later.</summary>
+    public static IQueryable<Employee> HiredIn(this IQueryable<Employee> employees, DateOnly from, DateOnly to) =>
+        employees.Where(e => e.HireDate >= from && e.HireDate <= to);
+
     /// <summary>By number or name, English or Arabic. An empty text keeps everyone.</summary>
     public static IQueryable<Employee> SearchByNameOrNumber(this IQueryable<Employee> employees, string? search)
     {

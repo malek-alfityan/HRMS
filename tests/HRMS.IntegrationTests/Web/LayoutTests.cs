@@ -17,10 +17,10 @@ public partial class LayoutTests(TestDatabase database) : WebTest
 {
     [Theory]
     [InlineData(Roles.SystemAdministrator, "User accounts", "Work settings")]
-    [InlineData(Roles.HRManager, "Dashboard", "Employees", "Departments", "Positions", "Attendance", "Leave approvals", "Leave balances", "Leave types", "Public holidays")]
-    [InlineData(Roles.HROfficer, "Dashboard", "Employees", "Attendance", "Leave approvals")]
-    [InlineData(Roles.DepartmentManager, "Dashboard", "Employees", "Attendance", "Leave approvals")]
-    [InlineData(Roles.Auditor, "Dashboard", "Employees", "Attendance")]
+    [InlineData(Roles.HRManager, "Dashboard", "Reports", "Employees", "Departments", "Positions", "Attendance", "Leave approvals", "Leave balances", "Leave types", "Public holidays")]
+    [InlineData(Roles.HROfficer, "Dashboard", "Reports", "Employees", "Attendance", "Leave approvals")]
+    [InlineData(Roles.DepartmentManager, "Dashboard", "Reports", "Employees", "Attendance", "Leave approvals")]
+    [InlineData(Roles.Auditor, "Dashboard", "Reports", "Employees", "Attendance")]
     [InlineData(Roles.Employee, "Attendance")]
     public void Menu_ShowsOnlyTheSectionsOfTheRole(string role, params string[] expected)
     {

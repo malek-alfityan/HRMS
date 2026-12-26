@@ -6,9 +6,10 @@ public sealed record DepartmentHeadcount(string Department, int Employees);
 
 /// <summary>How many employees there are now. What each number means is in docs/decisions/0003.</summary>
 /// <param name="ByStatus">Every status, also those without employees.</param>
+/// <param name="OnLeave">The active employees with approved leave today. They are part of <see cref="Active"/>.</param>
 /// <param name="ActiveByDepartment">Largest first, only departments with active employees. The numbers add up to <see cref="Active"/>.</param>
 public sealed record Headcount(
-    IReadOnlyDictionary<EmploymentStatus, int> ByStatus, IReadOnlyList<DepartmentHeadcount> ActiveByDepartment)
+    IReadOnlyDictionary<EmploymentStatus, int> ByStatus, int OnLeave, IReadOnlyList<DepartmentHeadcount> ActiveByDepartment)
 {
     /// <summary>The active employees: Active and Probation.</summary>
     public int Active => ByStatus[EmploymentStatus.Active] + ByStatus[EmploymentStatus.Probation];
@@ -23,9 +24,9 @@ public sealed record PendingLeave(int ForManager, int ForHr)
 /// <summary>Attendance in a period. The days of all employees are added up: 3 employees who came 2 days are 6 days present.</summary>
 /// <param name="MissingCheckOuts">Records without a check-out; they are not in <paramref name="Worked"/>.</param>
 public sealed record AttendanceTotals(
-    int DaysPresent, int DaysLate, int DaysAbsent, int DaysOnLeave, TimeSpan Worked, int MissingCheckOuts)
+    int DaysPresent, int DaysLate, int DaysAbsent, int DaysOnLeave, int DaysSuspended, TimeSpan Worked, int MissingCheckOuts)
 {
-    public static readonly AttendanceTotals None = new(0, 0, 0, 0, TimeSpan.Zero, 0);
+    public static readonly AttendanceTotals None = new(0, 0, 0, 0, 0, TimeSpan.Zero, 0);
 }
 
 /// <summary>

@@ -103,6 +103,7 @@ a:hover { text-decoration: underline; }
 .status { display: inline-block; padding: .2rem .55rem; border-radius: .25rem; font-size: .8125rem; font-weight: 600; background: #e5e8ed; color: #3d4653; }
 .status-active { background: #e0f2e7; color: #14532f; }
 .status-probation { background: #fdf0d5; color: #704700; }
+.status-leave { background: #dfeaf8; color: #1d3f6e; }
 .status-suspended { background: #fbe3e1; color: #8f2318; }
 
 /* Blocks used on many pages */
@@ -152,32 +153,75 @@ img.avatar { object-fit: cover; }
 .bars dd { display: flex; align-items: center; gap: .75rem; margin: 0; font-weight: 600; }
 .bars svg { flex: 1; height: 14px; min-width: 0; }
 .bars rect { fill: var(--hrms-sidebar-active); }
-.dashboard .period { margin-top: 2rem; }
+.compact .period { margin-top: 2rem; }
+.compact .counts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
 
-/* On a phone the whole dashboard is smaller, so more of it fits on one screen. */
+/* In a narrow column the second status goes below the first. */
+.stacked-status .status + .status { margin-top: .25rem; }
+
+/* On a phone the dashboard and the reports are smaller, so more of it fits on one screen. */
 @media (max-width: 575.98px) {
-  .dashboard { font-size: .8125rem; }
-  .dashboard h1 { font-size: 1.25rem; }
-  .dashboard .page-head { margin-bottom: .875rem; }
-  .dashboard .page-head p { margin-top: .125rem; }
-  .dashboard .section-title { font-size: .9375rem; margin-bottom: .625rem; }
-  .dashboard .period { margin-top: 1.125rem; }
-  .dashboard .row { --bs-gutter-x: .625rem; --bs-gutter-y: .625rem; }
-  .dashboard .card { --bs-card-spacer-x: .875rem; --bs-card-spacer-y: .75rem; }
-  .dashboard .card h3 { font-size: .8125rem; margin-bottom: .375rem; }
-  .dashboard .card p, .dashboard .counts { font-size: .75rem; }
-  .dashboard .big-number { font-size: 1.5rem; }
-  .dashboard .bars { gap: .4rem .75rem; margin-top: .5rem; }
-  .dashboard .bars svg { height: 9px; }
-  .dashboard .filters { display: grid; grid-template-columns: 1fr 1fr auto; gap: .5rem; margin-bottom: .625rem; }
-  .dashboard .filters .form-control { max-width: none; padding: .25rem .5rem; font-size: .8125rem; }
-  .dashboard .filters .btn { --bs-btn-font-size: .8125rem; --bs-btn-padding-x: .875rem; }
-  .dashboard .counts { display: grid; grid-template-columns: repeat(3, 1fr); gap: .625rem .5rem; }
-  .dashboard .counts strong { font-size: 1.125rem; }
-  .dashboard .new-hires { display: grid; grid-template-columns: 1fr auto; column-gap: 1rem; align-items: center; }
-  .dashboard .new-hires h3 { margin: 0; }
-  .dashboard .new-hires .big-number { grid-area: 1 / 2 / 3; }
+  .compact { font-size: .8125rem; }
+  .compact h1 { font-size: 1.25rem; }
+  .compact .page-head { margin-bottom: .875rem; }
+  .compact .page-head p { margin-top: .125rem; }
+  .compact .section-title { font-size: .9375rem; margin-bottom: .625rem; }
+  .compact .period { margin-top: 1.125rem; }
+  .compact .row { --bs-gutter-x: .625rem; --bs-gutter-y: .625rem; }
+  .compact .card { --bs-card-spacer-x: .875rem; --bs-card-spacer-y: .75rem; }
+  .compact .card h3 { font-size: .8125rem; margin-bottom: .375rem; }
+  .compact .card p, .compact .counts { font-size: .75rem; }
+  .compact .big-number { font-size: 1.5rem; }
+  .compact .bars { gap: .4rem .75rem; margin-top: .5rem; }
+  .compact .bars svg { height: 9px; }
+  .compact .filters { display: grid; grid-template-columns: 1fr 1fr auto; gap: .5rem; margin-bottom: .625rem; }
+  .compact .filters .form-control { max-width: none; padding: .25rem .5rem; font-size: .8125rem; }
+  .compact .filters .btn { --bs-btn-font-size: .8125rem; --bs-btn-padding-x: .875rem; }
+  .compact .counts { gap: .625rem .5rem; }
+  .compact .counts strong { font-size: 1.125rem; }
+  .compact .new-hires { display: grid; grid-template-columns: 1fr auto; column-gap: 1rem; align-items: center; }
+  .compact .new-hires h3 { margin: 0; }
+  .compact .new-hires .big-number { grid-area: 1 / 2 / 3; }
+  .compact .back-link { margin-bottom: .25rem; font-size: .8125rem; }
+  .compact .filters .form-select { padding-block: .25rem; padding-inline-start: .5rem; font-size: .8125rem; }
+  .compact .filters:has(.form-select) { grid-template-columns: 1fr 1fr; }
+  .compact .filters > * { min-width: 0; }
+  .compact .filters > .form-select:nth-of-type(4) ~ .btn { grid-column: 1 / -1; }
+  .compact .report-links { grid-template-columns: 1fr; gap: .625rem; }
+  .compact .report-links a { padding: .75rem .875rem; }
+  .compact .report-links span { font-size: .75rem; }
+  .compact .report-groups > :not(caption) > * > * { padding: .5rem .625rem; font-size: .75rem; }
+  .compact .report-groups th:first-child { white-space: normal; }
+  .compact .pager { font-size: .75rem; }
+
+  /* Each row of the table becomes two lines: name and status, then the details. */
+  .stacked thead, .stacked .wide-only { display: none; }
+  .stacked tr { display: grid; grid-template-columns: 1fr auto; gap: .125rem .75rem; padding: .625rem .875rem; }
+  .stacked tr + tr { border-top: 1px solid var(--hrms-line); }
+  .compact .stacked > tbody > tr > td { padding: 0; border: 0; color: var(--hrms-muted); font-size: .75rem; white-space: normal; }
+  .compact .stacked > tbody > tr > .stacked-title { grid-area: 1 / 1; font-size: .875rem; }
+  .stacked .stacked-status { grid-area: 1 / 2; text-align: end; }
+  .stacked-status .status + .status { margin-top: 0; }
+  .stacked .stacked-text { grid-area: 2 / 1; }
+  .stacked .stacked-date { grid-area: 2 / 2; text-align: end; }
 }
+@media (min-width: 576px) {
+  .phone-only { display: none; }
+}
+
+/* Reports */
+.report-links { display: grid; grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr)); gap: 1rem; }
+.report-links a { padding: 1.125rem 1.375rem; border: 1px solid var(--hrms-line); border-radius: .5rem; }
+.report-links a:hover { background: var(--hrms-hover); text-decoration: none; }
+.report-links strong, .report-links span { display: block; }
+.report-links span { margin-top: .25rem; color: var(--hrms-muted); font-size: .875rem; }
+.report-groups th, .report-groups td { font-weight: 400; }
+.report-groups thead th { font-weight: 700; }
+.report-groups th:not(:first-child), .report-groups td { text-align: end; }
+.report-groups tbody th[scope="row"] { padding-inline-start: 2rem !important; }
+.report-groups .group > *, .report-groups tfoot > tr > * { font-weight: 700; }
+.report-groups .group > * { background: var(--hrms-hover); }
+.report-groups tfoot > tr > * { border-top: 2px solid var(--hrms-field-line); border-bottom: 0; }
 
 /* Two ways to go on, as links: suspend or dismiss */
 .choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: .75rem; margin-bottom: 1rem; }

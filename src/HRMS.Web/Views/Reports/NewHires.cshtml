@@ -1,0 +1,82 @@
+@using HRMS.Application.Reporting
+@model NewHiresViewModel
+@{
+    ViewData["Title"] = "New hires";
+    var query = Model.Query;
+    var employees = Model.Employees;
+
+    string Address(EmployeeReportSort sort, bool descending, int page) => Url.Action("NewHires", new
+    {
+        from = query.From.ToString("yyyy-MM-dd"),
+        to = query.To.ToString("yyyy-MM-dd"),
+        departmentId = query.DepartmentId,
+        sort = sort == EmployeeReportSort.HireDate ? null : sort.ToString(),
+        descending = descending ? null : "false",
+        page = page == 1 ? (int?)null : page,
+    })!;
+
+    SortHeaderViewModel Header(EmployeeReportSort sort, string title) =>
+        new(title, sort == query.Sort ? query.Descending : null, Address(sort, sort == query.Sort && !query.Descending, page: 1));
+}
+
+<div class="compact">
+    <a class="back-link" asp-action="Index">All reports</a>
+    <div class="page-head">
+        <div>
+            <h1>New hires</h1>
+            <p>@employees.TotalCount hired @(query.From == query.To ? "on" : "from") @DisplayText.ToPeriodText(query.From, query.To)</p>
+        </div>
+    </div>
+
+    <form class="filters" method="get" asp-action="NewHires">
+        <input class="form-control" type="date" name="from" value="@query.From.ToString("yyyy-MM-dd")" aria-label="From" />
+        <input class="form-control" type="date" name="to" value="@query.To.ToString("yyyy-MM-dd")" aria-label="To" />
+        <partial name="_DepartmentFilter" model="Model.Departments" view-data="@(new ViewDataDictionary(ViewData) { ["DepartmentId"] = query.DepartmentId })" />
+        @if (query.Sort != EmployeeReportSort.HireDate)
+        {
+            <input type="hidden" name="sort" value="@query.Sort" />
+        }
+        @if (!query.Descending)
+        {
+            <input type="hidden" name="descending" value="false" />
+        }
+        <button type="submit" class="btn btn-outline-secondary">Show</button>
+    </form>
+
+    @if (employees.TotalCount == 0)
+    {
+        <p class="empty">Nobody was hired in this period.</p>
+    }
+    else
+    {
+        <div class="table-box">
+            <table class="table table-hover stacked">
+                <thead>
+                    <tr>
+                        <partial name="_SortHeader" model="@Header(EmployeeReportSort.Number, "Number")" />
+                        <partial name="_SortHeader" model="@Header(EmployeeReportSort.Name, "Name")" />
+                        <partial name="_SortHeader" model="@Header(EmployeeReportSort.Department, "Department")" />
+                        <partial name="_SortHeader" model="@Header(EmployeeReportSort.Position, "Position")" />
+                        <partial name="_SortHeader" model="@Header(EmployeeReportSort.HireDate, "Hire date")" />
+                        <partial name="_SortHeader" model="@Header(EmployeeReportSort.Status, "Status now")" />
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var employee in employees.Items)
+                    {
+                        <tr>
+                            <td class="wide-only">@employee.EmployeeNumber</td>
+                            <td class="stacked-title"><a asp-controller="Employees" asp-action="Details" asp-route-id="@employee.Id">@employee.Name</a></td>
+                            <td class="wide-only">@employee.Department</td>
+                            <td class="stacked-text"><span class="phone-only">@employee.Department, </span>@employee.Position</td>
+                            <td class="stacked-date text-nowrap">@employee.HireDate.ToShortText()</td>
+                            <td class="stacked-status"><partial name="_EmployeeStatus" model="employee.Status" /></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <partial name="_Pager" model="@(new PagerViewModel(employees.FirstRow, employees.LastRow, employees.TotalCount, employees.Page, employees.PageCount, "employee", "employees", page => Address(query.Sort, query.Descending, page)))" />
+    }
+</div>
