@@ -6,6 +6,8 @@ using HRMS.Application.Reporting;
 using HRMS.Domain.Employees;
 using HRMS.IntegrationTests.Database;
 
+using Microsoft.EntityFrameworkCore;
+
 namespace HRMS.IntegrationTests.Web;
 
 /// <summary>The attendance summary: one row for each employee, with the numbers of the dashboard.</summary>
@@ -91,6 +93,28 @@ public partial class AttendanceReportTests(TestDatabase database) : WebTest
 
         async Task<List<string>> NamesAsync(string filters) =>
             [.. Rows(await HtmlAsync(await client.GetAsync($"/Reports/Attendance?{Week}{filters}"))).Select(row => row.Split('|')[0])];
+    }
+
+    [DatabaseFact]
+    public async Task LeaveAndSuspension_HaveNoMissingHours_AlsoWithACheckIn()
+    {
+        var (client, user) = await AddSignedInUserAsync(Roles.DepartmentManager);
+        var home = await database.AddHomeAsync();
+        var managerId = await database.AddEmployeeAsync(home, userId: user.Id);
+        var away = await database.AddEmployeeAsync(home, managerId, firstName: "Away");
+        await database.AddLeaveAsync(away, Sunday, Sunday, isApproved: true);
+        await database.AddSessionAsync(away, Sunday, "08:00:00", "10:00:00"); // Came for two hours during the leave.
+        var suspended = await database.AddEmployeeAsync(home, managerId, firstName: "Suspended");
+        await database.AddSessionAsync(suspended, Sunday, "08:00:00", "11:00:00"); // Suspended in the morning.
+        await using (var db = database.CreateContext())
+        {
+            (await db.Employees.SingleAsync(e => e.Id == suspended)).Suspend("Test", Sunday);
+            await db.SaveChangesAsync();
+        }
+
+        var rows = Rows(await HtmlAsync(await client.GetAsync($"/Reports/Attendance?{Week}")));
+
+        Assert.Equal(["Away User|1|0|0|0|0|0|0 h 00 min", "Suspended User|1|0|0|0|4|0|0 h 00 min"], rows.Take(2));
     }
 
     [DatabaseFact]

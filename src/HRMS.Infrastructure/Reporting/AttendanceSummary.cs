@@ -86,9 +86,14 @@ internal sealed class AttendanceSummary(HrmsDbContext db, IWorkCalendar calendar
         var partTime = employees.Where(e => e.EmploymentType == EmploymentType.PartTime).Select(e => e.Id);
         var partTimeIds = await partTime.ToHashSetAsync(cancellationToken);
 
-        // Extra time on one day does not make up for another day.
+        // Extra time on one day does not make up for another day. Someone on leave or suspended had no hours to do,
+        // also when they checked in on that day.
         var tooShort = await onWorkingDays
-            .Where(s => s.WorkDate < today && !partTime.Contains(s.EmployeeId))
+            .Where(s => s.WorkDate < today
+                && !partTime.Contains(s.EmployeeId)
+                && !approvedLeave.Any(r => r.EmployeeId == s.EmployeeId && r.StartDate <= s.WorkDate && r.EndDate >= s.WorkDate)
+                && !db.Suspensions.Any(p => p.EmployeeId == s.EmployeeId
+                    && p.StartDate <= s.WorkDate && (p.EndedOn == null || p.EndedOn > s.WorkDate)))
             .GroupBy(s => new { s.EmployeeId, s.WorkDate })
             .Where(day => day.All(s => s.CheckOutUtc != null))
             .Select(day => new

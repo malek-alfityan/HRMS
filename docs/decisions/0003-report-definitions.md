@@ -19,7 +19,7 @@ The dashboard and the reports use the same definitions, so the same question alw
 | Days on leave | Working days of approved leave without a check-in. |
 | Days suspended | Working days of a suspension without a check-in. A day with approved leave too counts only here. |
 | Days absent | Working days that are over, without a check-in and without approved leave. See below. |
-| Hours missing | The part of the work day (Work settings) that was not done, added up over working days that are over. An absent day is a whole work day; a day without a check-out is left out. Extra time on one day does not make up for another. Part-time employees are left out, because their hours are not in the system. |
+| Hours missing | The part of the work day (Work settings) that was not done, added up over working days that are over. An absent day is a whole work day; a day without a check-out is left out. Leave and suspension never add missing hours, also when the employee checked in on that day. Extra time on one day does not make up for another. Part-time employees are left out, because their hours are not in the system. |
 | Hours worked | All time between check-in and check-out, also on weekends and holidays. Records without a check-out add nothing and are counted separately. |
 | New hires | Hire date inside the chosen period, both days included. Counted even if the employee left later. |
 
