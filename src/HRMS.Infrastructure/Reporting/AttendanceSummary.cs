@@ -43,16 +43,17 @@ internal sealed class AttendanceSummary(HrmsDbContext db, ReportScope scope, IWo
         var approvedLeave = db.LeaveRequests.Where(r => r.Status == LeaveRequestStatus.Approved);
 
         // The conditions stand inside Where, because EF Core cannot join a table with a bare list.
+        // A suspension comes before leave, the same as for the numbers of today on the dashboard.
         var onLeave = await employees
             .SelectMany(e => days.Where(day =>
                 approvedLeave.Any(r => r.EmployeeId == e.Id && r.StartDate <= day && r.EndDate >= day)
+                && !e.Suspensions.Any(s => s.StartDate <= day && (s.EndedOn == null || s.EndedOn > day))
                 && !db.AttendanceSessions.Any(s => s.EmployeeId == e.Id && s.WorkDate == day)))
             .CountAsync(cancellationToken);
 
         var suspended = await employees
             .SelectMany(e => days.Where(day =>
                 e.Suspensions.Any(s => s.StartDate <= day && (s.EndedOn == null || s.EndedOn > day))
-                && !approvedLeave.Any(r => r.EmployeeId == e.Id && r.StartDate <= day && r.EndDate >= day)
                 && !db.AttendanceSessions.Any(s => s.EmployeeId == e.Id && s.WorkDate == day)))
             .CountAsync(cancellationToken);
 

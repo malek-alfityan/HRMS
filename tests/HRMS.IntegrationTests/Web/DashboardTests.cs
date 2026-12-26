@@ -217,10 +217,10 @@ public partial class DashboardTests(TestDatabase database) : WebTest
         await ExpectAsync(8, week);
         Assert.Equal("2", Attendance(await HtmlAsync(await client.GetAsync($"/Dashboard{week}")))["Days suspended"]);
 
-        // A day of approved leave inside the suspension counts as leave, not twice.
+        // A day of approved leave inside the suspension counts as suspended, not twice.
         await database.AddLeaveAsync(suspended, Sunday.AddDays(2), Sunday.AddDays(2), isApproved: true);
         var totals = Attendance(await HtmlAsync(await client.GetAsync($"/Dashboard{week}")));
-        Assert.Equal(("1", "1"), (totals["Days suspended"], totals["Days on leave"]));
+        Assert.Equal(("2", "0"), (totals["Days suspended"], totals["Days on leave"]));
 
         var today = Services.GetRequiredService<CompanyClock>().Today;
         await ExpectAsync(0, $"?from={today:yyyy-MM-dd}&to={today.AddDays(30):yyyy-MM-dd}"); // They can still come.

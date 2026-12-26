@@ -17,7 +17,7 @@ The dashboard and the reports use the same definitions, so the same question alw
 | Days present | Working days with at least one check-in. |
 | Days late | Days present on which the first check-in was late. |
 | Days on leave | Working days of approved leave without a check-in. |
-| Days suspended | Working days of a suspension without a check-in and without approved leave. |
+| Days suspended | Working days of a suspension without a check-in. A day with approved leave too counts only here. |
 | Days absent | Working days that are over, without a check-in and without approved leave. See below. |
 | Hours worked | All time between check-in and check-out, also on weekends and holidays. Records without a check-out add nothing and are counted separately. |
 | New hires | Hire date inside the chosen period, both days included. Counted even if the employee left later. |
