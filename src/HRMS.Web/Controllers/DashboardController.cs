@@ -12,6 +12,7 @@ namespace HRMS.Web.Controllers;
 [Authorize(Policy = Permissions.ViewReports)]
 public class DashboardController(
     IDashboard dashboard,
+    IAuditLogReader auditLog,
     ICurrentUser currentUser,
     CompanyClock clock,
     IExceptionTranslator exceptionTranslator)
@@ -29,6 +30,9 @@ public class DashboardController(
             await dashboard.CountNewHiresAsync(period.From, period.To, cancellationToken),
             await dashboard.CountAttendanceAsync(period.From, period.To, cancellationToken),
             period,
-            currentUser.HasPermission(Permissions.ViewAllEmployees)));
+            currentUser.HasPermission(Permissions.ViewAllEmployees),
+            currentUser.HasPermission(Permissions.ViewAuditLog)
+                ? await auditLog.ListRecentHrActivityAsync(cancellationToken)
+                : null));
     }
 }

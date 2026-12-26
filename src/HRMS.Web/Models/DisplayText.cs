@@ -9,8 +9,11 @@ namespace HRMS.Web.Models;
 public static partial class DisplayText
 {
     /// <summary>FullTime becomes "Full time".</summary>
-    public static string ToText(this Enum value) =>
-        WordStart().Replace(value.ToString(), match => $" {match.Value.ToLowerInvariant()}");
+    public static string ToText(this Enum value) => ToWords(value.ToString());
+
+    /// <summary>The same for a name that is already text.</summary>
+    public static string ToWords(string name) =>
+        WordStart().Replace(name, match => $" {match.Value.ToLowerInvariant()}");
 
     /// <summary>For example 2 September 2024.</summary>
     public static string ToText(this DateOnly date) => date.ToString("d MMMM yyyy", CultureInfo.InvariantCulture);

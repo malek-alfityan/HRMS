@@ -79,9 +79,9 @@ a:hover { text-decoration: underline; }
 .table-box td:first-child { white-space: nowrap; } /* Codes and numbers stay on one line on a phone. */
 
 .filters { display: flex; flex-wrap: wrap; gap: .625rem; margin-bottom: 1rem; }
-.filters .form-control { flex: 1 1 260px; width: auto; }
+.filters .form-control { flex: 1 1 200px; width: auto; min-width: 0; }
 .filters .form-select { flex: 0 1 auto; width: auto; }
-.filters .form-control[type="date"] { flex: 1 1 150px; min-width: 0; max-width: 175px; }
+.filters .form-control[type="date"] { flex: 1 1 150px; max-width: 175px; }
 .pager { display: flex; flex-wrap: wrap; gap: .75rem 1rem; justify-content: space-between; align-items: center; margin-top: 1rem; color: var(--hrms-muted); }
 .pager > div { display: flex; align-items: center; gap: .75rem; }
 .empty { padding: 2rem 1rem; border: 1px solid var(--hrms-line); border-radius: .5rem; color: var(--hrms-muted); text-align: center; }
@@ -155,6 +155,16 @@ img.avatar { object-fit: cover; }
 .bars rect { fill: var(--hrms-sidebar-active); }
 .compact .period { margin-top: 2rem; }
 .compact .counts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+.activity { list-style: none; margin: 0; padding: 0; }
+.activity li { display: flex; gap: 1rem; justify-content: space-between; padding: .625rem 0; }
+.activity li + li { border-top: 1px solid var(--hrms-line); }
+.activity a { min-width: 0; overflow-wrap: anywhere; }
+.activity time { color: var(--hrms-muted); font-size: .875rem; white-space: nowrap; }
+
+/* Audit log */
+.outcome { color: #14532f; }
+.outcome-failed { color: var(--hrms-danger); font-weight: 600; }
+.audit-facts { grid-template-columns: max-content 1fr; margin-bottom: 1.5rem; }
 
 /* In a narrow column the second status goes below the first. */
 .stacked-status .status + .status { margin-top: .25rem; }
@@ -178,6 +188,9 @@ img.avatar { object-fit: cover; }
   .compact .filters .form-control { max-width: none; padding: .25rem .5rem; font-size: .8125rem; }
   .compact .filters .btn { --bs-btn-font-size: .8125rem; --bs-btn-padding-x: .875rem; }
   .compact .counts { gap: .625rem .5rem; }
+  .compact .activity li { padding: .5rem 0; }
+  .compact .activity time { font-size: .75rem; }
+  .compact .audit-facts { gap: .375rem 1rem; margin-bottom: 1rem; }
   .compact .counts strong { font-size: 1.125rem; }
   .compact .new-hires { display: grid; grid-template-columns: 1fr auto; column-gap: 1rem; align-items: center; }
   .compact .new-hires h3 { margin: 0; }

@@ -3,7 +3,6 @@ namespace HRMS.Application.Identity.Contracts;
 /// <summary>
 /// What each role may do: the approved role-permission matrix, in one place.
 /// Pages ask for a permission, never for a role, so a change to the matrix is a change to this file only.
-/// The row for the audit log is added with its feature.
 /// </summary>
 public static class Permissions
 {
@@ -50,6 +49,15 @@ public static class Permissions
     /// <summary>The reports about leave. An HR Officer does not have them.</summary>
     public const string ViewLeaveReports = "Reports.ViewLeave";
 
+    /// <summary>Open the audit log. Which entries and values appear there is decided by the two permissions below.</summary>
+    public const string ViewAuditLog = "Audit.View";
+
+    /// <summary>See the entries about user accounts, sign-ins and refused pages.</summary>
+    public const string ViewAccountAudit = "Audit.ViewAccounts";
+
+    /// <summary>See the old and new values of HR records. The Admin sees only that a record changed.</summary>
+    public const string ViewHrAuditValues = "Audit.ViewHrValues";
+
     private static readonly Dictionary<string, string[]> RolesByPermission = new()
     {
         [ManageUsers] = [Roles.SystemAdministrator],
@@ -67,6 +75,9 @@ public static class Permissions
         [ApproveLeaveAsHr] = [Roles.HRManager, Roles.HROfficer],
         [ViewReports] = [Roles.HRManager, Roles.HROfficer, Roles.DepartmentManager, Roles.Auditor],
         [ViewLeaveReports] = [Roles.HRManager, Roles.DepartmentManager, Roles.Auditor],
+        [ViewAuditLog] = [Roles.SystemAdministrator, Roles.HRManager, Roles.Auditor],
+        [ViewAccountAudit] = [Roles.SystemAdministrator, Roles.Auditor],
+        [ViewHrAuditValues] = [Roles.HRManager, Roles.Auditor],
     };
 
     public static IReadOnlyCollection<string> All => RolesByPermission.Keys;

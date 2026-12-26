@@ -22,6 +22,8 @@ public static class SiteMenu
             Permissions.ViewReports),
         new("Reports", "Reports", "Reports",
             Permissions.ViewReports),
+        new("Reports", "Audit log", "AuditLog",
+            Permissions.ViewAuditLog),
         new("People", "Employees", "Employees",
             Permissions.ViewAllEmployees, Permissions.ViewDirectReports),
         new("Organization", "Departments", "Departments",

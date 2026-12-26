@@ -114,6 +114,7 @@ public static class DependencyInjection
         services.AddScoped<ReportScope>();
         services.AddScoped<AttendanceSummary>();
         services.AddScoped<IDashboard, Dashboard>();
+        services.AddScoped<IAuditLogReader, AuditLogReader>();
         services.AddScoped<IEmployeeReports, EmployeeReports>();
         services.AddScoped<IAttendanceReport, AttendanceReports>();
         services.AddScoped<ILeaveReports, LeaveReports>();

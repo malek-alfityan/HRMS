@@ -28,11 +28,14 @@ Status: accepted (Phase 4)
 | View attendance | - | All | All | Self and direct reports | Self | All, read-only |
 | Correct attendance | - | Yes | Yes | Direct reports who work in HR | - | - |
 | View reports (Phase 6) | - | Yes | Employees and attendance | Direct reports | - | Yes |
-| View audit log (Phase 6) | Yes | HR actions only | - | - | - | Yes |
+| View audit log (Phase 6) | Without the values of HR records | HR actions only | - | - | - | Yes |
 
 ## Why
 
-- Separation of duties: the Admin runs the system but does not see or change HR data.
+- Separation of duties: the Admin runs the system but does not see or change HR data. In the audit log the Admin sees who
+  changed which HR record, when, and which fields, but not the old and new values.
+- "HR actions only" is the audit log without user accounts, sign-ins and refused pages. The recent HR activity on the
+  dashboard is for the users of the dashboard who may see the audit log: the HR Manager and the Auditor.
 - "Dept. Manager" means the employees who report directly to that person, not the whole department.
 - Leave needs two approvals: the direct manager, then HR. One is enough when the manager works in HR, when the employee
   is the HR Manager, or when there is no manager who can sign in. Nobody decides on their own request.

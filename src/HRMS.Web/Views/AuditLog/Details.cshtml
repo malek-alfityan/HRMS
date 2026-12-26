@@ -1,0 +1,70 @@
+@model HRMS.Application.Reporting.AuditEntry
+@{
+    ViewData["Title"] = AuditText.Title(Model);
+}
+
+<div class="compact">
+    <a class="back-link" asp-action="Index">Audit log</a>
+    <div class="page-head">
+        <div>
+            <h1>@AuditText.Title(Model)</h1>
+            @if (Model.Record is not null)
+            {
+                <p class="text-break">@Model.Record</p>
+            }
+        </div>
+    </div>
+
+    <dl class="details audit-facts">
+        <dt>Done by</dt>
+        <dd>@AuditText.Actor(Model)</dd>
+        <dt>Time</dt>
+        <dd>@Model.OccurredAt.ToText()</dd>
+        <dt>Result</dt>
+        <dd>@AuditText.Outcome(Model.Outcome)</dd>
+        <dt>From</dt>
+        <dd>@AuditText.Source(Model.Source)</dd>
+        @if (Model.RequestNumber is not null)
+        {
+            <dt>Request number</dt>
+            <dd>@Model.RequestNumber</dd>
+        }
+    </dl>
+
+    @if (Model.Changes.Count > 0)
+    {
+        <h2 class="section-title">What changed</h2>
+        @if (Model.ShowsValues)
+        {
+            <div class="table-box">
+                <table class="table stacked">
+                    <thead>
+                        <tr>
+                            <th scope="col">Field</th>
+                            <th scope="col">Before</th>
+                            <th scope="col">After</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var change in Model.Changes)
+                        {
+                            var before = AuditText.Value(change, change.Old);
+                            var after = AuditText.Value(change, change.New);
+                            <tr>
+                                <td class="stacked-title">@AuditText.Field(Model, change.Field)</td>
+                                <td class="wide-only text-break">@before</td>
+                                <td class="wide-only text-break">@after</td>
+                                <td class="stacked-text stacked-wide phone-only">Before: @before<br />After: @after</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
+            <p class="mb-1">@string.Join(", ", Model.Changes.Select(change => AuditText.Field(Model, change.Field)))</p>
+            <p class="text-body-secondary mb-0">Your role does not show the values of HR records.</p>
+        }
+    }
+</div>

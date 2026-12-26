@@ -1,0 +1,97 @@
+@using HRMS.Application.Reporting
+@using HRMS.Domain.Audit
+@model AuditLogViewModel
+@{
+    ViewData["Title"] = "Audit log";
+    var query = Model.Query;
+    var entries = Model.Entries;
+    var from = query.Period.From.ToString("yyyy-MM-dd");
+    var to = query.Period.To.ToString("yyyy-MM-dd");
+
+    string Address(int page) => Url.Action("Index", new
+    {
+        from,
+        to,
+        doneBy = query.DoneBy,
+        kind = query.Kind == AuditRecordKind.All ? null : query.Kind.ToString(),
+        outcome = query.Outcome,
+        page = page == 1 ? (int?)null : page,
+    })!;
+}
+
+<div class="compact">
+    <div class="page-head">
+        <div>
+            <h1>Audit log</h1>
+            <p>@entries.TotalCount @(entries.TotalCount == 1 ? "entry" : "entries") @(query.Period.IsOneDay ? "on" : "from") @DisplayText.ToPeriodText(query.Period.From, query.Period.To)</p>
+        </div>
+    </div>
+
+    <form class="filters" method="get" asp-action="Index">
+        <input class="form-control" type="date" name="from" value="@from" aria-label="From" />
+        <input class="form-control" type="date" name="to" value="@to" aria-label="To" />
+        <input class="form-control" type="search" name="doneBy" value="@query.DoneBy" placeholder="Done by" aria-label="Done by, name or email" maxlength="100" />
+        <select class="form-select" name="kind" aria-label="Records">
+            @foreach (var kind in Enum.GetValues<AuditRecordKind>().Where(kind => Model.SeesAccounts || kind != AuditRecordKind.Accounts))
+            {
+                <option value="@kind" selected="@(kind == query.Kind)">@(kind == AuditRecordKind.All ? "All records" : kind.ToText())</option>
+            }
+        </select>
+        @if (Model.SeesAccounts)
+        {
+            <select class="form-select" name="outcome" aria-label="Result">
+                <option value="">All results</option>
+                @foreach (var outcome in Enum.GetValues<AuditOutcome>())
+                {
+                    <option value="@outcome" selected="@(outcome == query.Outcome)">@AuditText.Outcome(outcome)</option>
+                }
+            </select>
+        }
+        <button type="submit" class="btn btn-outline-secondary @(Model.SeesAccounts ? null : "whole-row")">Show</button>
+    </form>
+
+    @if (entries.TotalCount == 0)
+    {
+        <p class="empty">There are no entries for these filters.</p>
+    }
+    else
+    {
+        <div class="table-box">
+            <table class="table table-hover stacked">
+                <thead>
+                    <tr>
+                        <th scope="col">Time</th>
+                        <th scope="col">Done by</th>
+                        <th scope="col">Action</th>
+                        <th scope="col">Record</th>
+                        <th scope="col">What changed</th>
+                        <th scope="col">Result</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var entry in entries.Items)
+                    {
+                        <tr>
+                            <td class="wide-only text-nowrap">@entry.OccurredAt.ToText()</td>
+                            <td class="wide-only">@AuditText.Actor(entry)</td>
+                            <td class="stacked-title"><a asp-action="Details" asp-route-id="@entry.Id">@AuditText.Title(entry)</a></td>
+                            <td class="wide-only">@(entry.Record ?? "None")</td>
+                            <td class="wide-only">@AuditText.ChangedFields(entry)</td>
+                            <td class="stacked-status"><span class="outcome @(entry.Outcome == AuditOutcome.Failure ? "outcome-failed" : null)">@AuditText.Outcome(entry.Outcome)</span></td>
+                            <td class="stacked-text stacked-wide phone-only">
+                                @if (entry.Record is not null && entry.Record != entry.Actor)
+                                {
+                                    @entry.Record
+                                    <br />
+                                }
+                                @AuditText.Actor(entry), @entry.OccurredAt.ToText()
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <partial name="_Pager" model="@(new PagerViewModel(entries.FirstRow, entries.LastRow, entries.TotalCount, entries.Page, entries.PageCount, "entry", "entries", Address))" />
+    }
+</div>
