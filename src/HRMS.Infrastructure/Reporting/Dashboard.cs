@@ -50,8 +50,11 @@ internal sealed class Dashboard(
             requests.CountAsync(r => employees.Any(e => e.Id == r.EmployeeId), cancellationToken);
     }
 
-    public Task<AttendanceTotals> CountAttendanceAsync(DateOnly from, DateOnly to, CancellationToken cancellationToken = default) =>
-        attendance.CountAsync(from, to, cancellationToken);
+    public async Task<AttendanceTotals> CountAttendanceAsync(DateOnly from, DateOnly to, CancellationToken cancellationToken = default)
+    {
+        var employees = await scope.EmployeesAsync(cancellationToken);
+        return AttendanceTotals.Sum((await attendance.CountAsync(employees, from, to, cancellationToken)).Values);
+    }
 
     public async Task<int> CountNewHiresAsync(DateOnly from, DateOnly to, CancellationToken cancellationToken = default)
     {

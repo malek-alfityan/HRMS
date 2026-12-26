@@ -16,6 +16,9 @@ public sealed record ByPositionViewModel(
 public sealed record NewHiresViewModel(
     PagedList<EmployeeReportRow> Employees, IReadOnlyList<DepartmentOption> Departments, NewHiresQuery Query);
 
+public sealed record AttendanceReportViewModel(
+    AttendanceReport Report, IReadOnlyList<DepartmentOption> Departments, AttendanceReportQuery Query);
+
 /// <summary>The title of a table column that sorts the table when it is clicked.</summary>
 /// <param name="Descending">Null when the table is not sorted by this column.</param>
-public sealed record SortHeaderViewModel(string Title, bool? Descending, string Address);
+public sealed record SortHeaderViewModel(string Title, bool? Descending, string Address, bool IsNumber = false);

@@ -1,0 +1,126 @@
+@using HRMS.Application.Reporting
+@model AttendanceReportViewModel
+@{
+    ViewData["Title"] = "Attendance summary";
+    var query = Model.Query;
+    var employees = Model.Report.Employees;
+    var isOneDay = query.Period.IsOneDay;
+    var from = query.Period.From.ToString("yyyy-MM-dd");
+    var to = query.Period.To.ToString("yyyy-MM-dd");
+
+    var hoursWord = isOneDay ? "worked" : "missing";
+
+    string Hours(AttendanceTotals totals) => (isOneDay ? totals.Worked : totals.Missing).ToText();
+
+    string Address(AttendanceReportSort sort, bool descending, int page) => Url.Action("Attendance", new
+    {
+        from,
+        to,
+        departmentId = query.DepartmentId,
+        sort = sort == AttendanceReportSort.Name ? null : sort.ToString(),
+        descending = descending ? "true" : null,
+        page = page == 1 ? (int?)null : page,
+    })!;
+
+    // The first click on a number shows the largest first.
+    SortHeaderViewModel Header(AttendanceReportSort sort, string title, bool isNumber = true) =>
+        new(title, sort == query.Sort ? query.Descending : null, Address(sort, sort == query.Sort ? !query.Descending : isNumber, page: 1), isNumber);
+
+    // On a phone, in one line and without the zeros.
+    string Days(AttendanceTotals totals) => string.Join(", ", new[]
+    {
+        (Count: totals.DaysPresent, Text: "present"),
+        (Count: totals.DaysLate, Text: "late"),
+        (Count: totals.DaysAbsent, Text: "absent"),
+        (Count: totals.DaysOnLeave, Text: "on leave"),
+        (Count: totals.DaysSuspended, Text: "suspended"),
+        (Count: totals.MissingCheckOuts, Text: "without check-out"),
+    }.Where((item, index) => index == 0 || item.Count > 0).Select(item => $"{item.Count} {item.Text}"));
+}
+
+@functions {
+    private static int[] Numbers(AttendanceTotals totals) =>
+        [totals.DaysPresent, totals.DaysLate, totals.DaysAbsent, totals.DaysOnLeave, totals.DaysSuspended, totals.MissingCheckOuts];
+}
+
+<div class="compact">
+    <a class="back-link" asp-action="Index">All reports</a>
+    <div class="page-head">
+        <div>
+            <h1>Attendance summary</h1>
+            <p>@employees.TotalCount @(employees.TotalCount == 1 ? "employee" : "employees"), @DisplayText.ToPeriodText(query.Period.From, query.Period.To)</p>
+        </div>
+    </div>
+
+    <form class="filters" method="get" asp-action="Attendance">
+        <input class="form-control" type="date" name="from" value="@from" aria-label="From" />
+        <input class="form-control" type="date" name="to" value="@to" aria-label="To" />
+        <partial name="_DepartmentFilter" model="Model.Departments" view-data="@(new ViewDataDictionary(ViewData) { ["DepartmentId"] = query.DepartmentId })" />
+        @if (query.Sort != AttendanceReportSort.Name)
+        {
+            <input type="hidden" name="sort" value="@query.Sort" />
+        }
+        @if (query.Descending)
+        {
+            <input type="hidden" name="descending" value="true" />
+        }
+        <button type="submit" class="btn btn-outline-secondary">Show</button>
+    </form>
+
+    @if (employees.TotalCount == 0)
+    {
+        <p class="empty">Nobody was employed in this period.</p>
+    }
+    else
+    {
+        <div class="table-box">
+            <table class="table table-hover stacked">
+                <thead>
+                    <tr>
+                        <partial name="_SortHeader" model="@Header(AttendanceReportSort.Name, "Name", isNumber: false)" />
+                        <partial name="_SortHeader" model="@Header(AttendanceReportSort.Department, "Department", isNumber: false)" />
+                        <partial name="_SortHeader" model="@Header(AttendanceReportSort.Present, "Present")" />
+                        <partial name="_SortHeader" model="@Header(AttendanceReportSort.Late, "Late")" />
+                        <partial name="_SortHeader" model="@Header(AttendanceReportSort.Absent, "Absent")" />
+                        <partial name="_SortHeader" model="@Header(AttendanceReportSort.OnLeave, "On leave")" />
+                        <partial name="_SortHeader" model="@Header(AttendanceReportSort.Suspended, "Suspended")" />
+                        <partial name="_SortHeader" model="@Header(AttendanceReportSort.MissingCheckOuts, "No check-out")" />
+                        <partial name="_SortHeader" model="@Header(AttendanceReportSort.Hours, isOneDay ? "Hours worked" : "Hours missing")" />
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var employee in employees.Items)
+                    {
+                        <tr>
+                            <td class="stacked-title"><a asp-controller="Attendance" asp-action="Index" asp-route-search="@employee.EmployeeNumber" asp-route-from="@from" asp-route-to="@to">@employee.Name</a></td>
+                            <td class="wide-only">@employee.Department</td>
+                            @foreach (var number in Numbers(employee.Totals))
+                            {
+                                <td class="wide-only text-end">@number</td>
+                            }
+                            <td class="stacked-status text-end text-nowrap">@(employee.IsPartTime && !isOneDay ? "Part time" : Hours(employee.Totals))@if (isOneDay || !employee.IsPartTime)
+                            {
+                                <span class="phone-only"> @hoursWord</span>
+                            }</td>
+                            <td class="stacked-text stacked-wide phone-only">@Days(employee.Totals)</td>
+                        </tr>
+                    }
+                </tbody>
+                <tbody class="report-total">
+                    <tr>
+                        <td class="stacked-title">All @employees.TotalCount @(employees.TotalCount == 1 ? "employee" : "employees")</td>
+                        <td class="wide-only"></td>
+                        @foreach (var number in Numbers(Model.Report.Totals))
+                        {
+                            <td class="wide-only text-end">@number.ToString("#,##0", System.Globalization.CultureInfo.InvariantCulture)</td>
+                        }
+                        <td class="stacked-status text-end text-nowrap">@Hours(Model.Report.Totals)<span class="phone-only"> @hoursWord</span></td>
+                        <td class="stacked-text stacked-wide phone-only">@Days(Model.Report.Totals)</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <partial name="_Pager" model="@(new PagerViewModel(employees.FirstRow, employees.LastRow, employees.TotalCount, employees.Page, employees.PageCount, "employee", "employees", page => Address(query.Sort, query.Descending, page)))" />
+    }
+</div>

@@ -16,7 +16,7 @@ internal sealed class EmployeeReports(HrmsDbContext db, ReportScope scope, Compa
     public async Task<PagedList<EmployeeReportRow>> ListDirectoryAsync(
         DirectoryQuery query, CancellationToken cancellationToken = default)
     {
-        var employees = InDepartment(await scope.EmployeesAsync(cancellationToken), query.DepartmentId);
+        var employees = (await scope.EmployeesAsync(cancellationToken)).InDepartment(query.DepartmentId);
 
         if (query.PositionId is not null)
         {
@@ -47,7 +47,7 @@ internal sealed class EmployeeReports(HrmsDbContext db, ReportScope scope, Compa
     public async Task<IReadOnlyList<PositionHeadcount>> CountByPositionAsync(
         int? departmentId, CancellationToken cancellationToken = default)
     {
-        var employees = InDepartment(await scope.EmployeesAsync(cancellationToken), departmentId);
+        var employees = (await scope.EmployeesAsync(cancellationToken)).InDepartment(departmentId);
 
         return await (
             from employee in employees.Working()
@@ -67,14 +67,11 @@ internal sealed class EmployeeReports(HrmsDbContext db, ReportScope scope, Compa
     public async Task<PagedList<EmployeeReportRow>> ListNewHiresAsync(
         NewHiresQuery query, CancellationToken cancellationToken = default)
     {
-        var employees = InDepartment(await scope.EmployeesAsync(cancellationToken), query.DepartmentId)
+        var employees = (await scope.EmployeesAsync(cancellationToken)).InDepartment(query.DepartmentId)
             .HiredIn(query.From, query.To);
 
         return await ToPageAsync(employees, query.Sort, query.Descending, query.Page, cancellationToken);
     }
-
-    private static IQueryable<Employee> InDepartment(IQueryable<Employee> employees, int? departmentId) =>
-        departmentId is null ? employees : employees.Where(e => e.DepartmentId == departmentId);
 
     private async Task<PagedList<EmployeeReportRow>> ToPageAsync(
         IQueryable<Employee> employees, EmployeeReportSort sort, bool descending, int page, CancellationToken cancellationToken)

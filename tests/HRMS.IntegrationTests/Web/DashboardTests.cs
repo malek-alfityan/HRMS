@@ -1,10 +1,8 @@
-using System.Globalization;
 using System.Net;
 using System.Text.RegularExpressions;
 
 using HRMS.Application.Common;
 using HRMS.Application.Identity.Contracts;
-using HRMS.Domain.Attendance;
 using HRMS.Domain.Employees;
 using HRMS.IntegrationTests.Database;
 
@@ -143,13 +141,13 @@ public partial class DashboardTests(TestDatabase database) : WebTest
         var home = await database.AddHomeAsync();
         var managerId = await database.AddEmployeeAsync(home, userId: user.Id);
         var employee = await AddMemberAsync();
-        await AddSessionAsync(employee, Sunday, "08:30:00", "12:00:00", isLate: true);
-        await AddSessionAsync(employee, Sunday, "13:00:00", "17:00:00"); // The same day counts once.
-        await AddSessionAsync(employee, Sunday.AddDays(1), "08:00:50", "12:10:10"); // On the screen 08:00 to 12:10.
-        await AddSessionAsync(employee, Sunday.AddDays(2), "08:00:00", checkOut: null);
+        await database.AddSessionAsync(employee, Sunday, "08:30:00", "12:00:00", isLate: true);
+        await database.AddSessionAsync(employee, Sunday, "13:00:00", "17:00:00"); // The same day counts once.
+        await database.AddSessionAsync(employee, Sunday.AddDays(1), "08:00:50", "12:10:10"); // On the screen 08:00 to 12:10.
+        await database.AddSessionAsync(employee, Sunday.AddDays(2), "08:00:00", checkOut: null);
         await database.AddLeaveAsync(employee, Sunday.AddDays(2), Sunday.AddDays(3), isApproved: true); // They came on the first day.
         await database.AddLeaveAsync(employee, Sunday.AddDays(4), Sunday.AddDays(4), isApproved: false); // Absent.
-        await AddSessionAsync(employee, Sunday.AddDays(5), "10:00:00", "12:00:00"); // Friday: only the hours.
+        await database.AddSessionAsync(employee, Sunday.AddDays(5), "10:00:00", "12:00:00"); // Friday: only the hours.
 
         var html = await HtmlAsync(await client.GetAsync($"/Dashboard?from={Sunday:yyyy-MM-dd}&to={Sunday.AddDays(6):yyyy-MM-dd}"));
 
@@ -161,15 +159,19 @@ public partial class DashboardTests(TestDatabase database) : WebTest
                 ["Days absent"] = "1",
                 ["Days on leave"] = "1",
                 ["Days suspended"] = "0",
-                ["Hours worked"] = "13.7", // 3:30, 4:00, 4:10 and 2:00.
+                ["Hours missing"] = "15.3", // 1:30, 4:50 and the absent day of 9:00.
             },
             Attendance(html));
         Assert.Contains("1 record without a check-out is not in the hours.", html);
 
+        var sunday = Attendance(await HtmlAsync(await client.GetAsync($"/Dashboard?from={Sunday:yyyy-MM-dd}&to={Sunday:yyyy-MM-dd}")));
+        Assert.Equal("7.5", sunday["Hours worked"]);
+        Assert.DoesNotContain("Hours missing", sunday.Keys);
+
         async Task<int> AddMemberAsync()
         {
             var id = await database.AddEmployeeAsync(home, managerId, (await AddUserAsync()).Id);
-            await AddedOnAsync(id, TestData.HireDate);
+            await database.AddedOnAsync(id, TestData.HireDate);
             return id;
         }
     }
@@ -228,7 +230,7 @@ public partial class DashboardTests(TestDatabase database) : WebTest
         async Task<int> AddMemberAsync(DateOnly? hireDate = null, DateOnly? addedOn = null)
         {
             var id = await database.AddEmployeeAsync(home, managerId, (await AddUserAsync()).Id, hireDate: hireDate);
-            await AddedOnAsync(id, addedOn ?? TestData.HireDate);
+            await database.AddedOnAsync(id, addedOn ?? TestData.HireDate);
             return id;
         }
 
@@ -263,33 +265,6 @@ public partial class DashboardTests(TestDatabase database) : WebTest
 
         async Task<int> WithHrAsync() =>
             int.Parse(WithHrPattern().Match(await HtmlAsync(await hr.GetAsync("/Dashboard"))).Groups[1].Value);
-    }
-
-    private async Task AddedOnAsync(int employeeId, DateOnly date)
-    {
-        await using var db = database.CreateContext();
-        var time = date.ToDateTime(new TimeOnly(9, 0), DateTimeKind.Utc);
-        await db.Employees.Where(e => e.Id == employeeId)
-            .ExecuteUpdateAsync(set => set.SetProperty(e => e.CreatedAtUtc, time));
-    }
-
-    private async Task AddSessionAsync(int employeeId, DateOnly date, string checkIn, string? checkOut, bool isLate = false)
-    {
-        await using var db = database.CreateContext();
-        var session = AttendanceSession.CheckIn(employeeId, date, Time(checkIn), isLate, isOutsideWorkHours: false);
-        if (checkOut is null)
-        {
-            session.MarkMissingCheckOut();
-        }
-        else
-        {
-            session.CheckOut(Time(checkOut));
-        }
-
-        db.AttendanceSessions.Add(session);
-        await db.SaveChangesAsync();
-
-        DateTime Time(string time) => date.ToDateTime(TimeOnly.Parse(time, CultureInfo.InvariantCulture), DateTimeKind.Utc);
     }
 
     private static List<int> BigNumbers(string html) =>

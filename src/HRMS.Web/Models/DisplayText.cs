@@ -52,7 +52,7 @@ public static partial class DisplayText
     public static string ToText(this TimeOnly time) => time.ToString("HH:mm", CultureInfo.InvariantCulture);
 
     /// <summary>For example 8 h 05 min.</summary>
-    public static string ToText(this TimeSpan duration) => $"{(int)duration.TotalHours} h {duration.Minutes:00} min";
+    public static string ToText(this TimeSpan duration) => string.Create(CultureInfo.InvariantCulture, $"{(int)duration.TotalHours:#,##0} h {duration.Minutes:00} min");
 
     /// <summary>Leave days without needless zeros, for example 14 or 3.5.</summary>
     public static string ToDaysText(this decimal days) => days.ToString("0.##", CultureInfo.InvariantCulture);

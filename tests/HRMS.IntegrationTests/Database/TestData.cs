@@ -1,3 +1,6 @@
+using System.Globalization;
+
+using HRMS.Domain.Attendance;
 using HRMS.Domain.Employees;
 using HRMS.Domain.LeaveManagement;
 using HRMS.Domain.Organization;
@@ -37,14 +40,15 @@ public static class TestData
         string? email = null,
         EmploymentStatus status = EmploymentStatus.Active,
         DateOnly? contractEndDate = null,
-        DateOnly? hireDate = null)
+        DateOnly? hireDate = null,
+        EmploymentType type = EmploymentType.FullTime)
     {
         await using var db = database.CreateContext();
         var number = UniqueCode();
         var employee = Employee.Create(
             number, firstName, "User", email ?? $"{number}@test.local", hireDate ?? HireDate,
             status == EmploymentStatus.Suspended ? EmploymentStatus.Active : status,
-            contractEndDate is null ? EmploymentType.FullTime : EmploymentType.Contract,
+            contractEndDate is null ? type : EmploymentType.Contract,
             home.DepartmentId, home.PositionId, managerId, contractEndDate);
 
         if (status == EmploymentStatus.Suspended)
@@ -92,6 +96,35 @@ public static class TestData
         await using var db = database.CreateContext();
         db.Employees.Remove(await db.Employees.SingleAsync(e => e.Id == employeeId));
         await db.SaveChangesAsync();
+    }
+
+    public static async Task AddedOnAsync(
+        this TestDatabase database, int employeeId, DateOnly date)
+    {
+        await using var db = database.CreateContext();
+        var time = date.ToDateTime(new TimeOnly(9, 0), DateTimeKind.Utc);
+        await db.Employees.Where(e => e.Id == employeeId)
+            .ExecuteUpdateAsync(set => set.SetProperty(e => e.CreatedAtUtc, time));
+    }
+
+    public static async Task AddSessionAsync(
+        this TestDatabase database, int employeeId, DateOnly date, string checkIn, string? checkOut, bool isLate = false)
+    {
+        await using var db = database.CreateContext();
+        var session = AttendanceSession.CheckIn(employeeId, date, Time(checkIn), isLate, isOutsideWorkHours: false);
+        if (checkOut is null)
+        {
+            session.MarkMissingCheckOut();
+        }
+        else
+        {
+            session.CheckOut(Time(checkOut));
+        }
+
+        db.AttendanceSessions.Add(session);
+        await db.SaveChangesAsync();
+
+        DateTime Time(string time) => date.ToDateTime(TimeOnly.Parse(time, CultureInfo.InvariantCulture), DateTimeKind.Utc);
     }
 
     public static string UniqueCode() => $"T{Guid.NewGuid():N}"[..12].ToUpperInvariant();

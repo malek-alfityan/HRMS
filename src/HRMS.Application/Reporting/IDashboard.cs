@@ -22,11 +22,23 @@ public sealed record PendingLeave(int ForManager, int ForHr)
 }
 
 /// <summary>Attendance in a period. The days of all employees are added up: 3 employees who came 2 days are 6 days present.</summary>
-/// <param name="MissingCheckOuts">Records without a check-out; they are not in <paramref name="Worked"/>.</param>
+/// <param name="Missing">Work hours that were not done on past working days, without part-time employees.</param>
+/// <param name="MissingCheckOuts">Records without a check-out; the hours of their days are not known.</param>
 public sealed record AttendanceTotals(
-    int DaysPresent, int DaysLate, int DaysAbsent, int DaysOnLeave, int DaysSuspended, TimeSpan Worked, int MissingCheckOuts)
+    int DaysPresent, int DaysLate, int DaysAbsent, int DaysOnLeave, int DaysSuspended, TimeSpan Worked, TimeSpan Missing, int MissingCheckOuts)
 {
-    public static readonly AttendanceTotals None = new(0, 0, 0, 0, 0, TimeSpan.Zero, 0);
+    public static readonly AttendanceTotals None = new(0, 0, 0, 0, 0, TimeSpan.Zero, TimeSpan.Zero, 0);
+
+    public static AttendanceTotals Sum(IEnumerable<AttendanceTotals> totals) =>
+        totals.Aggregate(None, (sum, next) => new AttendanceTotals(
+            sum.DaysPresent + next.DaysPresent,
+            sum.DaysLate + next.DaysLate,
+            sum.DaysAbsent + next.DaysAbsent,
+            sum.DaysOnLeave + next.DaysOnLeave,
+            sum.DaysSuspended + next.DaysSuspended,
+            sum.Worked + next.Worked,
+            sum.Missing + next.Missing,
+            sum.MissingCheckOuts + next.MissingCheckOuts));
 }
 
 /// <summary>

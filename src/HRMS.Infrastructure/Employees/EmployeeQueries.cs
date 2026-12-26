@@ -16,6 +16,10 @@ internal static class EmployeeQueries
     public static IQueryable<Employee> HiredIn(this IQueryable<Employee> employees, DateOnly from, DateOnly to) =>
         employees.Where(e => e.HireDate >= from && e.HireDate <= to);
 
+    /// <summary>Null means every department.</summary>
+    public static IQueryable<Employee> InDepartment(this IQueryable<Employee> employees, int? departmentId) =>
+        departmentId is null ? employees : employees.Where(e => e.DepartmentId == departmentId);
+
     /// <summary>By number or name, English or Arabic. An empty text keeps everyone.</summary>
     public static IQueryable<Employee> SearchByNameOrNumber(this IQueryable<Employee> employees, string? search)
     {

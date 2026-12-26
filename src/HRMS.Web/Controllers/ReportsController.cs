@@ -13,6 +13,7 @@ namespace HRMS.Web.Controllers;
 [Authorize(Policy = Permissions.ViewReports)]
 public class ReportsController(
     IEmployeeReports reports,
+    IAttendanceReport attendance,
     IDepartmentService departments,
     IPositionService positions,
     ICurrentUser currentUser,
@@ -65,6 +66,31 @@ public class ReportsController(
 
         return View(new NewHiresViewModel(
             await reports.ListNewHiresAsync(query, cancellationToken),
+            await departments.ListOptionsAsync(cancellationToken),
+            query));
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> Attendance(
+        DateOnly? from,
+        DateOnly? to,
+        int? departmentId,
+        AttendanceReportSort sort,
+        bool descending,
+        CancellationToken cancellationToken,
+        int page = 1)
+    {
+        var query = new AttendanceReportQuery
+        {
+            Period = ReportPeriod.Create(from, to, clock.Today),
+            DepartmentId = departmentId,
+            Sort = sort,
+            Descending = descending,
+            Page = page,
+        };
+
+        return View(new AttendanceReportViewModel(
+            await attendance.CreateAsync(query, cancellationToken),
             await departments.ListOptionsAsync(cancellationToken),
             query));
     }

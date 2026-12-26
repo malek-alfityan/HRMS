@@ -2,6 +2,7 @@ using HRMS.Application.Attendance.Contracts;
 using HRMS.Application.Common;
 using HRMS.Application.Reporting;
 using HRMS.Domain.Attendance;
+using HRMS.Domain.Employees;
 using HRMS.Domain.LeaveManagement;
 using HRMS.Infrastructure.Persistence;
 
@@ -9,18 +10,22 @@ using Microsoft.EntityFrameworkCore;
 
 namespace HRMS.Infrastructure.Reporting;
 
-/// <summary>Counts the days and hours of a period (docs/decisions/0003). SQL Server does the counting.</summary>
-internal sealed class AttendanceSummary(HrmsDbContext db, ReportScope scope, IWorkCalendar calendar, CompanyClock clock)
+/// <summary>
+/// Counts the days and hours of each employee in a period (docs/decisions/0003). SQL Server does the counting.
+/// The dashboard and the attendance summary both use it, so they cannot differ.
+/// </summary>
+internal sealed class AttendanceSummary(HrmsDbContext db, IWorkCalendar calendar, CompanyClock clock)
 {
-    public async Task<AttendanceTotals> CountAsync(DateOnly from, DateOnly to, CancellationToken cancellationToken)
+    /// <returns>By employee id. Someone without any day or record in the period is not in it.</returns>
+    public async Task<IReadOnlyDictionary<int, AttendanceTotals>> CountAsync(
+        IQueryable<Employee> employees, DateOnly from, DateOnly to, CancellationToken cancellationToken)
     {
-        var employees = await scope.EmployeesAsync(cancellationToken);
         var today = clock.Today;
 
         // Nothing happened before the first hire or after today, so a very long period costs nothing extra.
         if (await employees.MinAsync(e => (DateOnly?)e.HireDate, cancellationToken) is not { } firstHire)
         {
-            return AttendanceTotals.None;
+            return new Dictionary<int, AttendanceTotals>();
         }
 
         var first = from > firstHire ? from : firstHire;
@@ -35,29 +40,27 @@ internal sealed class AttendanceSummary(HrmsDbContext db, ReportScope scope, IWo
             select session;
         var onWorkingDays = sessions.Where(s => days.Contains(s.WorkDate));
 
-        var present = await onWorkingDays
-            .Select(s => new { s.EmployeeId, s.WorkDate }).Distinct().CountAsync(cancellationToken);
-        var late = await onWorkingDays
-            .Where(s => s.IsLate).Select(s => new { s.EmployeeId, s.WorkDate }).Distinct().CountAsync(cancellationToken);
+        var present = await CountAsync(
+            onWorkingDays.Select(s => new { s.EmployeeId, s.WorkDate }).Distinct().Select(day => day.EmployeeId));
+        var late = await CountAsync(
+            onWorkingDays.Where(s => s.IsLate).Select(s => new { s.EmployeeId, s.WorkDate }).Distinct().Select(day => day.EmployeeId));
 
         var approvedLeave = db.LeaveRequests.Where(r => r.Status == LeaveRequestStatus.Approved);
 
         // The conditions stand inside Where, because EF Core cannot join a table with a bare list.
         // A suspension comes before leave, the same as for the numbers of today on the dashboard.
-        var onLeave = await employees
+        var onLeave = await CountAsync(employees
             .SelectMany(e => days.Where(day =>
                 approvedLeave.Any(r => r.EmployeeId == e.Id && r.StartDate <= day && r.EndDate >= day)
                 && !e.Suspensions.Any(s => s.StartDate <= day && (s.EndedOn == null || s.EndedOn > day))
-                && !db.AttendanceSessions.Any(s => s.EmployeeId == e.Id && s.WorkDate == day)))
-            .CountAsync(cancellationToken);
+                && !db.AttendanceSessions.Any(s => s.EmployeeId == e.Id && s.WorkDate == day)), (e, day) => e.Id));
 
-        var suspended = await employees
+        var suspended = await CountAsync(employees
             .SelectMany(e => days.Where(day =>
                 e.Suspensions.Any(s => s.StartDate <= day && (s.EndedOn == null || s.EndedOn > day))
-                && !db.AttendanceSessions.Any(s => s.EmployeeId == e.Id && s.WorkDate == day)))
-            .CountAsync(cancellationToken);
+                && !db.AttendanceSessions.Any(s => s.EmployeeId == e.Id && s.WorkDate == day)), (e, day) => e.Id));
 
-        var absent = await employees
+        var absent = await CountAsync(employees
             .Where(e => e.IdentityUserId != null) // Without an account nobody can check in.
             .SelectMany(e => pastDays.Where(day =>
                 e.HireDate <= day
@@ -65,15 +68,58 @@ internal sealed class AttendanceSummary(HrmsDbContext db, ReportScope scope, IWo
                 && DateOnly.FromDateTime(e.CreatedAtUtc) < day
                 && !e.Suspensions.Any(s => s.StartDate <= day && (s.EndedOn == null || s.EndedOn > day))
                 && !approvedLeave.Any(r => r.EmployeeId == e.Id && r.StartDate <= day && r.EndDate >= day)
-                && !db.AttendanceSessions.Any(s => s.EmployeeId == e.Id && s.WorkDate == day)))
-            .CountAsync(cancellationToken);
+                && !db.AttendanceSessions.Any(s => s.EmployeeId == e.Id && s.WorkDate == day)), (e, day) => e.Id));
 
         // Counts the minutes between the two times as they are on the screen, the same as AttendanceSession.Duration.
-        var minutes = await sessions.SumAsync(
-            s => (long?)EF.Functions.DateDiffMinute(s.CheckInUtc, s.CheckOutUtc), cancellationToken) ?? 0;
-        var missingCheckOuts = await sessions.CountAsync(
-            s => s.Status == AttendanceStatus.MissingCheckOut, cancellationToken);
+        var records = await sessions
+            .GroupBy(s => s.EmployeeId)
+            .Select(group => new
+            {
+                EmployeeId = group.Key,
+                Minutes = group.Sum(s => (long?)EF.Functions.DateDiffMinute(s.CheckInUtc, s.CheckOutUtc)) ?? 0,
+                MissingCheckOuts = group.Count(s => s.Status == AttendanceStatus.MissingCheckOut),
+            })
+            .ToDictionaryAsync(row => row.EmployeeId, cancellationToken);
 
-        return new AttendanceTotals(present, late, absent, onLeave, suspended, TimeSpan.FromMinutes(minutes), missingCheckOuts);
+        var workDay = await db.WorkSettings.Select(s => new { s.WorkStart, s.WorkEnd }).SingleAsync(cancellationToken);
+        var workDayMinutes = (long)(workDay.WorkEnd - workDay.WorkStart).TotalMinutes;
+        var partTime = employees.Where(e => e.EmploymentType == EmploymentType.PartTime).Select(e => e.Id);
+        var partTimeIds = await partTime.ToHashSetAsync(cancellationToken);
+
+        // Extra time on one day does not make up for another day.
+        var tooShort = await onWorkingDays
+            .Where(s => s.WorkDate < today && !partTime.Contains(s.EmployeeId))
+            .GroupBy(s => new { s.EmployeeId, s.WorkDate })
+            .Where(day => day.All(s => s.CheckOutUtc != null))
+            .Select(day => new
+            {
+                day.Key.EmployeeId,
+                Minutes = workDayMinutes - day.Sum(s => (long)EF.Functions.DateDiffMinute(s.CheckInUtc, s.CheckOutUtc!.Value)),
+            })
+            .Where(day => day.Minutes > 0)
+            .GroupBy(day => day.EmployeeId)
+            .Select(group => new { group.Key, Minutes = group.Sum(day => day.Minutes) })
+            .ToDictionaryAsync(row => row.Key, row => row.Minutes, cancellationToken);
+
+        return present.Keys.Union(absent.Keys).Union(onLeave.Keys).Union(suspended.Keys).Union(records.Keys)
+            .ToDictionary(id => id, id => new AttendanceTotals(
+                present.GetValueOrDefault(id),
+                late.GetValueOrDefault(id),
+                absent.GetValueOrDefault(id),
+                onLeave.GetValueOrDefault(id),
+                suspended.GetValueOrDefault(id),
+                TimeSpan.FromMinutes(records.GetValueOrDefault(id)?.Minutes ?? 0),
+                TimeSpan.FromMinutes(MissingMinutes(id)),
+                records.GetValueOrDefault(id)?.MissingCheckOuts ?? 0));
+
+        long MissingMinutes(int id) =>
+            partTimeIds.Contains(id) ? 0 : tooShort.GetValueOrDefault(id) + (absent.GetValueOrDefault(id) * workDayMinutes);
+
+        // One id for each day to count.
+        Task<Dictionary<int, int>> CountAsync(IQueryable<int> employeeIds) =>
+            employeeIds
+                .GroupBy(id => id)
+                .Select(group => new { group.Key, Count = group.Count() })
+                .ToDictionaryAsync(row => row.Key, row => row.Count, cancellationToken);
     }
 }

@@ -1,4 +1,4 @@
 @model SortHeaderViewModel
-<th scope="col" aria-sort="@(Model.Descending switch { true => "descending", false => "ascending", null => null })">
+<th scope="col" class="@(Model.IsNumber ? "text-end" : null)" aria-sort="@(Model.Descending switch { true => "descending", false => "ascending", null => null })">
     <a href="@Model.Address">@Model.Title</a>
 </th>
