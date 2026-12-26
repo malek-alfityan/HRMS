@@ -47,6 +47,9 @@ public static class Permissions
     /// <summary>The dashboard and the reports about employees and attendance. Whose data they show is decided by ReportScope.</summary>
     public const string ViewReports = "Reports.View";
 
+    /// <summary>The reports about leave. An HR Officer does not have them.</summary>
+    public const string ViewLeaveReports = "Reports.ViewLeave";
+
     private static readonly Dictionary<string, string[]> RolesByPermission = new()
     {
         [ManageUsers] = [Roles.SystemAdministrator],
@@ -63,6 +66,7 @@ public static class Permissions
         [ApproveLeave] = [Roles.HRManager, Roles.HROfficer, Roles.DepartmentManager],
         [ApproveLeaveAsHr] = [Roles.HRManager, Roles.HROfficer],
         [ViewReports] = [Roles.HRManager, Roles.HROfficer, Roles.DepartmentManager, Roles.Auditor],
+        [ViewLeaveReports] = [Roles.HRManager, Roles.DepartmentManager, Roles.Auditor],
     };
 
     public static IReadOnlyCollection<string> All => RolesByPermission.Keys;

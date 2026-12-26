@@ -1,4 +1,5 @@
 using HRMS.Application.Common;
+using HRMS.Application.LeaveManagement;
 using HRMS.Application.Organization;
 using HRMS.Application.Reporting;
 
@@ -18,6 +19,29 @@ public sealed record NewHiresViewModel(
 
 public sealed record AttendanceReportViewModel(
     AttendanceReport Report, IReadOnlyList<DepartmentOption> Departments, AttendanceReportQuery Query);
+
+public sealed record LeaveRequestsViewModel(
+    PagedList<LeaveReportRow> Requests,
+    IReadOnlyList<DepartmentOption> Departments,
+    IReadOnlyList<LeaveTypeListItem> LeaveTypes,
+    LeaveRequestsQuery Query);
+
+public sealed record LeaveSummaryViewModel(
+    IReadOnlyList<LeaveSummaryRow> Rows,
+    IReadOnlyList<DepartmentOption> Departments,
+    ReportPeriod Period,
+    int? DepartmentId,
+    LeaveReportGroup Group)
+{
+    public LeaveSummaryRow Total { get; } = new(
+        0,
+        Group == LeaveReportGroup.Department ? "All departments" : "All leave types",
+        Rows.Sum(row => row.Approved),
+        Rows.Sum(row => row.Rejected),
+        Rows.Sum(row => row.Pending),
+        Rows.Sum(row => row.Cancelled),
+        Rows.Sum(row => row.DaysApproved));
+}
 
 /// <summary>The title of a table column that sorts the table when it is clicked.</summary>
 /// <param name="Descending">Null when the table is not sorted by this column.</param>

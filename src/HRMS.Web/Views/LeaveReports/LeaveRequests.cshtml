@@ -1,0 +1,113 @@
+@using HRMS.Application.Reporting
+@using HRMS.Domain.LeaveManagement
+@model LeaveRequestsViewModel
+@{
+    ViewData["Title"] = "Leave requests";
+    ViewData["MenuSection"] = "Reports";
+    var query = Model.Query;
+    var requests = Model.Requests;
+    var from = query.Period.From.ToString("yyyy-MM-dd");
+    var to = query.Period.To.ToString("yyyy-MM-dd");
+
+    string Address(LeaveReportSort sort, bool descending, int page) => Url.Action("LeaveRequests", new
+    {
+        from,
+        to,
+        departmentId = query.DepartmentId,
+        leaveTypeId = query.LeaveTypeId,
+        status = query.Status == LeaveReportStatus.All ? null : query.Status.ToString(),
+        sort = sort == LeaveReportSort.Requested ? null : sort.ToString(),
+        descending = descending ? null : "false",
+        page = page == 1 ? (int?)null : page,
+    })!;
+
+    SortHeaderViewModel Header(LeaveReportSort sort, string title, bool isNumber = false) =>
+        new(title, sort == query.Sort ? query.Descending : null, Address(sort, sort == query.Sort && !query.Descending, page: 1), isNumber);
+}
+
+<div class="compact">
+    <a class="back-link" asp-controller="Reports" asp-action="Index">All reports</a>
+    <div class="page-head">
+        <div>
+            <h1>Leave requests</h1>
+            <p>@requests.TotalCount @(requests.TotalCount == 1 ? "request" : "requests") submitted @(query.Period.IsOneDay ? "on" : "from") @DisplayText.ToPeriodText(query.Period.From, query.Period.To)</p>
+        </div>
+    </div>
+
+    <form class="filters" method="get" asp-action="LeaveRequests">
+        <input class="form-control" type="date" name="from" value="@from" aria-label="Submitted from" />
+        <input class="form-control" type="date" name="to" value="@to" aria-label="Submitted to" />
+        <partial name="_DepartmentFilter" model="Model.Departments" view-data="@(new ViewDataDictionary(ViewData) { ["DepartmentId"] = query.DepartmentId })" />
+        <select class="form-select" name="leaveTypeId" aria-label="Leave type">
+            <option value="">All leave types</option>
+            @foreach (var type in Model.LeaveTypes)
+            {
+                <option value="@type.Id" selected="@(type.Id == query.LeaveTypeId)">@type.Name</option>
+            }
+        </select>
+        <select class="form-select" name="status" aria-label="Status">
+            @foreach (var status in Enum.GetValues<LeaveReportStatus>())
+            {
+                <option value="@status" selected="@(status == query.Status)">@(status == LeaveReportStatus.All ? "All statuses" : status.ToText())</option>
+            }
+        </select>
+        @if (query.Sort != LeaveReportSort.Requested)
+        {
+            <input type="hidden" name="sort" value="@query.Sort" />
+        }
+        @if (!query.Descending)
+        {
+            <input type="hidden" name="descending" value="false" />
+        }
+        <button type="submit" class="btn btn-outline-secondary">Show</button>
+    </form>
+
+    @if (requests.TotalCount == 0)
+    {
+        <p class="empty">There are no leave requests for these filters.</p>
+    }
+    else
+    {
+        <div class="table-box">
+            <table class="table table-hover stacked">
+                <thead>
+                    <tr>
+                        <partial name="_SortHeader" model="@Header(LeaveReportSort.Employee, "Employee")" />
+                        <partial name="_SortHeader" model="@Header(LeaveReportSort.Type, "Type")" />
+                        <partial name="_SortHeader" model="@Header(LeaveReportSort.StartDate, "Leave")" />
+                        <partial name="_SortHeader" model="@Header(LeaveReportSort.Days, "Days", isNumber: true)" />
+                        <partial name="_SortHeader" model="@Header(LeaveReportSort.Requested, "Submitted")" />
+                        <th scope="col">Decided by</th>
+                        <partial name="_SortHeader" model="@Header(LeaveReportSort.Status, "Status")" />
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var request in requests.Items)
+                    {
+                        <tr>
+                            <td class="stacked-title"><a asp-controller="Employees" asp-action="Details" asp-route-id="@request.EmployeeId">@request.Employee</a></td>
+                            <td class="wide-only">@request.LeaveType</td>
+                            <td class="stacked-text stacked-wide"><span class="phone-only">@request.LeaveType, </span>@DisplayText.ToPeriodText(request.StartDate, request.EndDate)</td>
+                            <td class="wide-only text-end">@request.WorkingDays</td>
+                            <td class="wide-only text-nowrap">@request.RequestedOn.ToShortText()</td>
+                            <td class="wide-only">
+                                @if (request.Decision is { } decision)
+                                {
+                                    @decision.Name
+                                    <small class="d-block text-nowrap text-body-secondary">@decision.Date.ToShortText()</small>
+                                }
+                                else
+                                {
+                                    @(request.Status == LeaveRequestStatus.Cancelled ? "None" : "Not yet")
+                                }
+                            </td>
+                            <td class="stacked-status"><partial name="_LeaveStatus" model="request.Status" /></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <partial name="_Pager" model="@(new PagerViewModel(requests.FirstRow, requests.LastRow, requests.TotalCount, requests.Page, requests.PageCount, "request", "requests", page => Address(query.Sort, query.Descending, page)))" />
+    }
+</div>

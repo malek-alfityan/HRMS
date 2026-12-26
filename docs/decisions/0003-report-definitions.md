@@ -21,6 +21,9 @@ The dashboard and the reports use the same definitions, so the same question alw
 | Days absent | Working days that are over, without a check-in and without approved leave. See below. |
 | Hours missing | The part of the work day (Work settings) that was not done, for example after a late check-in, added up over days present that are over. An absent day is not in it, because it is already counted as a day; a day without a check-out is left out. Leave and suspension never add missing hours, also when the employee checked in on that day. Extra time on one day does not make up for another. Part-time employees are left out, because their hours are not in the system. |
 | Hours worked | All time between check-in and check-out, also on weekends and holidays. Records without a check-out add nothing and are counted separately. |
+| Leave requests in a period | Requests submitted in the period, both days included, whatever the days of the leave are. |
+| Approval rate | Approved requests out of the approved and rejected ones. Pending and cancelled requests are left out. |
+| Days approved | Working days of the approved requests. |
 | New hires | Hire date inside the chosen period, both days included. Counted even if the employee left later. |
 
 The attendance summary shows the same numbers for each employee who was employed on a day of the period, and their total
@@ -42,6 +45,7 @@ A day is never counted as absence when it is:
 
 ## Good to know
 
+- The leave reports do not show the reason of a request or of a rejection, because it can be personal.
 - Dates are company dates (`Hrms:TimeZoneId`), not UTC.
 - An employee added before their first day already has the status Active, so they count as active from the day they are added.
 - The numbers are counted by SQL Server when the page opens. Nothing is stored, so they cannot be out of date.

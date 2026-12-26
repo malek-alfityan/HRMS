@@ -1,0 +1,105 @@
+@using HRMS.Application.Reporting
+@model LeaveSummaryViewModel
+@{
+    ViewData["Title"] = "Leave approvals summary";
+    ViewData["MenuSection"] = "Reports";
+    var from = Model.Period.From.ToString("yyyy-MM-dd");
+    var to = Model.Period.To.ToString("yyyy-MM-dd");
+    var byDepartment = Model.Group == LeaveReportGroup.Department;
+    var total = Model.Total;
+
+    (string Title, int Count, LeaveReportStatus Status)[] Counts(LeaveSummaryRow row) =>
+    [
+        ("requests", row.Requests, LeaveReportStatus.All),
+        ("approved", row.Approved, LeaveReportStatus.Approved),
+        ("rejected", row.Rejected, LeaveReportStatus.Rejected),
+        ("pending", row.Pending, LeaveReportStatus.Pending),
+        ("cancelled", row.Cancelled, LeaveReportStatus.Cancelled),
+    ];
+
+    // The same requests in the other report.
+    string Address(LeaveSummaryRow row, LeaveReportStatus status) => Url.Action("LeaveRequests", new
+    {
+        from,
+        to,
+        departmentId = byDepartment && row != total ? row.Id : Model.DepartmentId,
+        leaveTypeId = !byDepartment && row != total ? row.Id : (int?)null,
+        status = status == LeaveReportStatus.All ? null : status.ToString(),
+    })!;
+
+    string Rate(LeaveSummaryRow row) => row.ApprovalRate is { } rate ? $"{Math.Round(rate * 100)}%" : "None";
+}
+
+<div class="compact">
+    <a class="back-link" asp-controller="Reports" asp-action="Index">All reports</a>
+    <div class="page-head">
+        <div>
+            <h1>Leave approvals summary</h1>
+            <p>@total.Requests @(total.Requests == 1 ? "request" : "requests") submitted @(Model.Period.IsOneDay ? "on" : "from") @DisplayText.ToPeriodText(Model.Period.From, Model.Period.To)</p>
+        </div>
+    </div>
+
+    <form class="filters" method="get" asp-action="LeaveSummary">
+        <input class="form-control" type="date" name="from" value="@from" aria-label="Submitted from" />
+        <input class="form-control" type="date" name="to" value="@to" aria-label="Submitted to" />
+        <partial name="_DepartmentFilter" model="Model.Departments" view-data="@(new ViewDataDictionary(ViewData) { ["DepartmentId"] = Model.DepartmentId })" />
+        <select class="form-select" name="group" aria-label="Group">
+            <option value="Type" selected="@(!byDepartment)">By leave type</option>
+            <option value="Department" selected="@byDepartment">By department</option>
+        </select>
+        <button type="submit" class="btn btn-outline-secondary whole-row">Show</button>
+    </form>
+
+    @if (Model.Rows.Count == 0)
+    {
+        <p class="empty">There are no leave requests for these filters.</p>
+    }
+    else
+    {
+        <div class="table-box">
+            <table class="table stacked">
+                <thead>
+                    <tr>
+                        <th scope="col">@(byDepartment ? "Department" : "Leave type")</th>
+                        <th scope="col" class="text-end">Requests</th>
+                        <th scope="col" class="text-end">Approved</th>
+                        <th scope="col" class="text-end">Rejected</th>
+                        <th scope="col" class="text-end">Pending</th>
+                        <th scope="col" class="text-end">Cancelled</th>
+                        <th scope="col" class="text-end">Approval rate</th>
+                        <th scope="col" class="text-end">Days approved</th>
+                    </tr>
+                </thead>
+                @foreach (var part in new[] { Model.Rows, [total] })
+                {
+                    <tbody class="@(part[0] == total ? "report-total" : null)">
+                        @foreach (var row in part)
+                        {
+                            <tr>
+                                <td class="stacked-title">@row.Name</td>
+                                @foreach (var (title, count, status) in Counts(row))
+                                {
+                                    <td class="wide-only text-end">
+                                        @if (count == 0)
+                                        {
+                                            @count
+                                        }
+                                        else
+                                        {
+                                            <a href="@Address(row, status)" aria-label="@count @title, open the list">@count</a>
+                                        }
+                                    </td>
+                                }
+                                <td class="stacked-status text-end">@Rate(row)<span class="phone-only"> approved</span></td>
+                                <td class="wide-only text-end">@row.DaysApproved</td>
+                                <td class="stacked-text stacked-wide phone-only">
+                                    <a href="@Address(row, LeaveReportStatus.All)">@row.Requests @(row.Requests == 1 ? "request" : "requests")</a>@string.Concat(Counts(row).Skip(1).Where(item => item.Count > 0).Select(item => $", {item.Count} {item.Title}"))
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                }
+            </table>
+        </div>
+    }
+</div>

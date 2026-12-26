@@ -25,6 +25,7 @@ public class ReportsController(
     public IActionResult Index()
     {
         ViewData["SeesEveryone"] = currentUser.HasPermission(Permissions.ViewAllEmployees);
+        ViewData["SeesLeave"] = currentUser.HasPermission(Permissions.ViewLeaveReports);
         return View();
     }
 

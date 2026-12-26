@@ -186,7 +186,7 @@ img.avatar { object-fit: cover; }
   .compact .filters .form-select { padding-block: .25rem; padding-inline-start: .5rem; font-size: .8125rem; }
   .compact .filters:has(.form-select) { grid-template-columns: 1fr 1fr; }
   .compact .filters > * { min-width: 0; }
-  .compact .filters > .form-select:nth-of-type(4) ~ .btn { grid-column: 1 / -1; }
+  .compact .filters > .whole-row { grid-column: 1 / -1; }
   .compact .report-links { grid-template-columns: 1fr; gap: .625rem; }
   .compact .report-links a { padding: .75rem .875rem; }
   .compact .report-links span { font-size: .75rem; }

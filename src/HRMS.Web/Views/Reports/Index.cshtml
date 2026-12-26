@@ -33,4 +33,19 @@
             <span>Days present, late and absent, and missing hours, for each employee.</span>
         </a>
     </div>
+
+    @if ((bool)ViewData["SeesLeave"]!)
+    {
+        <h2 class="section-title mt-4">Leave</h2>
+        <div class="report-links">
+            <a asp-controller="LeaveReports" asp-action="LeaveRequests">
+                <strong>Leave requests</strong>
+                <span>Every request with its days, its status and who decided.</span>
+            </a>
+            <a asp-controller="LeaveReports" asp-action="LeaveSummary">
+                <strong>Leave approvals summary</strong>
+                <span>How many requests were approved and rejected.</span>
+            </a>
+        </div>
+    }
 </div>
