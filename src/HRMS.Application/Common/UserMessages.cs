@@ -295,6 +295,14 @@ public static class UserMessages
     public const string InvalidRequest =
         "Your request could not be processed. Please refresh the page and try again.";
 
+    public const string SignInRequiredTitle = "Sign-in required";
+
+    public const string SignInRequired = "Please sign in and try again.";
+
+    public const string PasswordChangeRequiredTitle = "Password change required";
+
+    public const string PasswordChangeRequired = "You must change your password first.";
+
     public const string AccessDeniedTitle = "Access denied";
 
     public const string AccessDenied =

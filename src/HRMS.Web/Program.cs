@@ -40,6 +40,14 @@ builder.Services.AddControllersWithViews(options =>
     options.Filters.Add(new AutoValidateAntiforgeryTokenAttribute());
     options.Filters.Add<PasswordChangeFilter>();
 });
+
+// API: an answer without a body, such as NotFound(), gets its Problem Details from ErrorController like every other error.
+builder.Services.Configure<ApiBehaviorOptions>(options => options.SuppressMapClientErrors = true);
+if (builder.Environment.IsDevelopment())
+{
+    builder.Services.AddOpenApi("v1");
+}
+
 builder.Services.AddAntiforgery(options => options.Cookie.SecurePolicy = CookieSecurePolicy.Always);
 
 // Closed by default: every page needs a signed-in user unless it is marked [AllowAnonymous].
@@ -86,6 +94,13 @@ app.UseRouting();
 
 app.UseAuthentication(); // Reads the login cookie: who is the user?
 app.UseAuthorization();  // Checks roles and policies: may they do this?
+
+if (app.Environment.IsDevelopment())
+{
+    // The API documentation, with a page to try it at /swagger. Both ask to sign in, like every page.
+    app.MapOpenApi();
+    app.UseSwaggerUI(options => options.SwaggerEndpoint("/openapi/v1.json", "HRMS API v1"));
+}
 
 app.MapStaticAssets().AllowAnonymous(); // The login page needs its styles.
 

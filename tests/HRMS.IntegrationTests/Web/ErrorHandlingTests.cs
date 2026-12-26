@@ -105,6 +105,7 @@ public class ErrorHandlingTests(ErrorHandlingTests.WebApp app) : IClassFixture<E
 
 /// <summary>Fails on purpose in every way the app must handle.</summary>
 [Route("test-errors")]
+[Route("api/test-errors")]
 [AllowAnonymous]
 [IgnoreAntiforgeryToken]
 public class TestErrorsController(IExceptionTranslator exceptionTranslator) : AppController(exceptionTranslator)
@@ -125,6 +126,7 @@ public class TestErrorsController(IExceptionTranslator exceptionTranslator) : Ap
 
     private static Exception ExceptionFor(string kind) => kind switch
     {
+        "field" => new DomainException("The end date is not valid.", "EndDate"),
         "rule" => new DomainException("The end date cannot be before the start date."),
         "conflict" => new DbUpdateConcurrencyException("0 rows affected in AspNetUsers"),
         _ => new InvalidOperationException("Invalid object name 'AspNetUsers'."),

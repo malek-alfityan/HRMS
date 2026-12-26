@@ -5,6 +5,7 @@ using HRMS.IntegrationTests.Database;
 
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Controllers;
 using Microsoft.AspNetCore.Mvc.Infrastructure;
 using Microsoft.AspNetCore.Routing;
@@ -13,7 +14,7 @@ using Microsoft.Extensions.DependencyInjection;
 namespace HRMS.IntegrationTests.Web;
 
 /// <summary>
-/// Finds every page of the site by itself, so a page that someone adds later without protection fails here.
+/// Finds every page of the site and every address of the API by itself, so a page that someone adds later without protection fails here.
 /// </summary>
 [Collection(DatabaseCollection.Name)]
 public class PageSecurityTests : WebTest
@@ -34,6 +35,12 @@ public class PageSecurityTests : WebTest
         foreach (var page in pages.Where(p => !PublicPages.Contains(p.Name)))
         {
             var response = await visitor.SendAsync(new HttpRequestMessage(new HttpMethod(page.Method), page.Url));
+
+            if (page.IsApi)
+            {
+                Assert.Equal((page, HttpStatusCode.Unauthorized), (page, response.StatusCode));
+                continue;
+            }
 
             Assert.Equal((page, HttpStatusCode.Redirect), (page, response.StatusCode));
             Assert.StartsWith("/Account/Login", response.Headers.Location!.PathAndQuery);
@@ -108,6 +115,8 @@ public class PageSecurityTests : WebTest
     private sealed record Page(ControllerActionDescriptor Action, string Method, string Url)
     {
         public string Name => $"{Action.ControllerName}.{Action.ActionName}";
+
+        public bool IsApi => Action.EndpointMetadata.OfType<ApiControllerAttribute>().Any();
 
         public override string ToString() => $"{Method} {Url}";
     }
