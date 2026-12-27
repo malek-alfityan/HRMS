@@ -1,0 +1,80 @@
+@model HolidaySuggestionsViewModel
+@{
+    ViewData["Title"] = "Suggested holidays";
+    var added = (HashSet<DateOnly>)ViewData["Added"]!;
+    var weekend = (HashSet<DateOnly>)ViewData["Weekend"]!;
+}
+
+<a class="back-link" asp-action="Index" asp-route-year="@Model.Year">Back to public holidays</a>
+<div class="page-head">
+    <div>
+        <h1>Suggested holidays</h1>
+        <p>Holidays of Jordan in @Model.Year. Nothing is added until you choose it.</p>
+    </div>
+</div>
+
+<form class="filters" method="get" asp-action="Suggested">
+    <select class="form-select" name="year" aria-label="Year">
+        @foreach (var year in (int[])ViewData["Years"]!)
+        {
+            <option value="@year" selected="@(year == Model.Year)">@year</option>
+        }
+    </select>
+    <button type="submit" class="btn btn-outline-secondary">Show</button>
+</form>
+
+@if (!ViewData.ModelState.IsValid)
+{
+    <div class="alert alert-danger" role="alert" asp-validation-summary="All"></div>
+}
+
+@if (Model.Holidays.Count > 0)
+{
+    <div class="alert alert-warning">The dates of the religious holidays are estimates. Please check them with the official announcement before you add them.</div>
+
+    <form asp-action="Suggested" method="post" data-submit-once>
+        <input type="hidden" name="Year" value="@Model.Year" />
+        <div class="table-box">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th scope="col">Add</th>
+                        <th scope="col">Date</th>
+                        <th scope="col">Day</th>
+                        <th scope="col">Name</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @for (var i = 0; i < Model.Holidays.Count; i++)
+                    {
+                        var holiday = Model.Holidays[i];
+                        var field = $"Holidays[{i}]";
+                        <tr>
+                            <td>
+                                <input type="hidden" name="@(field).Date" value="@holiday.Date.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)" />
+                                <input type="hidden" name="@(field).Name" value="@holiday.Name" />
+                                @if (!added.Contains(holiday.Date))
+                                {
+                                    <input class="form-check-input" type="checkbox" name="@(field).IsChosen" value="true" checked="@holiday.IsChosen" aria-label="Add @holiday.Name, @holiday.Date.ToText()" />
+                                }
+                            </td>
+                            <td>@holiday.Date.ToShortText()</td>
+                            <td>@holiday.Date.DayOfWeek @if (weekend.Contains(holiday.Date)) { <span class="optional">(weekend)</span> }</td>
+                            <td>@holiday.Name @if (added.Contains(holiday.Date)) { <span class="optional">(already added)</span> }</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <div class="form-text">Employees with approved leave on these days get the days back and are notified.</div>
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Add selected holidays</button>
+            <a class="btn btn-outline-secondary" asp-action="Index" asp-route-year="@Model.Year">Cancel</a>
+        </div>
+    </form>
+    <p class="form-text">Holidays from <a href="https://calendarific.com/">Calendarific</a></p>
+}
+else if (ViewData.ModelState.IsValid)
+{
+    <p class="empty">The service has no holidays for @Model.Year.</p>
+}

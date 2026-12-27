@@ -202,6 +202,11 @@ public static class UserMessages
 
     public const string HolidayAdded = "The public holiday has been added.";
 
+    public static string HolidaysAdded(int count) =>
+        count == 1 ? HolidayAdded : $"{count} public holidays have been added.";
+
+    public const string HolidayNotChosen = "Please choose at least one holiday.";
+
     public const string HolidaySaved = "The public holiday has been saved.";
 
     public const string HolidayDeleted = "The public holiday has been deleted.";

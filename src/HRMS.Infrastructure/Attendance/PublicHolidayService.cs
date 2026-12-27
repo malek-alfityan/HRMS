@@ -39,16 +39,22 @@ internal sealed class PublicHolidayService(HrmsDbContext db, IEnumerable<IHolida
         var to = input.To ?? from;
         EnsurePeriodIsValid(from, to);
 
-        // The unique index is the real guarantee; this check gives a clearer message next to the field.
-        if (await db.PublicHolidays.AnyAsync(h => h.Date >= from && h.Date <= to, cancellationToken))
+        await AddAsync(
+            [.. Enumerable.Range(0, to.DayNumber - from.DayNumber + 1)
+                .Select(day => PublicHoliday.Create(from.AddDays(day), input.NameEn, input.NameAr))],
+            cancellationToken);
+    }
+
+    public async Task AddSuggestedAsync(IReadOnlyList<SuggestedHoliday> chosen, CancellationToken cancellationToken = default)
+    {
+        foreach (var holiday in chosen)
         {
-            throw new DomainException(UserMessages.HolidayDateInUse, nameof(HolidayInput.From));
+            EnsurePeriodIsValid(holiday.Date, holiday.Date);
         }
 
-        IReadOnlyList<DateOnly> days = [.. Enumerable.Range(0, to.DayNumber - from.DayNumber + 1).Select(from.AddDays)];
-        db.PublicHolidays.AddRange(days.Select(day => PublicHoliday.Create(day, input.NameEn, input.NameAr)));
-
-        await SaveAsync(handler => handler.HolidaysAddedAsync(days, cancellationToken), cancellationToken);
+        await AddAsync(
+            [.. chosen.Select(holiday => PublicHoliday.Create(holiday.Date, holiday.Name, source: HolidaySource.Api))],
+            cancellationToken);
     }
 
     public async Task<bool> RenameAsync(int id, string nameEn, string? nameAr, CancellationToken cancellationToken = default)
@@ -75,6 +81,20 @@ internal sealed class PublicHolidayService(HrmsDbContext db, IEnumerable<IHolida
         db.PublicHolidays.Remove(holiday);
         await SaveAsync(handler => handler.HolidayDeletedAsync(holiday.Date, cancellationToken), cancellationToken);
         return true;
+    }
+
+    private async Task AddAsync(IReadOnlyList<PublicHoliday> added, CancellationToken cancellationToken)
+    {
+        IReadOnlyList<DateOnly> days = [.. added.Select(h => h.Date)];
+
+        // The unique index is the real guarantee; this check gives a clearer message next to the field.
+        if (await db.PublicHolidays.AnyAsync(h => days.Contains(h.Date), cancellationToken))
+        {
+            throw new DomainException(UserMessages.HolidayDateInUse, nameof(HolidayInput.From));
+        }
+
+        db.PublicHolidays.AddRange(added);
+        await SaveAsync(handler => handler.HolidaysAddedAsync(days, cancellationToken), cancellationToken);
     }
 
     /// <summary>The holidays and what follows from them in the other modules, all or nothing.</summary>

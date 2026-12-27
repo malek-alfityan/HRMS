@@ -22,6 +22,9 @@ public interface IPublicHolidayService
     /// <summary>Adds one record for each day. Either all days are added or none.</summary>
     Task AddAsync(HolidayInput input, CancellationToken cancellationToken = default);
 
+    /// <summary>Adds the suggestions that HR chose, and remembers that they came from the service. Either all are added or none.</summary>
+    Task AddSuggestedAsync(IReadOnlyList<SuggestedHoliday> chosen, CancellationToken cancellationToken = default);
+
     /// <returns>False when there is no such holiday.</returns>
     Task<bool> RenameAsync(int id, string nameEn, string? nameAr, CancellationToken cancellationToken = default);
 

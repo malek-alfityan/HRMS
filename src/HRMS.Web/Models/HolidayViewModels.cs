@@ -7,6 +7,26 @@ namespace HRMS.Web.Models;
 
 public sealed record HolidayListViewModel(int Year, IReadOnlyList<int> Years, IReadOnlyList<HolidayItem> Holidays);
 
+/// <summary>The suggestions of the holiday service. The form sends all of them back, so the service is not asked again after an error.</summary>
+public sealed class HolidaySuggestionsViewModel
+{
+    public int Year { get; set; }
+
+    public List<HolidaySuggestionViewModel> Holidays { get; set; } = [];
+
+    public IReadOnlyList<SuggestedHoliday> Chosen =>
+        [.. Holidays.Where(h => h.IsChosen).Select(h => new SuggestedHoliday(h.Date, h.Name))];
+}
+
+public sealed class HolidaySuggestionViewModel
+{
+    public DateOnly Date { get; set; }
+
+    public string Name { get; set; } = string.Empty;
+
+    public bool IsChosen { get; set; }
+}
+
 /// <summary>The edit form. The date cannot be changed: a wrong one is deleted and added again.</summary>
 public class HolidayNameViewModel
 {

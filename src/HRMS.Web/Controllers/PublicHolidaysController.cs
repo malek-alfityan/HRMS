@@ -1,4 +1,5 @@
 using HRMS.Application.Attendance;
+using HRMS.Application.Attendance.Contracts;
 using HRMS.Application.Common;
 using HRMS.Application.Identity.Contracts;
 using HRMS.Web.Models;
@@ -8,10 +9,14 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace HRMS.Web.Controllers;
 
-/// <summary>Public holidays: list by year, add, rename, delete (UC-23). HR Manager only.</summary>
+/// <summary>Public holidays: list by year, add, add from the suggestions of a service, rename, delete (UC-23). HR Manager only.</summary>
 [Authorize(Policy = Permissions.ManageLeavePolicies)]
 public class PublicHolidaysController(
-    IPublicHolidayService holidays, CompanyClock clock, IExceptionTranslator exceptionTranslator)
+    IPublicHolidayService holidays,
+    IHolidaySuggestions suggestions,
+    IWorkCalendar calendar,
+    CompanyClock clock,
+    IExceptionTranslator exceptionTranslator)
     : AppController(exceptionTranslator)
 {
     [HttpGet]
@@ -37,6 +42,41 @@ public class PublicHolidaysController(
         }
 
         return BackToList(model.From!.Value.Year, UserMessages.HolidayAdded);
+    }
+
+    /// <summary>Asks the holiday service. For this year and the next one only: every question counts toward its monthly limit.</summary>
+    [HttpGet]
+    public async Task<IActionResult> Suggested(int? year, CancellationToken cancellationToken)
+    {
+        var model = new HolidaySuggestionsViewModel
+        {
+            Year = year == clock.Today.Year + 1 ? year.Value : clock.Today.Year,
+        };
+
+        await TryRunAsync(async () => model.Holidays =
+        [
+            .. (await suggestions.ListAsync(model.Year, cancellationToken))
+                .Select(h => new HolidaySuggestionViewModel { Date = h.Date, Name = h.Name }),
+        ]);
+
+        return await SuggestedViewAsync(model);
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> Suggested(HolidaySuggestionsViewModel model)
+    {
+        var chosen = model.Chosen;
+        if (chosen.Count == 0)
+        {
+            ModelState.AddModelError(string.Empty, UserMessages.HolidayNotChosen);
+        }
+
+        if (!ModelState.IsValid || !await TryRunAsync(() => holidays.AddSuggestedAsync(chosen)))
+        {
+            return await SuggestedViewAsync(model);
+        }
+
+        return BackToList(chosen[0].Date.Year, UserMessages.HolidaysAdded(chosen.Count));
     }
 
     [HttpGet]
@@ -85,6 +125,18 @@ public class PublicHolidaysController(
         }
 
         return isFound ? BackToList(holiday.Date.Year, UserMessages.HolidayDeleted) : NotFound();
+    }
+
+    private async Task<IActionResult> SuggestedViewAsync(HolidaySuggestionsViewModel model)
+    {
+        var added = (await holidays.ListAsync(model.Year, HttpContext.RequestAborted)).Select(h => h.Date).ToHashSet();
+        var workingDays = await calendar.ListWorkingDaysAsync(
+            new DateOnly(model.Year, 1, 1), new DateOnly(model.Year, 12, 31), HttpContext.RequestAborted);
+
+        ViewData["Years"] = new[] { clock.Today.Year, clock.Today.Year + 1 };
+        ViewData["Added"] = added;
+        ViewData["Weekend"] = model.Holidays.Select(h => h.Date).Except(workingDays).Except(added).ToHashSet();
+        return View(nameof(Suggested), model);
     }
 
     private ViewResult EditForm(HolidayItem holiday, HolidayNameViewModel model)

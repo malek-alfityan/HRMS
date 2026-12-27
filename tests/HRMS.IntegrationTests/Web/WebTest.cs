@@ -9,6 +9,7 @@ using HRMS.IntegrationTests.Database;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace HRMS.IntegrationTests.Web;
@@ -21,7 +22,8 @@ public abstract partial class WebTest : IDisposable
     private readonly WebApp _app;
 
     /// <param name="checkSessionsOnEveryRequest">True checks signed-in users on every request instead of every few minutes.</param>
-    protected WebTest(bool checkSessionsOnEveryRequest = false) => _app = new WebApp(PhotoFolder, checkSessionsOnEveryRequest);
+    protected WebTest(bool checkSessionsOnEveryRequest = false) =>
+        _app = new WebApp(PhotoFolder, checkSessionsOnEveryRequest, ReplaceServices);
 
     /// <summary>Photos uploaded by the test, away from the real ones.</summary>
     protected string PhotoFolder { get; } = Path.Combine(Path.GetTempPath(), $"hrms-tests-{Guid.NewGuid():N}");
@@ -38,6 +40,11 @@ public abstract partial class WebTest : IDisposable
     }
 
     protected IServiceProvider Services => _app.Services;
+
+    /// <summary>For a test that needs a fake instead of something outside the system.</summary>
+    protected virtual void ReplaceServices(IServiceCollection services)
+    {
+    }
 
     protected HttpClient NewClient() => _app.CreateClient(new WebApplicationFactoryClientOptions
     {
@@ -116,7 +123,9 @@ public abstract partial class WebTest : IDisposable
     [GeneratedRegex("name=\"__RequestVerificationToken\" type=\"hidden\" value=\"([^\"]+)\"")]
     private static partial Regex TokenPattern();
 
-    private sealed class WebApp(string photoFolder, bool checkSessionsOnEveryRequest) : WebApplicationFactory<Program>
+    private sealed class WebApp(
+        string photoFolder, bool checkSessionsOnEveryRequest, Action<IServiceCollection> replaceServices)
+        : WebApplicationFactory<Program>
     {
         protected override void ConfigureWebHost(IWebHostBuilder builder)
         {
@@ -127,6 +136,7 @@ public abstract partial class WebTest : IDisposable
             builder.UseSetting("Hrms:SuspensionEndScanMinutes", "0");
             builder.ConfigureServices(services =>
                 services.AddControllers().AddApplicationPart(typeof(WebTest).Assembly)); // The test controllers.
+            builder.ConfigureTestServices(replaceServices);
 
             if (checkSessionsOnEveryRequest)
             {

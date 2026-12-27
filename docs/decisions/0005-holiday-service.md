@@ -6,7 +6,7 @@ Status: accepted (Phase 7)
 
 - The holidays of Jordan come from [Calendarific](https://calendarific.com/api-documentation). Only the official ones are
   requested (`type=national`).
-- They are suggestions. HR checks each one before it is added, because the dates of the religious holidays are estimates
+- They are suggestions on the page Public holidays > Suggested holidays. HR chooses each one before it is added, because the dates of the religious holidays are estimates
   until they are announced. The normal rules for adding a holiday apply.
 - The code that knows Calendarific is one class, `CalendarificHolidays`. The rest of the system sees only
   `IHolidaySuggestions`, so another service can take its place.
