@@ -46,11 +46,12 @@ public class PublicHolidaysController(
 
     /// <summary>Asks the holiday service. For this year and the next one only: every question counts toward its monthly limit.</summary>
     [HttpGet]
-    public async Task<IActionResult> Suggested(int? year, CancellationToken cancellationToken)
+    public async Task<IActionResult> Suggested(int? year, int? month, CancellationToken cancellationToken)
     {
         var model = new HolidaySuggestionsViewModel
         {
             Year = year == clock.Today.Year + 1 ? year.Value : clock.Today.Year,
+            Month = month,
         };
 
         await TryRunAsync(async () => model.Holidays =

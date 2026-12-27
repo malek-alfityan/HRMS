@@ -14,31 +14,46 @@
 </div>
 
 <form class="filters" method="get" asp-action="Suggested">
-    <select class="form-select" name="year" aria-label="Year">
+    <select class="form-select" name="year" id="year" autocomplete="off" aria-label="Year">
         @foreach (var year in (int[])ViewData["Years"]!)
         {
             <option value="@year" selected="@(year == Model.Year)">@year</option>
         }
     </select>
-    <button type="submit" class="btn btn-outline-secondary">Show</button>
+    <select class="form-select" name="month" id="month" autocomplete="off" aria-label="Month">
+        <option value="">All months</option>
+        @for (var month = 1; month <= 12; month++)
+        {
+            <option value="@month" selected="@(month == Model.Month)">@System.Globalization.CultureInfo.InvariantCulture.DateTimeFormat.GetMonthName(month)</option>
+        }
+    </select>
 </form>
 
 @if (!ViewData.ModelState.IsValid)
 {
-    <div class="alert alert-danger" role="alert" asp-validation-summary="All"></div>
+    <div class="alert alert-danger" role="alert">
+        @foreach (var error in ViewData.ModelState.Values.SelectMany(field => field.Errors))
+        {
+            <div>@error.ErrorMessage</div>
+        }
+    </div>
 }
 
 @if (Model.Holidays.Count > 0)
 {
-    <div class="alert alert-warning">The dates of the religious holidays are estimates. Please check them with the official announcement before you add them.</div>
+    <p class="note">
+        <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="8" r="6.5" /><path d="M8 7.5v3.5M8 5v.01" /></svg>
+        The dates of the religious holidays are estimates. Please check them with the official announcement before you add them.
+    </p>
 
-    <form asp-action="Suggested" method="post" data-submit-once>
+    <form id="suggested-holidays" asp-action="Suggested" method="post" data-submit-once>
         <input type="hidden" name="Year" value="@Model.Year" />
+        <input type="hidden" name="Month" value="@Model.Month" />
         <div class="table-box">
             <table class="table table-hover">
                 <thead>
                     <tr>
-                        <th scope="col">Add</th>
+                        <th scope="col"><label><input class="form-check-input" type="checkbox" id="select-all" autocomplete="off" /> Select all</label></th>
                         <th scope="col">Date</th>
                         <th scope="col">Day</th>
                         <th scope="col">Name</th>
@@ -49,7 +64,7 @@
                     {
                         var holiday = Model.Holidays[i];
                         var field = $"Holidays[{i}]";
-                        <tr>
+                        <tr data-month="@holiday.Date.Month">
                             <td>
                                 <input type="hidden" name="@(field).Date" value="@holiday.Date.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)" />
                                 <input type="hidden" name="@(field).Name" value="@holiday.Name" />
@@ -63,6 +78,9 @@
                             <td>@holiday.Name @if (added.Contains(holiday.Date)) { <span class="optional">(already added)</span> }</td>
                         </tr>
                     }
+                    <tr id="no-holidays" hidden>
+                        <td colspan="4">There are no holidays in this month.</td>
+                    </tr>
                 </tbody>
             </table>
         </div>
@@ -77,4 +95,9 @@
 else if (ViewData.ModelState.IsValid)
 {
     <p class="empty">The service has no holidays for @Model.Year.</p>
+}
+
+@section Scripts {
+    <script src="~/js/submit-once.js" asp-append-version="true"></script>
+    <script src="~/js/suggested-holidays.js" asp-append-version="true"></script>
 }

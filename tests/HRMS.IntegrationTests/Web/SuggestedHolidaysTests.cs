@@ -78,11 +78,14 @@ public class SuggestedHolidaysTests(TestDatabase database) : WebTest
         var client = await SignedInAsync(Roles.HRManager);
         await client.GetAsync($"{Url}?year={Year}");
         _service.AskedFor = null;
+        var fields = Fields(chosen: []);
+        fields["Month"] = "8";
 
-        var html = await HtmlAsync(await PostFormAsync(client, "/Account/ChangePassword", Url, Fields(chosen: [])));
+        var html = await HtmlAsync(await PostFormAsync(client, "/Account/ChangePassword", Url, fields));
 
         Assert.Contains(UserMessages.HolidayNotChosen, html);
         Assert.Contains("Not chosen", html);
+        Assert.Matches("<option value=\"8\" selected", html); // The page stays on the chosen month.
         Assert.Null(_service.AskedFor);
         Assert.Empty(await FindAsync(day, day));
     }

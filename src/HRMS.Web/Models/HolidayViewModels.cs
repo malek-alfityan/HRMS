@@ -12,6 +12,9 @@ public sealed class HolidaySuggestionsViewModel
 {
     public int Year { get; set; }
 
+    /// <summary>The month to show, or null for the whole year. Only the page uses it, so the service is not asked again for each month.</summary>
+    public int? Month { get; set; }
+
     public List<HolidaySuggestionViewModel> Holidays { get; set; } = [];
 
     public IReadOnlyList<SuggestedHoliday> Chosen =>
