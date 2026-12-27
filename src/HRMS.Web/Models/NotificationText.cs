@@ -12,6 +12,8 @@ public static class NotificationText
             $"{item.EmployeeName} did not check out on {item.FirstDay?.ToShortText()}.",
         NotificationKeys.OwnMissingCheckOut =>
             $"You did not check out on {item.FirstDay?.ToShortText()}. Please contact Human Resources to correct it.",
+        NotificationKeys.ContractEnding =>
+            $"{item.EmployeeName}'s contract end date is {item.FirstDay?.ToShortText()}. Please renew the contract or end the service.",
         NotificationKeys.LeaveWaiting =>
             $"{item.EmployeeName} requested leave for {Period(item)}. It is waiting for your decision.",
         NotificationKeys.OwnLeaveApproved => $"Your leave for {Period(item)} has been approved.",

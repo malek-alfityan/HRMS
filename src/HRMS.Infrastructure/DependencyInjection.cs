@@ -59,6 +59,9 @@ public static class DependencyInjection
         var suspensionScanMinutes = configuration.GetValue<int?>("Hrms:SuspensionEndScanMinutes")
             ?? throw new InvalidOperationException("Setting 'Hrms:SuspensionEndScanMinutes' is missing from configuration.");
 
+        var contractScanMinutes = configuration.GetValue<int?>("Hrms:ContractEndScanMinutes")
+            ?? throw new InvalidOperationException("Setting 'Hrms:ContractEndScanMinutes' is missing from configuration.");
+
         var holidayApi = configuration.GetSection("Hrms:HolidayApi").Get<HolidayApiSettings>()
             ?? throw new InvalidOperationException("Section 'Hrms:HolidayApi' is missing from configuration.");
 
@@ -80,6 +83,9 @@ public static class DependencyInjection
         services.AddScoped<SuspensionEnds>();
         services.AddSingleton(new SuspensionEndSettings(suspensionScanMinutes));
         services.AddHostedService<SuspensionEndWorker>();
+        services.AddScoped<ContractEnds>();
+        services.AddSingleton(new ContractEndSettings(contractScanMinutes));
+        services.AddHostedService<ContractEndWorker>();
         services.AddSingleton(new EmployeeDeletionSettings(deleteWindowHours));
         services.AddScoped<IEmployeeDeletion, EmployeeDeletion>();
         services.AddScoped<IEmployeePhotos, EmployeePhotos>();

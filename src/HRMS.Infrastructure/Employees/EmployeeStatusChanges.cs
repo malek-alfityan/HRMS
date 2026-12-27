@@ -27,7 +27,7 @@ internal sealed class EmployeeStatusChanges(
             rowVersion,
             employee =>
             {
-                EnsureNotOwnRecord(employee);
+                EnsureNotOwnRecord(employee, UserMessages.OwnStatusChange);
                 employee.Suspend(reason, clock.Today, lastDay);
             },
             new EmployeeChange(employeeId, EmployeeChangeKind.Suspended),
@@ -40,7 +40,7 @@ internal sealed class EmployeeStatusChanges(
             rowVersion,
             async employee =>
             {
-                EnsureNotOwnRecord(employee);
+                EnsureNotOwnRecord(employee, UserMessages.OwnStatusChange);
 
                 if (end.LastWorkingDay > clock.Today)
                 {
@@ -66,6 +66,8 @@ internal sealed class EmployeeStatusChanges(
             rowVersion,
             employee =>
             {
+                EnsureNotOwnRecord(employee, UserMessages.OwnContractRenewal);
+
                 // A renewal only moves forward, so a mistyped year could never be corrected.
                 if (newContractEndDate > clock.Today.AddYears(EmployeeService.MaxContractYears))
                 {
@@ -119,12 +121,12 @@ internal sealed class EmployeeStatusChanges(
         return true;
     }
 
-    // It would sign the user out of the system in the middle of their work, and nobody should decide on themselves.
-    private void EnsureNotOwnRecord(Employee employee)
+    // Nobody should decide on themselves. Suspending yourself would also sign you out in the middle of your work.
+    private void EnsureNotOwnRecord(Employee employee, string message)
     {
         if (employee.IdentityUserId is not null && employee.IdentityUserId == currentUser.UserId)
         {
-            throw new DomainException(UserMessages.OwnStatusChange);
+            throw new DomainException(message);
         }
     }
 }

@@ -257,6 +257,20 @@ public partial class EmployeeStatusTests(TestDatabase database) : WebTest(checkS
         Assert.Equal(EmploymentStatus.Active, (await LoadAsync(employee)).EmploymentStatus);
     }
 
+    [DatabaseFact]
+    public async Task HrUser_CannotRenewTheirOwnContract()
+    {
+        var user = await AddUserAsync(Roles.HROfficer);
+        var end = TestData.Today.AddDays(20);
+        var employee = await database.AddEmployeeAsync(await database.AddHomeAsync(), userId: user.Id, contractEndDate: end);
+        var fields = new Dictionary<string, string> { ["NewContractEndDate"] = $"{end.AddYears(1):yyyy-MM-dd}" };
+
+        Assert.Contains(UserMessages.OwnContractRenewal, await RefusedAsync(await SignedInAsync(user), "RenewContract", employee, fields));
+        Assert.Equal(end, (await LoadAsync(employee)).ContractEndDate);
+
+        await SaveAsync(await SignedInAsync(Roles.HROfficer), "RenewContract", employee, fields, UserMessages.ContractRenewed);
+    }
+
     [DatabaseTheory]
     [InlineData(Roles.Auditor)]
     [InlineData(Roles.DepartmentManager)]

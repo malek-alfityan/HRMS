@@ -100,6 +100,8 @@ public static class UserMessages
 
     public const string OwnStatusChange = "You cannot suspend yourself or end your own service. Please ask another HR user.";
 
+    public const string OwnContractRenewal = "You cannot renew your own contract. Please ask another HR user.";
+
     public const string LastWorkingDayInFuture = "The last working day cannot be in the future, because the change applies immediately.";
 
     public const string TerminationNoteRequired = "Please enter a note. It is optional only for retirement.";

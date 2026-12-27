@@ -1,6 +1,7 @@
 using HRMS.Application.Notifications;
 using HRMS.Application.Notifications.Contracts;
 using HRMS.Domain.Attendance;
+using HRMS.Domain.Employees;
 using HRMS.Domain.LeaveManagement;
 
 using Microsoft.AspNetCore.Mvc;
@@ -21,6 +22,8 @@ public class NotificationsController(IMyNotifications notifications) : Controlle
         null => NotFound(),
         { Entity: nameof(AttendanceSession), Id: { } sessionId } =>
             RedirectToAction(nameof(AttendanceController.Details), "Attendance", new { id = sessionId }),
+        { Entity: nameof(Employee), Id: { } employeeId } =>
+            RedirectToAction(nameof(EmployeesController.Details), "Employees", new { id = employeeId }),
         { Entity: nameof(LeaveRequest), Id: { } requestId, MessageKey: NotificationKeys.LeaveWaiting } =>
             RedirectToAction(nameof(LeaveApprovalsController.Details), "LeaveApprovals", new { id = requestId }),
         { Entity: nameof(LeaveRequest), Id: { } requestId } =>

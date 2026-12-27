@@ -134,6 +134,7 @@ public abstract partial class WebTest : IDisposable
             builder.UseSetting("Hrms:PhotoFolder", photoFolder);
             builder.UseSetting("Hrms:MissingCheckOutScanMinutes", "0"); // Tests run the searches themselves.
             builder.UseSetting("Hrms:SuspensionEndScanMinutes", "0");
+            builder.UseSetting("Hrms:ContractEndScanMinutes", "0");
             builder.ConfigureServices(services =>
                 services.AddControllers().AddApplicationPart(typeof(WebTest).Assembly)); // The test controllers.
             builder.ConfigureTestServices(replaceServices);

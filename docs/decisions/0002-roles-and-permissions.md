@@ -46,3 +46,5 @@ Status: accepted (Phase 4)
   team go to the new manager or to HR, who is notified.
 - Nobody corrects their own attendance. An HR user's attendance is corrected by their direct manager; when no manager
   can do it, another HR user does, so a mistake can always be fixed.
+- Nobody renews their own contract. HR is notified 30 days before a contract ends (once for each end date), except the
+  HR user whose contract it is.

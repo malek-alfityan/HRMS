@@ -6,6 +6,9 @@ public static class NotificationKeys
     /// <summary>For the manager and HR: this employee forgot to check out.</summary>
     public const string MissingCheckOut = "Attendance.MissingCheckOut";
 
+    /// <summary>For HR: the contract of this employee ends soon.</summary>
+    public const string ContractEnding = "Employees.ContractEnding";
+
     /// <summary>For the manager or HR: this request waits for their decision.</summary>
     public const string LeaveWaiting = "Leave.Waiting";
 
