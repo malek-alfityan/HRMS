@@ -212,6 +212,9 @@ public static class UserMessages
     public const string HolidayDateInUse =
         "One or more of these dates is already a public holiday. Please review the list and choose other dates.";
 
+    public const string HolidayServiceNotAvailable =
+        "The holiday service is not available now. Please try again later, or add the holidays yourself.";
+
     public const string HolidayDateNotValid = "Please enter a date from last year up to two years ahead.";
 
     public const string HolidayEndBeforeStart = "The last day cannot be before the first day.";

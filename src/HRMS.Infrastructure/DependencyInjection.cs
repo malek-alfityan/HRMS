@@ -59,6 +59,9 @@ public static class DependencyInjection
         var suspensionScanMinutes = configuration.GetValue<int?>("Hrms:SuspensionEndScanMinutes")
             ?? throw new InvalidOperationException("Setting 'Hrms:SuspensionEndScanMinutes' is missing from configuration.");
 
+        var holidayApi = configuration.GetSection("Hrms:HolidayApi").Get<HolidayApiSettings>()
+            ?? throw new InvalidOperationException("Section 'Hrms:HolidayApi' is missing from configuration.");
+
         services.AddSingleton(TimeProvider.System);
         services.AddSingleton(provider => new CompanyClock(
             provider.GetRequiredService<TimeProvider>(), TimeZoneInfo.FindSystemTimeZoneById(timeZoneId)));
@@ -96,6 +99,13 @@ public static class DependencyInjection
         services.AddHostedService<MissingCheckOutWorker>();
         services.AddScoped<IWorkSettingsService, WorkSettingsService>();
         services.AddScoped<IPublicHolidayService, PublicHolidayService>();
+        services.AddSingleton(holidayApi);
+        services.AddHttpClient<IHolidaySuggestions, CalendarificHolidays>(client =>
+        {
+            client.BaseAddress = holidayApi.BaseAddress;
+            client.Timeout = TimeSpan.FromSeconds(holidayApi.TimeoutSeconds);
+            client.MaxResponseContentBufferSize = 1024 * 1024; // One year of holidays is far smaller.
+        });
         services.AddScoped<IWorkCalendar, WorkCalendar>();
         services.AddScoped<ILeaveTypeService, LeaveTypeService>();
         services.AddScoped<ILeaveBalances, LeaveBalances>();
