@@ -135,10 +135,7 @@ internal sealed class EmployeeDeletion(
             throw new DomainException(UserMessages.DeleteTimePassed);
         }
 
-        if (employee.IdentityUserId is not null && employee.IdentityUserId == currentUser.UserId)
-        {
-            throw new DomainException(UserMessages.OwnRecordDelete);
-        }
+        currentUser.EnsureNotOwnRecord(employee, UserMessages.OwnRecordDelete);
 
         if (await db.Departments.AnyAsync(d => d.ManagerEmployeeId == employee.Id, cancellationToken))
         {

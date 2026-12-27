@@ -10,7 +10,12 @@ using Microsoft.EntityFrameworkCore;
 namespace HRMS.Infrastructure.Employees;
 
 internal sealed class EmployeeAssignments(
-    HrmsDbContext db, AssignmentRules rules, DepartmentHandover handover, EmployeeChangeSaver saver, CompanyClock clock)
+    HrmsDbContext db,
+    AssignmentRules rules,
+    DepartmentHandover handover,
+    EmployeeChangeSaver saver,
+    CompanyClock clock,
+    ICurrentUser currentUser)
     : IEmployeeAssignments
 {
     public Task<CurrentAssignment?> FindCurrentAsync(int employeeId, CancellationToken cancellationToken = default) =>
@@ -55,6 +60,8 @@ internal sealed class EmployeeAssignments(
 
         // Compare with the version the user opened, not with the one read just now.
         db.Entry(employee).Property<byte[]>(EntityTypeBuilderExtensions.RowVersion).OriginalValue = rowVersion;
+
+        currentUser.EnsureNotOwnRecord(employee, UserMessages.OwnAssignmentChange);
 
         if (change.EffectiveDate > clock.Today)
         {

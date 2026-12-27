@@ -16,7 +16,11 @@ internal sealed class EmployeeStatusChanges(
         ChangeAsync(
             employeeId,
             rowVersion,
-            employee => employee.Activate(clock.Today),
+            employee =>
+            {
+                currentUser.EnsureNotOwnRecord(employee, UserMessages.OwnActivation);
+                employee.Activate(clock.Today);
+            },
             new EmployeeChange(employeeId, EmployeeChangeKind.Activated),
             cancellationToken);
 
@@ -27,7 +31,7 @@ internal sealed class EmployeeStatusChanges(
             rowVersion,
             employee =>
             {
-                EnsureNotOwnRecord(employee, UserMessages.OwnStatusChange);
+                currentUser.EnsureNotOwnRecord(employee, UserMessages.OwnStatusChange);
                 employee.Suspend(reason, clock.Today, lastDay);
             },
             new EmployeeChange(employeeId, EmployeeChangeKind.Suspended),
@@ -40,7 +44,7 @@ internal sealed class EmployeeStatusChanges(
             rowVersion,
             async employee =>
             {
-                EnsureNotOwnRecord(employee, UserMessages.OwnStatusChange);
+                currentUser.EnsureNotOwnRecord(employee, UserMessages.OwnStatusChange);
 
                 if (end.LastWorkingDay > clock.Today)
                 {
@@ -66,7 +70,7 @@ internal sealed class EmployeeStatusChanges(
             rowVersion,
             employee =>
             {
-                EnsureNotOwnRecord(employee, UserMessages.OwnContractRenewal);
+                currentUser.EnsureNotOwnRecord(employee, UserMessages.OwnContractRenewal);
 
                 // A renewal only moves forward, so a mistyped year could never be corrected.
                 if (newContractEndDate > clock.Today.AddYears(EmployeeService.MaxContractYears))
@@ -119,14 +123,5 @@ internal sealed class EmployeeStatusChanges(
         }
 
         return true;
-    }
-
-    // Nobody should decide on themselves. Suspending yourself would also sign you out in the middle of your work.
-    private void EnsureNotOwnRecord(Employee employee, string message)
-    {
-        if (employee.IdentityUserId is not null && employee.IdentityUserId == currentUser.UserId)
-        {
-            throw new DomainException(message);
-        }
     }
 }

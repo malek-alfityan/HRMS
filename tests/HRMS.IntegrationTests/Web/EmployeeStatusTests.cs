@@ -271,6 +271,19 @@ public partial class EmployeeStatusTests(TestDatabase database) : WebTest(checkS
         await SaveAsync(await SignedInAsync(Roles.HROfficer), "RenewContract", employee, fields, UserMessages.ContractRenewed);
     }
 
+    [DatabaseFact]
+    public async Task HrUser_CannotConfirmTheirOwnProbation()
+    {
+        var user = await AddUserAsync(Roles.HROfficer);
+        var employee = await database.AddEmployeeAsync(
+            await database.AddHomeAsync(), userId: user.Id, status: EmploymentStatus.Probation);
+
+        Assert.Contains(UserMessages.OwnActivation, await RefusedAsync(await SignedInAsync(user), "Activate", employee, []));
+        Assert.Equal(EmploymentStatus.Probation, (await LoadAsync(employee)).EmploymentStatus);
+
+        await SaveAsync(await SignedInAsync(Roles.HROfficer), "Activate", employee, [], UserMessages.EmployeeActivated);
+    }
+
     [DatabaseTheory]
     [InlineData(Roles.Auditor)]
     [InlineData(Roles.DepartmentManager)]

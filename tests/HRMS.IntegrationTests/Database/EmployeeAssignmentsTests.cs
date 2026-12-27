@@ -186,7 +186,7 @@ public sealed class EmployeeAssignmentsTests(TestDatabase database)
     }
 
     private EmployeeAssignments Service(HrmsDbContext db) => new(
-        db, new AssignmentRules(db), new DepartmentHandover(db), new EmployeeChangeSaver(db, []), _clock);
+        db, new AssignmentRules(db), new DepartmentHandover(db), new EmployeeChangeSaver(db, []), _clock, new TestDatabase.TestCurrentUser());
 
     private static AssignmentChange TransferTo(Team team) =>
         new(EmploymentChangeReason.Transfer, ChangeDate, team.DepartmentId, team.PositionId, null, null);

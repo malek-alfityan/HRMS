@@ -58,7 +58,7 @@ public sealed class TestDatabase : IAsyncLifetime
         await db.Database.EnsureDeletedAsync();
     }
 
-    private sealed class TestCurrentUser : ICurrentUser
+    public sealed class TestCurrentUser : ICurrentUser
     {
         public string? UserId => TestUserId;
 

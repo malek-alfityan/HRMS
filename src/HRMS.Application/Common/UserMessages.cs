@@ -100,6 +100,11 @@ public static class UserMessages
 
     public const string OwnStatusChange = "You cannot suspend yourself or end your own service. Please ask another HR user.";
 
+    public const string OwnActivation = "You cannot activate your own record. Please ask another HR user.";
+
+    public const string OwnAssignmentChange =
+        "You cannot transfer or promote yourself, or choose your own direct manager. Please ask another HR user.";
+
     public const string OwnContractRenewal = "You cannot renew your own contract. Please ask another HR user.";
 
     public const string LastWorkingDayInFuture = "The last working day cannot be in the future, because the change applies immediately.";

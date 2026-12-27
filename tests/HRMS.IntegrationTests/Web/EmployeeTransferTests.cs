@@ -63,6 +63,27 @@ public partial class EmployeeTransferTests(TestDatabase database) : WebTest
         Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync($"/Employees/Transfer/{int.MaxValue}")).StatusCode);
     }
 
+    [DatabaseFact]
+    public async Task HrUser_CannotPromoteThemselves()
+    {
+        var home = await database.AddHomeAsync();
+        var higher = await database.AddHomeAsync("Higher home");
+        var user = await AddUserAsync(Roles.HROfficer);
+        var url = $"/Employees/Transfer/{await database.AddEmployeeAsync(home, userId: user.Id)}";
+
+        Assert.Contains(UserMessages.OwnAssignmentChange, await HtmlAsync(await PromoteAsync(await SignedInAsync(user))));
+        Assert.Equal(HttpStatusCode.Redirect, (await PromoteAsync(await SignedInAsync(Roles.HROfficer))).StatusCode);
+
+        async Task<HttpResponseMessage> PromoteAsync(HttpClient client) => await PostFormAsync(client, url, url, new()
+        {
+            ["Reason"] = "Promotion",
+            ["EffectiveDate"] = "2025-06-01",
+            ["DepartmentId"] = $"{higher.DepartmentId}",
+            ["PositionId"] = $"{higher.PositionId}",
+            ["RowVersion"] = RowVersionPattern().Match(await client.GetStringAsync(url)).Groups[1].Value,
+        });
+    }
+
     [DatabaseTheory]
     [InlineData(Roles.Auditor)]
     [InlineData(Roles.DepartmentManager)]
