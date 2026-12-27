@@ -83,7 +83,8 @@ public interface IEmployeeDirectory
     const int PageSize = 10;
 
     /// <summary>A page number past the end gives the last page.</summary>
-    Task<PagedList<EmployeeListItem>> ListAsync(EmployeeQuery query, CancellationToken cancellationToken = default);
+    Task<PagedList<EmployeeListItem>> ListAsync(
+        EmployeeQuery query, int pageSize = PageSize, CancellationToken cancellationToken = default);
 
     /// <returns>Null when there is no such employee or the user may not see them. Answer 404 in both cases.</returns>
     Task<EmployeeProfile?> FindAsync(int id, CancellationToken cancellationToken = default);

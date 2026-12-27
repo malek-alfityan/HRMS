@@ -3,6 +3,7 @@ using HRMS.Application.Employees;
 using HRMS.Application.Identity.Contracts;
 using HRMS.Application.Organization;
 using HRMS.Web.Models;
+using HRMS.Web.Security;
 using HRMS.Web.Services;
 
 using Microsoft.AspNetCore.Authorization;
@@ -26,15 +27,13 @@ public class EmployeesController(
     [HttpGet]
     public async Task<IActionResult> Index(EmployeeQuery query, CancellationToken cancellationToken)
     {
-        // An employee who may see only themselves has My profile instead of a list.
-        if (!currentUser.HasPermission(Permissions.ViewAllEmployees)
-            && !currentUser.HasPermission(Permissions.ViewDirectReports))
+        if (!currentUser.CanListEmployees())
         {
             return Forbid();
         }
 
         return View(new EmployeeListViewModel(
-            await directory.ListAsync(query, cancellationToken),
+            await directory.ListAsync(query, cancellationToken: cancellationToken),
             await departments.ListOptionsAsync(cancellationToken),
             query));
     }

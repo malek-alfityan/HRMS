@@ -12,11 +12,11 @@ namespace HRMS.Infrastructure.Employees;
 
 internal sealed class EmployeeDirectory(HrmsDbContext db, EmployeeAccess access, ICurrentUser currentUser) : IEmployeeDirectory
 {
-    public async Task<PagedList<EmployeeListItem>> ListAsync(EmployeeQuery query, CancellationToken cancellationToken = default)
+    public async Task<PagedList<EmployeeListItem>> ListAsync(
+        EmployeeQuery query, int pageSize = IEmployeeDirectory.PageSize, CancellationToken cancellationToken = default)
     {
         var employees = Filter(await access.VisibleEmployeesAsync(cancellationToken), query);
 
-        const int pageSize = IEmployeeDirectory.PageSize;
         var totalCount = await employees.CountAsync(cancellationToken);
         var page = Math.Clamp(query.Page, 1, PagedList<EmployeeListItem>.PageCountFor(totalCount, pageSize));
 

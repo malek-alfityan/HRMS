@@ -1,3 +1,5 @@
+using System.Text.Json.Serialization;
+
 using HRMS.Application;
 using HRMS.Application.Audit.Contracts;
 using HRMS.Application.Common;
@@ -39,13 +41,17 @@ builder.Services.AddControllersWithViews(options =>
     // Every form post must carry the anti-forgery token (CSRF protection), without repeating it per action.
     options.Filters.Add(new AutoValidateAntiforgeryTokenAttribute());
     options.Filters.Add<PasswordChangeFilter>();
-});
+})
+.AddJsonOptions(options => options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter())); // "Active", not 1.
 
 // API: an answer without a body, such as NotFound(), gets its Problem Details from ErrorController like every other error.
 builder.Services.Configure<ApiBehaviorOptions>(options => options.SuppressMapClientErrors = true);
 if (builder.Environment.IsDevelopment())
 {
     builder.Services.AddOpenApi("v1");
+
+    // The documentation reads its own JSON settings, so it must be told about the names too.
+    builder.Services.ConfigureHttpJsonOptions(options => options.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 }
 
 builder.Services.AddAntiforgery(options => options.Cookie.SecurePolicy = CookieSecurePolicy.Always);
