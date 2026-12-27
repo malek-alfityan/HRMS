@@ -33,7 +33,7 @@ public sealed class HolidaySuggestionsTests
                   "response": {
                     "holidays": [
                       { "name": "Independence Day", "date": { "iso": "2027-05-25" }, "type": ["National holiday"] },
-                      { "name": " Eid al-Fitr ", "date": { "iso": "2027-03-09T00:00:00+03:00" }, "type": ["National holiday"] },
+                      { "name": " Eid al-Fitr (Provisional) ", "date": { "iso": "2027-03-09T00:00:00+03:00" }, "type": ["National holiday"] },
                       { "name": "Another name", "date": { "iso": "2027-05-25" } }
                     ]
                   }
@@ -41,7 +41,7 @@ public sealed class HolidaySuggestionsTests
                 """);
         });
 
-        Assert.Equal([new(new(2027, 3, 9), "Eid al-Fitr"), new(new(2027, 5, 25), "Independence Day")], holidays);
+        Assert.Equal([new(new(2027, 3, 9), "Eid al-Fitr", IsEstimated: true), new(new(2027, 5, 25), "Independence Day")], holidays);
         Assert.Equal(
             "https://calendarific.com/api/v2/holidays?country=JO&year=2027&type=national&api_key=secret%2Bkey", address!.AbsoluteUri);
     }
@@ -56,6 +56,7 @@ public sealed class HolidaySuggestionsTests
                   null,
                   { "date": { "iso": "2027-01-01" } },
                   { "name": "  ", "date": { "iso": "2027-01-01" } },
+                  { "name": "(Provisional)", "date": { "iso": "2027-01-01" } },
                   { "name": "{{new string('x', 101)}}", "date": { "iso": "2027-01-01" } },
                   { "name": "No date" },
                   { "name": "Wrong date", "date": { "iso": "2027-02-30" } },
@@ -67,7 +68,7 @@ public sealed class HolidaySuggestionsTests
             """));
 
         Assert.Equal([new(new(2027, 5, 1), "Labour Day")], holidays);
-        Assert.Contains("7 holidays", _logs.ToString());
+        Assert.Contains("8 holidays", _logs.ToString());
     }
 
     [Fact]

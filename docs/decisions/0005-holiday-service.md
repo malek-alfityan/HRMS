@@ -8,6 +8,8 @@ Status: accepted (Phase 7)
   requested (`type=national`).
 - They are suggestions on the page Public holidays > Suggested holidays. HR chooses each one before it is added, because the dates of the religious holidays are estimates
   until they are announced. The normal rules for adding a holiday apply.
+- The service writes "(Provisional)" after the name of such a holiday. The page shows it as "(estimated)" next to the date,
+  and it is not saved with the name.
 - The code that knows Calendarific is one class, `CalendarificHolidays`. The rest of the system sees only
   `IHolidaySuggestions`, so another service can take its place.
 - We send the country, the year and the API key. No data of the company or its employees leaves the system.

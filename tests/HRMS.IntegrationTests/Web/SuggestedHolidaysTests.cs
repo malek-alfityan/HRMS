@@ -54,7 +54,7 @@ public class SuggestedHolidaysTests(TestDatabase database) : WebTest
     public async Task DateThatWasAddedMeanwhile_AddsNothing_AndKeepsTheChoice()
     {
         var day = new DateOnly(Year, 8, 16);
-        _service.Holidays = [new(day, "Suggested one"), new(day.AddDays(1), "Suggested two")];
+        _service.Holidays = [new(day, "Suggested one"), new(day.AddDays(1), "Suggested two", IsEstimated: true)];
         var client = await SignedInAsync(Roles.HRManager);
         await using (var db = database.CreateContext())
         {
@@ -66,6 +66,7 @@ public class SuggestedHolidaysTests(TestDatabase database) : WebTest
 
         Assert.Contains(UserMessages.HolidayDateInUse, html);
         Assert.Contains("(already added)", html);
+        Assert.Single(html.Split("(estimated)")[1..]);
         Assert.Single(html.Split("checked=")[1..]); // The other one is still chosen.
         Assert.Equal("Added by hand", Assert.Single(await FindAsync(day, day.AddDays(1))).NameEn);
     }
@@ -143,6 +144,7 @@ public class SuggestedHolidaysTests(TestDatabase database) : WebTest
         {
             fields[$"Holidays[{i}].Date"] = $"{_service.Holidays[i].Date:yyyy-MM-dd}";
             fields[$"Holidays[{i}].Name"] = _service.Holidays[i].Name;
+            fields[$"Holidays[{i}].IsEstimated"] = _service.Holidays[i].IsEstimated ? "true" : "false";
         }
 
         foreach (var i in chosen)

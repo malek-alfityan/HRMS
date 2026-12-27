@@ -33,6 +33,9 @@ internal sealed class CalendarificHolidays(
     HttpClient http, HolidayApiSettings settings, ILogger<CalendarificHolidays> logger)
     : IHolidaySuggestions
 {
+    /// <summary>The service writes this after the name when the date can still change. It must not be saved as part of the name.</summary>
+    private const string EstimatedMark = "(Provisional)";
+
     public async Task<IReadOnlyList<SuggestedHoliday>> ListAsync(int year, CancellationToken cancellationToken = default)
     {
         if (string.IsNullOrWhiteSpace(settings.ApiKey))
@@ -90,13 +93,18 @@ internal sealed class CalendarificHolidays(
     private static SuggestedHoliday? Convert(Holiday? holiday, int year)
     {
         var name = holiday?.Name?.Trim();
+        var isEstimated = name?.EndsWith(EstimatedMark, StringComparison.OrdinalIgnoreCase) == true;
+        if (isEstimated)
+        {
+            name = name![..^EstimatedMark.Length].TrimEnd();
+        }
 
         // Some dates come with a time, such as 2027-06-21T17:10:00+03:00.
         return name is { Length: > 0 and <= PublicHoliday.NameMaxLength }
             && holiday?.Date?.Iso is { Length: >= 10 } iso
             && DateOnly.TryParseExact(iso[..10], "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var date)
             && date.Year == year
-                ? new SuggestedHoliday(date, name)
+                ? new SuggestedHoliday(date, name, isEstimated)
                 : null;
     }
 

@@ -57,7 +57,7 @@ public class PublicHolidaysController(
         await TryRunAsync(async () => model.Holidays =
         [
             .. (await suggestions.ListAsync(model.Year, cancellationToken))
-                .Select(h => new HolidaySuggestionViewModel { Date = h.Date, Name = h.Name }),
+                .Select(h => new HolidaySuggestionViewModel { Date = h.Date, Name = h.Name, IsEstimated = h.IsEstimated }),
         ]);
 
         return await SuggestedViewAsync(model);

@@ -68,12 +68,13 @@
                             <td>
                                 <input type="hidden" name="@(field).Date" value="@holiday.Date.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)" />
                                 <input type="hidden" name="@(field).Name" value="@holiday.Name" />
+                                <input type="hidden" name="@(field).IsEstimated" value="@(holiday.IsEstimated ? "true" : "false")" />
                                 @if (!added.Contains(holiday.Date))
                                 {
                                     <input class="form-check-input" type="checkbox" name="@(field).IsChosen" value="true" checked="@holiday.IsChosen" aria-label="Add @holiday.Name, @holiday.Date.ToText()" />
                                 }
                             </td>
-                            <td>@holiday.Date.ToShortText()</td>
+                            <td>@holiday.Date.ToShortText() @if (holiday.IsEstimated) { <span class="optional">(estimated)</span> }</td>
                             <td>@holiday.Date.DayOfWeek @if (weekend.Contains(holiday.Date)) { <span class="optional">(weekend)</span> }</td>
                             <td>@holiday.Name @if (added.Contains(holiday.Date)) { <span class="optional">(already added)</span> }</td>
                         </tr>

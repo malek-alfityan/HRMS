@@ -27,6 +27,8 @@ public sealed class HolidaySuggestionViewModel
 
     public string Name { get; set; } = string.Empty;
 
+    public bool IsEstimated { get; set; }
+
     public bool IsChosen { get; set; }
 }
 
