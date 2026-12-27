@@ -307,6 +307,10 @@ public static class UserMessages
     public const string InvalidRequest =
         "Your request could not be processed. Please refresh the page and try again.";
 
+    public const string TooManyRequestsTitle = "Too many requests";
+
+    public const string TooManyRequests = "Too many requests were sent in a short time. Please wait one minute and try again.";
+
     public const string SignInRequiredTitle = "Sign-in required";
 
     public const string SignInRequired = "Please sign in and try again.";

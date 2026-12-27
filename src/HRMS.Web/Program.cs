@@ -14,6 +14,8 @@ using Microsoft.AspNetCore.Mvc;
 
 var builder = WebApplication.CreateBuilder(args);
 
+builder.WebHost.ConfigureKestrel(options => options.AddServerHeader = false); // Do not tell visitors which server we use.
+
 // Logging: built-in Microsoft.Extensions.Logging only (no third-party libraries).
 builder.Logging.ClearProviders();
 if (builder.Environment.IsDevelopment())
@@ -77,6 +79,7 @@ foreach (var permission in Permissions.All)
 {
     authorization.AddPolicy(permission, policy => policy.RequireRole(Permissions.RolesWith(permission)));
 }
+builder.Services.AddRateLimits(builder.Configuration);
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<ICurrentUser, HttpCurrentUser>();
 builder.Services.AddScoped<IAuditContext, HttpAuditContext>();
@@ -96,6 +99,8 @@ if (app.Environment.IsDevelopment())
 }
 
 // Configure the HTTP request pipeline.
+app.UseSecurityHeaders();
+
 // The same error page in every environment, so technical details never reach the screen.
 // The full exception is in the logs (the console window during development).
 app.UseExceptionHandler("/Error");
@@ -111,6 +116,7 @@ app.UseHttpsRedirection();
 app.UseRouting();
 
 app.UseAuthentication(); // Reads the login cookie: who is the user?
+app.UseRateLimiter();    // After the cookie, because the API counts for each user.
 app.UseAuthorization();  // Checks roles and policies: may they do this?
 
 if (app.Environment.IsDevelopment())

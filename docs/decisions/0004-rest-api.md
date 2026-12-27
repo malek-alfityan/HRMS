@@ -26,6 +26,7 @@ Every error is Problem Details (JSON) with the same message a page would show. `
 | 403 | Signed in, but not allowed. Also a user who must change their password first. |
 | 404 | No such record, or outside the scope of the user. |
 | 409 | Someone else changed the record, or a unique value is already used. |
+| 429 | More than 100 requests in a minute. `Retry-After` says how many seconds to wait. |
 | 500 | Unexpected. `referenceNumber` is the number to look for in the logs; no technical details. |
 
 ## Why

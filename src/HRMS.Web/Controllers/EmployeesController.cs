@@ -60,8 +60,6 @@ public class EmployeesController(
             return NotFound();
         }
 
-        // The browser must treat the file as the image type we checked, and never guess another one.
-        Response.Headers.XContentTypeOptions = "nosniff";
         return File(photo.Content, photo.ContentType);
     }
 

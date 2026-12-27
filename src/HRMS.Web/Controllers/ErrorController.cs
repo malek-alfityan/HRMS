@@ -57,6 +57,8 @@ public class ErrorController(IExceptionTranslator exceptionTranslator, ILogger<E
             ErrorAnswer(statusCode, UserMessages.AccessDeniedTitle, UserMessages.AccessDenied),
         StatusCodes.Status404NotFound =>
             ErrorAnswer(statusCode, UserMessages.NotFoundTitle, UserMessages.NotFound),
+        StatusCodes.Status429TooManyRequests =>
+            ErrorAnswer(statusCode, UserMessages.TooManyRequestsTitle, UserMessages.TooManyRequests),
         >= 400 and < 500 =>
             ErrorAnswer(statusCode, UserMessages.RequestNotCompletedTitle, UserMessages.InvalidRequest),
         >= 500 and < 600 => ErrorAnswer(

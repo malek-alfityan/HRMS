@@ -6,6 +6,7 @@ using HRMS.Web.Security;
 
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 
 namespace HRMS.Web.Controllers;
 
@@ -22,6 +23,7 @@ public class AccountController(IAccountService accountService) : Controller
 
     [HttpPost]
     [AllowAnonymous]
+    [EnableRateLimiting(RateLimits.Passwords)]
     public async Task<IActionResult> Login(LoginViewModel model)
     {
         if (!ModelState.IsValid)
@@ -54,6 +56,7 @@ public class AccountController(IAccountService accountService) : Controller
     }
 
     [HttpPost]
+    [EnableRateLimiting(RateLimits.Passwords)]
     public async Task<IActionResult> ChangePassword(ChangePasswordViewModel model)
     {
         if (ModelState.IsValid)
