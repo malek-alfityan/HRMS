@@ -43,20 +43,20 @@ public class HomeController(
     [Authorize(Policy = Permissions.RequestLeave)]
     public async Task<IActionResult> RequestLeave(LeaveRequestFormViewModel model)
     {
-        int? workingDays = 0;
+        SubmittedLeave? submitted = null;
 
-        if (!ModelState.IsValid || !await TryRunAsync(async () => workingDays = await leaveRequests.SubmitAsync(model.ToInput())))
+        if (!ModelState.IsValid || !await TryRunAsync(async () => submitted = await leaveRequests.SubmitAsync(model.ToInput())))
         {
             return await PageAsync(model, HttpContext.RequestAborted);
         }
 
-        if (workingDays is null)
+        if (submitted is null)
         {
             return NotFound();
         }
 
         TempData["Success"] =
-            $"Your leave request for {workingDays} working {(workingDays == 1 ? "day" : "days")} has been submitted.";
+            $"Your leave request for {submitted.WorkingDays} working {(submitted.WorkingDays == 1 ? "day" : "days")} has been submitted.";
         return RedirectToAction(nameof(Index));
     }
 

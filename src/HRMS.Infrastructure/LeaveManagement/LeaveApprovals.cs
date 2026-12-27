@@ -40,6 +40,7 @@ internal sealed class LeaveApprovals(
                 request.StartDate,
                 request.EndDate,
                 request.WorkingDays,
+                request.Status,
                 request.SubmittedAtUtc))
             .ToListAsync(cancellationToken);
 

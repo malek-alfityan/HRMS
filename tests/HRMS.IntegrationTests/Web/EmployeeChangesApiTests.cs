@@ -256,16 +256,6 @@ public class EmployeeChangesApiTests(TestDatabase database) : WebTest
         ["positionId"] = home.PositionId,
     };
 
-    /// <summary>Takes the anti-forgery token first, like a program that uses the API.</summary>
-    private static async Task<HttpResponseMessage> SendAsync(
-        HttpClient client, HttpMethod method, string url, Dictionary<string, object?>? body = null)
-    {
-        var token = (await client.GetFromJsonAsync<JsonElement>("/api/v1/antiforgery-token")).GetProperty("token").GetString();
-        var request = new HttpRequestMessage(method, url) { Content = body is null ? null : JsonContent.Create(body) };
-        request.Headers.Add("RequestVerificationToken", token);
-        return await client.SendAsync(request);
-    }
-
     private static async Task AssertProblemAsync(HttpResponseMessage response, HttpStatusCode expected, string message)
     {
         Assert.Equal(expected, response.StatusCode);

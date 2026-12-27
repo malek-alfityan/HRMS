@@ -6,6 +6,8 @@ namespace HRMS.Application.LeaveManagement;
 /// <summary>What the employee types in the request form.</summary>
 public sealed record LeaveRequestInput(int LeaveTypeId, DateOnly StartDate, DateOnly EndDate, string? Reason);
 
+public sealed record SubmittedLeave(int Id, int WorkingDays);
+
 /// <summary>What the employee can request in one year.</summary>
 /// <param name="AvailableDays">What can still be requested: the days left without the days in pending requests. Null when there is no balance yet.</param>
 /// <param name="PendingDays">Days in requests that wait for an answer.</param>
@@ -52,8 +54,8 @@ public interface IMyLeaveRequests
     /// <returns>Null when this user has no such request.</returns>
     Task<LeaveRequestDetails?> FindAsync(int id, CancellationToken cancellationToken = default);
 
-    /// <returns>The number of working days requested; null when the user is not a working employee.</returns>
-    Task<int?> SubmitAsync(LeaveRequestInput input, CancellationToken cancellationToken = default);
+    /// <returns>Null when the user is not a working employee.</returns>
+    Task<SubmittedLeave?> SubmitAsync(LeaveRequestInput input, CancellationToken cancellationToken = default);
 
     /// <summary>All the rules are checked again.</summary>
     /// <returns>False when this user has no such request.</returns>

@@ -15,10 +15,8 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace HRMS.Web.Api;
 
-public sealed record EmployeeListRequest
+public sealed record EmployeeListRequest : PagedRequest
 {
-    public const int MaxPageSize = 100;
-
     [Description("Part of the number, the name (English or Arabic) or the work email.")]
     public string? Search { get; init; }
 
@@ -30,12 +28,6 @@ public sealed record EmployeeListRequest
     public EmployeeSort Sort { get; init; }
 
     public bool Descending { get; init; }
-
-    [Range(1, int.MaxValue, ErrorMessage = "The page must be 1 or more.")]
-    public int Page { get; init; } = 1;
-
-    [Range(1, MaxPageSize, ErrorMessage = "The page size must be between 1 and 100.")]
-    public int PageSize { get; init; } = IEmployeeDirectory.PageSize;
 
     public EmployeeQuery ToQuery() => new()
     {

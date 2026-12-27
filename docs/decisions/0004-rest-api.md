@@ -12,6 +12,7 @@ Status: accepted (Phase 7)
   `GET /api/v1/antiforgery-token` and send it in the `RequestVerificationToken` header. `/swagger` does this by itself.
 - To change or delete a record, send the `version` that came with it. If someone saved the record in between, the answer
   is 409 and nothing is lost.
+- Leave requests can be read and submitted. Changing, cancelling and deciding them is done on the site only.
 - The documentation is at `/swagger`, in Development only.
 
 ## Errors

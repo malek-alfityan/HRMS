@@ -101,7 +101,7 @@ internal sealed class MyLeaveRequests(
                 found.RowVersion);
     }
 
-    public async Task<int?> SubmitAsync(LeaveRequestInput input, CancellationToken cancellationToken = default)
+    public async Task<SubmittedLeave?> SubmitAsync(LeaveRequestInput input, CancellationToken cancellationToken = default)
     {
         if (await FindEmployeeIdAsync(cancellationToken) is not { } employeeId)
         {
@@ -123,7 +123,7 @@ internal sealed class MyLeaveRequests(
         await notifications.AddAsync(request, cancellationToken);
         await db.SaveChangesAsync(cancellationToken);
         await transaction.CommitAsync(cancellationToken);
-        return workingDays;
+        return new SubmittedLeave(request.Id, workingDays);
     }
 
     public async Task<bool> UpdateAsync(

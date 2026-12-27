@@ -230,8 +230,9 @@ public class MyLeaveRequestsTests(TestDatabase database)
         Assert.Null(await SubmitAsync(await AddTypeAsync(usesBalance: false), Sunday, Sunday));
     }
 
-    private Task<int?> SubmitAsync(int typeId, DateOnly start, DateOnly end) =>
-        RunAsync(r => r.SubmitAsync(new LeaveRequestInput(typeId, start, end, null)));
+    /// <returns>The working days of the new request.</returns>
+    private async Task<int?> SubmitAsync(int typeId, DateOnly start, DateOnly end) =>
+        (await RunAsync(r => r.SubmitAsync(new LeaveRequestInput(typeId, start, end, null))))?.WorkingDays;
 
     private Task<bool> UpdateAsync(int id, LeaveRequestInput input) =>
         RunAsync(async r => await r.UpdateAsync(id, input, (await r.FindAsync(id))!.RowVersion));

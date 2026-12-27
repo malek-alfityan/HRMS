@@ -1,4 +1,6 @@
 using System.Net;
+using System.Net.Http.Json;
+using System.Text.Json;
 using System.Text.RegularExpressions;
 
 using HRMS.Infrastructure.Identity;
@@ -96,6 +98,16 @@ public abstract partial class WebTest : IDisposable
         var page = await client.GetStringAsync(pageUrl);
         fields["__RequestVerificationToken"] = TokenPattern().Match(page).Groups[1].Value;
         return await client.PostAsync(postUrl, new FormUrlEncodedContent(fields));
+    }
+
+    /// <summary>Calls the API like a program does: takes the anti-forgery token first.</summary>
+    protected static async Task<HttpResponseMessage> SendAsync(
+        HttpClient client, HttpMethod method, string url, Dictionary<string, object?>? body = null)
+    {
+        var token = (await client.GetFromJsonAsync<JsonElement>("/api/v1/antiforgery-token")).GetProperty("token").GetString();
+        var request = new HttpRequestMessage(method, url) { Content = body is null ? null : JsonContent.Create(body) };
+        request.Headers.Add("RequestVerificationToken", token);
+        return await client.SendAsync(request);
     }
 
     protected static async Task<string> HtmlAsync(HttpResponseMessage response) =>

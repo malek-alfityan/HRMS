@@ -5,7 +5,14 @@ namespace HRMS.Application.LeaveManagement;
 
 /// <param name="SubmittedAt">Company time.</param>
 public sealed record WaitingLeave(
-    int Id, string EmployeeName, string LeaveType, DateOnly StartDate, DateOnly EndDate, int WorkingDays, DateTime SubmittedAt);
+    int Id,
+    string EmployeeName,
+    string LeaveType,
+    DateOnly StartDate,
+    DateOnly EndDate,
+    int WorkingDays,
+    LeaveRequestStatus Status,
+    DateTime SubmittedAt);
 
 /// <param name="Decision">What this user decided.</param>
 /// <param name="Status">Where the request is now: HR may have decided after the manager.</param>
