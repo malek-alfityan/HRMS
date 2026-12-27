@@ -46,6 +46,7 @@ public sealed record EmployeeListItem(
 
 /// <summary>The full record of one employee, with names instead of ids.</summary>
 /// <param name="SuspensionReason">Only for HR and the Auditor; null for everyone else. The same for the planned last day and the two termination values.</param>
+/// <param name="RowVersion">Which version of the record this is. Send it back when saving.</param>
 public sealed record EmployeeProfile(
     int Id,
     string EmployeeNumber,
@@ -68,7 +69,8 @@ public sealed record EmployeeProfile(
     DateOnly? SuspendedUntil,
     TerminationReason? TerminationReason,
     string? TerminationNote,
-    bool HasPhoto)
+    bool HasPhoto,
+    byte[] RowVersion)
 {
     public IReadOnlyList<EmploymentPeriod> History { get; init; } = [];
 }

@@ -9,6 +9,8 @@ public static class UserMessages
     public const string RecordChangedByAnotherUser =
         "This record was updated by another user after you opened it. Please reload the page, review the latest information, and try again.";
 
+    public const string VersionRequired = "Please send the version that came with the record.";
+
     public const string DuplicateValue =
         "A record with the same details already exists. Please review the code, number, or email address and try again.";
 

@@ -19,6 +19,8 @@ public sealed record EmployeeListViewModel(
 /// <summary>The fields that the add and edit forms share.</summary>
 public abstract class EmployeeFormViewModel
 {
+    public const string PhonePattern = @"^\+?[0-9 ()\-]{6,19}$";
+
     [Display(Name = "English first name")]
     [Required(ErrorMessage = "Please enter the English first name.")]
     [StringLength(Employee.NameMaxLength, ErrorMessage = "The name must be {1} characters or fewer.")]
@@ -44,7 +46,7 @@ public abstract class EmployeeFormViewModel
     public string WorkEmail { get; set; } = string.Empty;
 
     [Display(Name = "Phone")]
-    [RegularExpression(@"^\+?[0-9 ()\-]{6,19}$", ErrorMessage = "Please enter a valid phone number.")]
+    [RegularExpression(PhonePattern, ErrorMessage = "Please enter a valid phone number.")]
     public string? Phone { get; set; }
 
     [Display(Name = "Work location")]

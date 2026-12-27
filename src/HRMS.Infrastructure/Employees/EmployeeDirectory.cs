@@ -139,7 +139,8 @@ internal sealed class EmployeeDirectory(HrmsDbContext db, EmployeeAccess access,
                     : null,
                 canSeeReasons ? employee.TerminationReason : null,
                 canSeeReasons ? employee.TerminationNote : null,
-                employee.PhotoPath != null))
+                employee.PhotoPath != null,
+                EF.Property<byte[]>(employee, EntityTypeBuilderExtensions.RowVersion)))
             .SingleOrDefaultAsync(cancellationToken);
 
         return profile is null

@@ -23,7 +23,7 @@ public class PageSecurityTests : WebTest
     private static readonly string[] PublicPages = ["Account.Login", "Error.Unhandled", "Error.Status"];
 
     /// <summary>Open to every signed-in user, whatever their role: only their own data.</summary>
-    private static readonly string[] PersonalControllers = ["Home", "Account", "MyProfile", "Notifications", "Error"];
+    private static readonly string[] PersonalControllers = ["Home", "Account", "MyProfile", "Notifications", "Error", "AntiforgeryApi"];
 
     [DatabaseFact]
     public async Task Visitor_CanOpenOnlyThePublicPages()
@@ -74,7 +74,7 @@ public class PageSecurityTests : WebTest
     {
         // Between them, these two may use every form.
         HttpClient[] clients = [await SignedInAsync(Roles.SystemAdministrator), await SignedInAsync(Roles.HRManager)];
-        var forms = FindPages().Where(p => p.Method == HttpMethods.Post && !p.Name.StartsWith("Error.")).ToList();
+        var forms = FindPages().Where(p => p.Method != HttpMethods.Get && !p.Name.StartsWith("Error.")).ToList();
         Assert.True(forms.Count > 15, $"Only {forms.Count} forms were found.");
 
         foreach (var form in forms)
@@ -82,7 +82,8 @@ public class PageSecurityTests : WebTest
             var answers = new List<HttpStatusCode>();
             foreach (var client in clients)
             {
-                answers.Add((await client.PostAsync(form.Url, new FormUrlEncodedContent([]))).StatusCode);
+                answers.Add((await client.SendAsync(
+                    new HttpRequestMessage(new HttpMethod(form.Method), form.Url) { Content = new FormUrlEncodedContent([]) })).StatusCode);
             }
 
             Assert.Contains((form, HttpStatusCode.BadRequest), answers.Select(answer => (form, answer)));

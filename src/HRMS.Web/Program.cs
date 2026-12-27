@@ -42,13 +42,25 @@ builder.Services.AddControllersWithViews(options =>
     options.Filters.Add(new AutoValidateAntiforgeryTokenAttribute());
     options.Filters.Add<PasswordChangeFilter>();
 })
-.AddJsonOptions(options => options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter())); // "Active", not 1.
+.AddJsonOptions(options =>
+{
+    options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter(allowIntegerValues: false)); // "Active", not 1.
+    options.AllowInputFormatterExceptionMessages = false; // Those messages name our classes.
+});
 
 // API: an answer without a body, such as NotFound(), gets its Problem Details from ErrorController like every other error.
 builder.Services.Configure<ApiBehaviorOptions>(options => options.SuppressMapClientErrors = true);
 if (builder.Environment.IsDevelopment())
 {
-    builder.Services.AddOpenApi("v1");
+    builder.Services.AddOpenApi("v1", options => options.AddSchemaTransformer((schema, context, _) =>
+    {
+        if (context.JsonTypeInfo.Type == typeof(byte[]))
+        {
+            schema.Format = null; // The version of a record is text to copy; as "byte" the page asks for a file.
+        }
+
+        return Task.CompletedTask;
+    }));
 
     // The documentation reads its own JSON settings, so it must be told about the names too.
     builder.Services.ConfigureHttpJsonOptions(options => options.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));
@@ -105,7 +117,26 @@ if (app.Environment.IsDevelopment())
 {
     // The API documentation, with a page to try it at /swagger. Both ask to sign in, like every page.
     app.MapOpenApi();
-    app.UseSwaggerUI(options => options.SwaggerEndpoint("/openapi/v1.json", "HRMS API v1"));
+    app.UseSwaggerUI(options =>
+    {
+        options.SwaggerEndpoint("/openapi/v1.json", "HRMS API v1");
+
+        // A request that changes data needs the anti-forgery token, so the page asks for one first.
+        // The library takes this text apart, so it must keep the form (request) => { ... } and cannot use await.
+        options.UseRequestInterceptor("""
+            (request) => {
+                if (!request.method || request.method === 'GET') {
+                    return request;
+                }
+                return fetch('/api/v1/antiforgery-token')
+                    .then(response => response.json())
+                    .then(answer => {
+                        request.headers['RequestVerificationToken'] = answer.token;
+                        return request;
+                    });
+            }
+            """);
+    });
 }
 
 app.MapStaticAssets().AllowAnonymous(); // The login page needs its styles.
