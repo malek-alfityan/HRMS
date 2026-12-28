@@ -4,8 +4,8 @@ Status: accepted (Phase 8)
 
 ## Decision
 
-- The site has two languages. The first visit is in English, whatever the language of the browser. The button at the top of
-  the menu and on the sign-in page changes it, and a cookie keeps the choice in that browser for a year.
+- The site has two languages. The first visit is in English, whatever the language of the browser. The button next to
+  the bell (inside the menu on small screens) and on the sign-in page changes it, and a cookie keeps the choice in that browser for a year.
 - In Arabic the whole page goes from right to left (`dir="rtl"` and the RTL file of Bootstrap). Our own styles use
   `inset-inline`, `margin-inline` and similar, so one file serves both directions.
 - There is one set of pages. The English text is the key, and `Texts.ar.resx` holds the Arabic: `T("Hire date")`.

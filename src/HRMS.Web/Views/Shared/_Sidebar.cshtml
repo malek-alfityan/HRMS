@@ -25,7 +25,9 @@
             <img src="~/images/hrms-logo-light.png" asp-append-version="true" alt="HRMS" width="96" height="31" />
             <button type="button" class="btn-close btn-close-white d-lg-none" data-bs-dismiss="offcanvas" data-bs-target="#sidebar" aria-label="@T("Close")"></button>
         </div>
-        <partial name="_LanguageSwitch" />
+        <div class="d-lg-none">
+            <partial name="_LanguageSwitch" />
+        </div>
 
         <nav aria-label="@T("Main")">
             <a class="sidebar-link" asp-controller="Home" asp-action="Index" aria-current="@(current == "Home" ? "page" : null)">@T("Home")</a>

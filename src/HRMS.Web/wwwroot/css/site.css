@@ -329,6 +329,9 @@ html[lang="ar"] .language-switch .language-knob, html[lang="en"] .language-switc
 html[lang="ar"] .language-switch.changing .language-knob { left: 3px; }
 html[lang="en"] .language-switch button > :last-child, html[lang="ar"] .language-switch button > :nth-child(2) { color: #5b6779; }
 .centered-page .language-switch { position: absolute; top: 16px; right: 16px; padding: 0; }
+.page-language { position: absolute; top: calc(1rem + 7px); inset-inline-end: calc(2.5rem + 48px); } /* Next to the bell. */
+.page-language .language-switch { padding: 0; }
+.page-language button { box-shadow: 0 0 0 1px #c5d0dd, 0 2px 5px rgba(8, 22, 45, .15); } /* White on white needs an edge. */
 @media (prefers-reduced-motion: reduce) {
   .language-switch .language-knob { transition: none; }
 }

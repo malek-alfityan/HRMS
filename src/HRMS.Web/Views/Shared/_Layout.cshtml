@@ -8,6 +8,10 @@
     <a class="skip-link" href="#content">@T("Skip to content")</a>
     <div class="app-shell">
         <partial name="_Sidebar" />
+        @* On small screens the language is inside the menu, so the top bar is not crowded. *@
+        <div class="page-language d-none d-lg-block">
+            <partial name="_LanguageSwitch" />
+        </div>
         @* The bell reads the database, so the error pages leave it out: they must work when the database is down. *@
         @if (ViewContext.RouteData.Values["controller"] as string != "Error")
         {
