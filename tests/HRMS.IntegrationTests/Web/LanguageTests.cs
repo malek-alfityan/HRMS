@@ -1,6 +1,8 @@
 using System.Net;
 using System.Text;
+using System.Text.RegularExpressions;
 
+using HRMS.Application.Common;
 using HRMS.Application.Identity.Contracts;
 using HRMS.IntegrationTests.Database;
 
@@ -97,6 +99,68 @@ public class LanguageTests(TestDatabase database) : WebTest
 
         // A rule of the Application, which knows no languages.
         Assert.Contains("هذا الرمز مستخدم لقسم آخر.", await HtmlAsync(await PostFormAsync(client, "/Departments/Create", "/Departments/Create", Form("25"))));
+    }
+
+    [DatabaseFact]
+    public async Task Button_OnAFormWithErrors_KeepsTheValues_TranslatesTheErrors_AndSavesNothing()
+    {
+        var client = await SignedInAsync(Roles.HRManager);
+        var code = $"D{Guid.NewGuid():N}"[..10];
+        Dictionary<string, string> Form(params (string Name, string Value)[] more) =>
+            new((IEnumerable<KeyValuePair<string, string>>)[
+                new("Code", code), new("NameEn", "Kept name"), new("MaxLeavePercent", "25"),
+                .. more.Select(field => new KeyValuePair<string, string>(field.Name, field.Value))]);
+        async Task<string> SendAsync(Dictionary<string, string> form)
+        {
+            var response = await PostFormAsync(client, "/Departments/Create", "/Departments/Create", form);
+            Assert.Equal(HttpStatusCode.OK, response.StatusCode); // The form again, not the list after saving.
+            return await HtmlAsync(response);
+        }
+
+        // What the user typed but did not send: no error yet, although a value is missing.
+        var draft = await SendAsync(new() { ["NameEn"] = "Kept name", ["form-language"] = "ar", ["form-draft"] = "true" });
+        Assert.Contains("<html lang=\"ar\"", draft);
+        Assert.Contains("value=\"Kept name\"", draft);
+        Assert.Contains("data-form=\"draft\"", draft);
+        Assert.DoesNotContain("field-validation-error", draft);
+
+        // A right form is still not saved.
+        await SendAsync(Form(("form-language", "en")));
+        await using (var db = database.CreateContext())
+        {
+            Assert.False(await db.Departments.AnyAsync(d => d.Code == code));
+        }
+
+        // The rules of the fields are checked again, and the error of the use case comes back with the form.
+        Assert.Contains("يجب أن تكون النسبة بين 1 و100.", await SendAsync(new(Form()) { ["MaxLeavePercent"] = "101", ["form-language"] = "ar" }));
+        await PostFormAsync(client, "/Departments/Create", "/Departments/Create", Form());
+        var failed = await SendAsync(Form());
+        Assert.Contains("هذا الرمز مستخدم لقسم آخر.", failed);
+        var error = Regex.Match(failed, "name=\"form-error\" value=\"([^\"]+)\"").Groups[1].Value;
+        var english = await SendAsync(Form(("form-language", "en"), ("form-error", error)));
+        Assert.Contains("<html lang=\"en\"", english);
+        Assert.Contains(error.Split('|')[1], english);
+        Assert.Contains("value=\"Kept name\"", english);
+    }
+
+    [DatabaseFact]
+    public async Task Button_OnTheSignInPage_DoesNotSignIn_AndKeepsTheEmail()
+    {
+        var user = await AddUserAsync(Roles.Employee);
+        var client = NewClient();
+
+        var response = await PostFormAsync(client, LoginUrl, LoginUrl, new()
+        {
+            ["Email"] = user.Email!, ["Password"] = Password, ["form-language"] = "ar", ["form-password"] = "Password",
+            ["form-error"] = $"|{UserMessages.SignInFailed}",
+        });
+
+        var page = await HtmlAsync(response);
+        Assert.Contains($"value=\"{user.Email}\"", page);
+        Assert.Contains("تعذر تسجيل الدخول", page);
+        Assert.DoesNotContain("يرجى إدخال كلمة المرور.</span>", page);
+        Assert.DoesNotContain(response.Headers.GetValues("Set-Cookie"), cookie => cookie.StartsWith(".AspNetCore.Identity"));
+        Assert.Equal(HttpStatusCode.Redirect, (await client.GetAsync("/")).StatusCode);
     }
 
     [DatabaseFact]

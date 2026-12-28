@@ -58,6 +58,7 @@ builder.Services.AddControllersWithViews(options =>
     // Every form post must carry the anti-forgery token (CSRF protection), without repeating it per action.
     options.Filters.Add(new AutoValidateAntiforgeryTokenAttribute());
     options.Filters.Add<PasswordChangeFilter>();
+    options.Filters.Add<FormLanguage>();
 })
 .AddLanguages()
 .AddJsonOptions(options =>

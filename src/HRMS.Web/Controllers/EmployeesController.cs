@@ -139,7 +139,7 @@ public class EmployeesController(
     {
         if (model.Photo is not null && ModelState[nameof(model.Photo)] is not { Errors.Count: > 0 })
         {
-            ModelState.AddModelError(nameof(model.Photo), Texts.T("Please choose the photo again."));
+            FormLanguage.AddError(ControllerContext, nameof(model.Photo), UserMessages.PhotoChooseAgain);
         }
     }
 

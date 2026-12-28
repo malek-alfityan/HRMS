@@ -137,6 +137,8 @@ public static class UserMessages
 
     public const string PhotoTooLarge = "The photo must be 2 MB or smaller.";
 
+    public const string PhotoChooseAgain = "Please choose the photo again.";
+
     public const string PhotoNotSupported = "The photo must be a JPG or PNG image.";
 
     public const string AccountCreated = "The account has been created.";

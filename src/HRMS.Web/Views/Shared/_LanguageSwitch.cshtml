@@ -1,15 +1,21 @@
-@* Shows both languages and moves to the other one. The page opens again at the same address. *@
+@* Shows both languages and moves to the other one. The page opens again at the same address, and a form keeps what was typed. *@
 @{
     var request = ViewContext.HttpContext.Request;
     var isError = ViewContext.RouteData.Values["controller"] as string == "Error";
 
-    // A form that was sent has no page of its own to go back to, and neither has an error.
+    // Without JavaScript, a form that was sent has no page of its own to go back to. Neither has an error.
     var address = HttpMethods.IsGet(request.Method) && !isError ? request.PathBase + request.Path + request.QueryString : null;
+    var isForm = HttpMethods.IsPost(request.Method) && !isError;
     var other = Languages.IsArabic ? Languages.English : Languages.Arabic;
 }
-<form class="language-switch" asp-controller="Language" asp-action="Change" method="post">
+<form class="language-switch" asp-controller="Language" asp-action="Change" method="post"
+      data-form="@(!isForm ? null : FormLanguage.IsDraft(ViewContext.HttpContext) ? "draft" : "sent")">
     <input type="hidden" name="language" value="@other" />
     <input type="hidden" name="returnUrl" value="@address" />
+    @foreach (var error in isForm ? FormLanguage.Errors(ViewContext.HttpContext) : [])
+    {
+        <input type="hidden" name="@FormLanguage.ErrorField" value="@error" />
+    }
     @* The name is in the language it leads to, for whoever cannot read this one. *@
     <button type="submit" lang="@other" aria-label="@(Languages.IsArabic ? "Change the language to English" : "تغيير اللغة إلى العربية")">
         <span class="language-knob" aria-hidden="true"></span>

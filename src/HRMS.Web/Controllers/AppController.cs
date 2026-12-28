@@ -15,6 +15,11 @@ public abstract class AppController(IExceptionTranslator exceptionTranslator) : 
     /// </summary>
     protected async Task<bool> TryRunAsync(Func<Task> useCase)
     {
+        if (FormLanguage.IsChanging(HttpContext))
+        {
+            return false; // The same form in the other language.
+        }
+
         try
         {
             await useCase();
@@ -22,7 +27,7 @@ public abstract class AppController(IExceptionTranslator exceptionTranslator) : 
         }
         catch (Exception exception) when (exceptionTranslator.Translate(exception) is { } error)
         {
-            ModelState.AddModelError(error.Field ?? string.Empty, Texts.Translate(error.Message));
+            FormLanguage.AddError(ControllerContext, error.Field ?? string.Empty, error.Message);
             return false;
         }
     }

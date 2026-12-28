@@ -14,7 +14,7 @@ public class LanguageController : Controller
     [HttpPost]
     public IActionResult Change(string language, string? returnUrl)
     {
-        Languages.Remember(Response, language == Languages.Arabic ? Languages.Arabic : Languages.English);
+        Languages.Remember(Response, language);
 
         // Only addresses inside this site, as for signing in.
         return Url.IsLocalUrl(returnUrl) ? LocalRedirect(returnUrl) : RedirectToAction("Index", "Home");

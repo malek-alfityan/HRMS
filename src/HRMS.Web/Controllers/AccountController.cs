@@ -27,14 +27,14 @@ public class AccountController(IAccountService accountService) : Controller
     [EnableRateLimiting(RateLimits.Passwords)]
     public async Task<IActionResult> Login(LoginViewModel model)
     {
-        if (!ModelState.IsValid)
+        if (!ModelState.IsValid || FormLanguage.IsChanging(HttpContext))
         {
             return View(model);
         }
 
         if (!await accountService.SignInAsync(model.Email, model.Password))
         {
-            ModelState.AddModelError(string.Empty, Texts.T(UserMessages.SignInFailed));
+            FormLanguage.AddError(ControllerContext, string.Empty, UserMessages.SignInFailed);
             return View(model);
         }
 
@@ -60,7 +60,7 @@ public class AccountController(IAccountService accountService) : Controller
     [EnableRateLimiting(RateLimits.Passwords)]
     public async Task<IActionResult> ChangePassword(ChangePasswordViewModel model)
     {
-        if (ModelState.IsValid)
+        if (ModelState.IsValid && !FormLanguage.IsChanging(HttpContext))
         {
             var problems = await accountService.ChangePasswordAsync(model.CurrentPassword, model.NewPassword);
 
@@ -72,7 +72,7 @@ public class AccountController(IAccountService accountService) : Controller
 
             foreach (var problem in problems)
             {
-                ModelState.AddModelError(string.Empty, Texts.Translate(problem));
+                FormLanguage.AddError(ControllerContext, string.Empty, problem);
             }
         }
 

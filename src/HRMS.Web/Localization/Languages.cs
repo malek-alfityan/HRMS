@@ -56,7 +56,10 @@ public static class Languages
     }
 
     /// <summary>Keeps the choice in this browser for a year.</summary>
-    public static void Remember(HttpResponse response, string language) =>
+    /// <returns>The language: English when it is not one of ours.</returns>
+    public static string Remember(HttpResponse response, string? chosen)
+    {
+        var language = chosen == Arabic ? Arabic : English;
         response.Cookies.Append(
             CookieRequestCultureProvider.DefaultCookieName,
             CookieRequestCultureProvider.MakeCookieValue(new RequestCulture(English, language)),
@@ -68,6 +71,8 @@ public static class Languages
                 SameSite = SameSiteMode.Lax,
                 IsEssential = true,
             });
+        return language;
+    }
 
     // The messages of ASP.NET Core for a value that does not fit its field, such as letters in a number.
     private static void TranslateBindingMessages(MvcOptions options)
