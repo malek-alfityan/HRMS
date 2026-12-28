@@ -65,7 +65,12 @@ Check 'The security headers are there' { $page.Headers['Content-Security-Policy'
 $http = Get-Page "http://$hostName/Account/Login"
 Check 'HTTP leads to HTTPS' { $http.Status -in 301, 307, 308 -and $http.Headers['Location'] -eq "$site/Account/Login" }
 $address = (Get-NetIPAddress -AddressFamily IPv4 | Where-Object { $_.IPAddress -notlike '127.*' } | Select-Object -First 1).IPAddress
-Check 'A trial is closed for other computers' { (Get-Page "http://$address/" @{ Host = $hostName }).Status -eq 404 }
+Check 'A trial is closed for other computers' {
+    # A page that only our site has: the sample site of IIS may answer there, with 404.
+    $status = (Get-Page "http://$address/Account/Login" @{ Host = $hostName }).Status
+    if ($status -ne 404) { throw "The answer was $status" }
+    $true
+}
 
 $session = New-Object Microsoft.PowerShell.Commands.WebRequestSession # Keeps the cookies.
 function Send-SignIn([string]$Password) {
