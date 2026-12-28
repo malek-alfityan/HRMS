@@ -2,13 +2,35 @@
 
 A Human Resource Management System for managing employees, organization structure, attendance and leave.
 
+- Employee records with photo, transfers, promotions, suspension, contracts and employment history
+- Departments and positions
+- Check-in and check-out, corrections, work hours and public holidays
+- Leave requests with two approvals, leave types and yearly balances
+- Dashboard, reports with CSV files, and an audit log that the site can only add to
+- Six roles, each with its own permissions, checked on the server for every record
+- English and Arabic, on computers and phones
+- A REST API with the same rules as the site
+
+## Documentation
+
+| Document | For |
+| --- | --- |
+| [User guide](docs/user-guide.md) (Arabic) | The people who use the site, for each role |
+| [Architecture](docs/architecture.md) | Layers, modules, the main decisions and how to add a feature |
+| [Database design](docs/database-design.md) | ER diagram, constraints and data rules |
+| [REST API](docs/api-specification.md) | Addresses, permissions, examples and errors |
+| [Security](docs/security.md) | What protects the system and which test proves it |
+| [Deployment](docs/deployment.md) | Installing, updating, backups |
+| [Acceptance checklist](docs/acceptance.md) | Every requirement, where it is, its test, and what was not built |
+| [Decisions](docs/decisions) | Why things are the way they are |
+
 ## Tech stack
 
 - .NET 10 (SDK pinned in `global.json`)
-- ASP.NET Core MVC
-- SQL Server (LocalDB for development) with EF Core 10
+- ASP.NET Core MVC with Razor, Bootstrap 5.3.3, and a REST API with OpenAPI
+- SQL Server (LocalDB for development) with EF Core 10.0.16
 - ASP.NET Core Identity for login and roles
-- xUnit and ArchUnitNET for tests
+- xUnit 2.9.3 and ArchUnitNET 0.13.5 for tests
 
 ## Solution structure
 
@@ -18,16 +40,19 @@ src/
   HRMS.Domain          Core business rules, no dependencies
   HRMS.Application     Use cases; depends on Domain only
   HRMS.Infrastructure  Database and external services; depends on Application
-  HRMS.Web             ASP.NET Core MVC front end
+  HRMS.Web             Pages and REST API
 tests/
   HRMS.UnitTests
   HRMS.IntegrationTests
   HRMS.ArchitectureTests  Enforces layer and module boundaries
+  deployment              Installs the site on a new Windows machine and checks it (runs on GitHub)
+deploy/                   Scripts for the server: install, update, backup, restore
+docs/
 ```
 
 The code is split into 8 modules: Identity, Employees, Organization, Attendance,
 LeaveManagement, Reporting, Audit and Integration. A module uses another module only
-through that module's `Contracts` namespace.
+through that module's `Contracts` namespace. Diagrams are in `docs/architecture.md`.
 
 Shared settings live in `Directory.Build.props`; NuGet versions live in `Directory.Packages.props`.
 
@@ -45,7 +70,8 @@ dotnet run --project src/HRMS.Web
 1. `dotnet tool restore` installs the `dotnet-ef` tool version pinned in `dotnet-tools.json`.
 2. `dotnet ef database update` creates the `HrmsDev` database from the migrations.
    Run it again after pulling a change that adds a migration.
-3. The user secret is the password of the test accounts. It stays on your machine and is never committed.
+3. The user secret is the password of the test accounts: 8 characters or more, with capital and small letters, a digit and a symbol.
+   It stays on your machine and is never committed.
 4. On the first run in Development, the app adds sample data: roles, work settings, leave types,
    departments, positions, employees and one test account per role. Running again adds nothing.
 
@@ -62,6 +88,11 @@ Test accounts (all use the `Seed:DevPassword` password):
 | it.manager@hrms.local | DepartmentManager |
 | employee@hrms.local | Employee |
 | auditor@hrms.local | Auditor |
+
+Before the employees can request annual leave, sign in as the HR Manager and generate the balances of the year (Leave balances).
+
+Optional: suggestions of public holidays need a free key of Calendarific, see `docs/decisions/0005-holiday-service.md`.
+The API can be tried at `/swagger`.
 
 ## On a server
 
@@ -125,6 +156,5 @@ environment variable holds a connection string to another SQL Server.
 
 ## Status
 
-- Phase 2 (solution skeleton): complete.
-- Phase 3 (domain model, database, Identity): complete.
-- Phase 4 (core HR modules): in progress. Done: audit log, error handling, sign-in and passwords, permissions, site layout, departments, positions, employee list and profile, adding and editing employees, transfers and promotions, status changes and contract renewal, deleting and restoring employees, user accounts.
+Version 1.0 is complete (December 2026): all mandatory requirements are built and tested. The optional parts that were left out are
+listed in [the acceptance checklist](docs/acceptance.md#not-built).
