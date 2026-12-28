@@ -6,14 +6,27 @@ $hostName = 'hrms.local'
 $site = "https://$hostName"
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 
-function Check([string]$What, [scriptblock]$Test) {
-    $result = & $Test
-    if (-not $result) {
-        Write-Host "::error::$What"
-        throw "Failed: $What"
-    }
+$failed = New-Object Collections.Generic.List[string]
+$passed = New-Object Collections.Generic.List[string]
 
-    Write-Host "::notice::$What"
+# Goes on after a failure, so that one run shows them all.
+function Check([string]$What, [scriptblock]$Test) {
+    try { $isRight = & $Test; $reason = '' }
+    catch { $isRight = $false; $reason = " ($($_.Exception.Message))" }
+
+    if ($isRight) {
+        $passed.Add($What)
+        Write-Host "OK: $What"
+    }
+    else {
+        $failed.Add($What)
+        Write-Host "::error::$What$reason"
+    }
+}
+
+trap {
+    Write-Host "::error::Stopped at line $($_.InvocationInfo.ScriptLineNumber) of $($_.InvocationInfo.ScriptName): $($_.Exception.Message)"
+    exit 1
 }
 
 function Get-Page([string]$Address, [hashtable]$Headers = @{}) {
@@ -39,9 +52,11 @@ function Get-Page([string]$Address, [hashtable]$Headers = @{}) {
 
 Push-Location C:\HRMS\site
 $answers = 'admin@hrms.local', 'Temp_Pass1!', 'Temp_Pass1!', 'Rana', 'Haddad', 'rana@hrms.local', '2024-01-01', 'Temp_Pass2!', 'Temp_Pass2!'
-$answers | .\HRMS.Web.exe --setup | Out-Host
-Check 'The first setup adds the two accounts' { $LASTEXITCODE -eq 0 }
+[IO.File]::WriteAllLines("$env:TEMP\answers.txt", $answers) # From a file: a pipe of PowerShell can add a hidden first character.
+$setup = cmd /c "HRMS.Web.exe --setup < `"$env:TEMP\answers.txt`"" | Out-String
+$setupCode = $LASTEXITCODE
 Pop-Location
+Check 'The first setup adds the two accounts' { if ($setupCode -ne 0) { throw $setup.Trim().Split("`n")[-1] }; $true }
 
 $page = Get-Page "$site/Account/Login"
 Check 'The sign-in page opens over HTTPS with a trusted certificate' { $page.Status -eq 200 }
@@ -82,14 +97,14 @@ Check 'Other users of the computer cannot open the photos and the backups' { -no
 
 'photo' | Set-Content C:\HRMS\photos\test.jpg
 Start-ScheduledTask 'HRMS backup'
+Start-Sleep 2
 for ($i = 0; $i -lt 60 -and (Get-ScheduledTask 'HRMS backup').State -ne 'Ready'; $i++) { Start-Sleep 1 }
 $backups = @(Get-Backups 'C:\HRMS')
 Check 'The daily backup runs as the system and saves the database and the photos' {
     (Get-ScheduledTaskInfo 'HRMS backup').LastTaskResult -eq 0 -and $backups.Count -eq 1 -and
     (Test-Path "$($backups[0].Path)\database.bak") -and (Test-Path "$($backups[0].Path)\photos\test.jpg")
 }
-& C:\HRMS\scripts\Restore-Site.ps1
-Check 'A backup passes its test' { $true }
+Check 'A backup passes its test' { & C:\HRMS\scripts\Restore-Site.ps1; $true }
 
 Invoke-Sql $settings.ConnectionString "UPDATE Employees SET FirstNameEn = 'Changed'"
 Remove-Item C:\HRMS\photos\test.jpg
@@ -114,3 +129,9 @@ Check 'Both scripts can run again, and an update keeps the data' { $employees -e
 $errors = Get-EventLog Application -Source HRMS -EntryType Error -ErrorAction SilentlyContinue | Where-Object { $_.Message -notlike 'The backup failed*' }
 $errors | Select-Object -First 3 | ForEach-Object { Write-Host $_.Message }
 Check 'The site wrote no errors' { -not $errors }
+
+if ($failed.Count -gt 0) {
+    exit 1
+}
+
+Write-Host "::notice::All $($passed.Count) checks passed: $($passed -join '. ')."
