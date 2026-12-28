@@ -63,6 +63,22 @@ Test accounts (all use the `Seed:DevPassword` password):
 | employee@hrms.local | Employee |
 | auditor@hrms.local | Auditor |
 
+## First start on a server
+
+Outside Development nothing is added automatically. After the migrations, run once in a console window on the server:
+
+```
+HRMS.Web.exe --setup
+```
+
+It asks for the Admin and the first HR Manager, then adds both accounts, the roles, the leave types and the Human Resources
+department. Both users choose a new password at the first sign-in. It works only while the database has no accounts.
+
+- `docs/deployment/database-account.sql` limits the database account of the site, so it cannot change the audit log.
+- The site does not start in Production until the setting `AllowedHosts` holds its name.
+- Warnings and errors go to the Windows Event Log (Application, source `HRMS`). An administrator creates the source once:
+  `New-EventLog -LogName Application -SourceName HRMS`
+
 ## Database
 
 - One `HrmsDbContext` for all modules; each entity has its own configuration class in its module's folder.

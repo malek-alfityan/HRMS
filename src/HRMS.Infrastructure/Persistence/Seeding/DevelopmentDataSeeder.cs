@@ -1,6 +1,5 @@
 using HRMS.Application.Identity.Contracts;
 using HRMS.Domain.Employees;
-using HRMS.Domain.LeaveManagement;
 using HRMS.Domain.Organization;
 using HRMS.Infrastructure.Identity;
 
@@ -18,8 +17,8 @@ namespace HRMS.Infrastructure.Persistence.Seeding;
 /// </summary>
 internal sealed class DevelopmentDataSeeder(
     HrmsDbContext db,
+    BaseData baseData,
     UserManager<ApplicationUser> userManager,
-    RoleManager<IdentityRole> roleManager,
     IConfiguration configuration,
     TimeProvider timeProvider,
     ILogger<DevelopmentDataSeeder> logger)
@@ -28,37 +27,9 @@ internal sealed class DevelopmentDataSeeder(
 
     public async Task SeedAsync(CancellationToken cancellationToken = default)
     {
-        await SeedRolesAsync();
-        await SeedLeaveTypesAsync(cancellationToken);
+        await baseData.SeedAsync(cancellationToken);
         await SeedOrganizationAsync(cancellationToken);
         await SeedEmployeesAndAccountsAsync(cancellationToken);
-    }
-
-    private async Task SeedRolesAsync()
-    {
-        foreach (var role in Roles.All)
-        {
-            if (!await roleManager.RoleExistsAsync(role))
-            {
-                ThrowIfFailed(await roleManager.CreateAsync(new IdentityRole(role)), $"role {role}");
-            }
-        }
-    }
-
-    private async Task SeedLeaveTypesAsync(CancellationToken cancellationToken)
-    {
-        if (await db.LeaveTypes.IgnoreQueryFilters().AnyAsync(cancellationToken))
-        {
-            return;
-        }
-
-        db.LeaveTypes.AddRange(
-            LeaveType.Create("Annual", "سنوية", isPaid: true, usesBalance: true, defaultDaysPerYear: 14, countsTowardDepartmentLimit: true,
-                daysAfterLongService: 21, isProrated: true, carriesOver: true),
-            LeaveType.Create("Sick", "مرضية", isPaid: true, usesBalance: true, defaultDaysPerYear: 14, countsTowardDepartmentLimit: false, maxPastDays: 7),
-            LeaveType.Create("Unpaid", "بدون راتب", isPaid: false, usesBalance: false, defaultDaysPerYear: 0, countsTowardDepartmentLimit: true),
-            LeaveType.Create("Emergency", "طارئة", isPaid: true, usesBalance: true, defaultDaysPerYear: 3, countsTowardDepartmentLimit: false));
-        await db.SaveChangesAsync(cancellationToken);
     }
 
     private async Task SeedOrganizationAsync(CancellationToken cancellationToken)

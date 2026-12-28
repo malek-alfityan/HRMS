@@ -17,9 +17,11 @@ against section 8 of the requirements.
 | Cookies | Secure, HttpOnly and SameSite=Lax. The session ends after 8 hours without use. | `DependencyInjection` | `SecurityHeaderTests` |
 | Rate limiting | See below. | `RateLimits` | `RateLimitTests` |
 | File uploads | Photos only: JPG or PNG by their content, 2 MB at most, a random name, in a folder that no address leads to. | `PhotoStore` | `EmployeeServiceTests`, `EmployeeFormTests` |
-| Audit | Changes are recorded with every save. No page changes or deletes entries, and private values are `[hidden]`. | `AuditTrail` | `AuditTrailTests`, `AuditLogTests` |
+| Audit | Changes are recorded with every save. No page changes or deletes entries, and private values are `[hidden]`. On a server the database refuses it too: the account of the site cannot update or delete `AuditLogs`. | `AuditTrail`, `docs/deployment/database-account.sql` | `AuditTrailTests`, `AuditLogTests`, `DatabaseAccountTests` |
 | Privacy | The Admin does not see employee data. Pages, files and API answers with personal data are not kept by the browser (`no-store`). | `Permissions`, `SecurityHeaders` | `PermissionTests`, `SecurityHeaderTests` |
-| Errors | The user sees a general message and a reference number. The details are only in the logs. | `ErrorController` | `ErrorHandlingTests`, `ApiErrorTests` |
+| Errors | The user sees a general message and a reference number. The details are only in the logs. On a Windows server, warnings and errors are kept in the Windows Event Log. | `ErrorController`, `Program` | `ErrorHandlingTests`, `ApiErrorTests` |
+| Host name | In Production the site does not start until `AllowedHosts` holds its name, and it refuses requests with another name. | `HostNames` | `HostNamesTests` |
+| First accounts | `--setup` asks for temporary passwords without showing or keeping them, and works only while there are no accounts. | `SetupCommand` | `SetupCommandTests` |
 | Dependencies | See below. | `Directory.Packages.props` | |
 
 ## Rate limiting
@@ -67,11 +69,8 @@ dotnet list HRMS.slnx package --vulnerable --include-transitive
 - There was no limit on the number of requests.
 - There was no Content-Security-Policy, and most answers were missing the other headers.
 - API answers and CSV files with personal data could stay in the browser.
-- An HR user could renew their own contract.
+- An HR user could renew their own contract, transfer or promote themselves, and confirm their own probation.
 
 ## Still open
 
-- HR users can still transfer or promote themselves, and confirm their own probation. Both are in the audit log. Needs a decision.
-- For the production step: errors are logged to the console only, the database account can still change `AuditLogs`, and
-  `AllowedHosts` accepts every host name.
 - Two-factor sign-in is optional in the requirements and is not built.

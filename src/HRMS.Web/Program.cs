@@ -11,6 +11,7 @@ using HRMS.Web.Services;
 
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Logging.EventLog;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -35,6 +36,19 @@ else
         options.UseUtcTimestamp = true;
         options.TimestampFormat = "yyyy-MM-ddTHH:mm:ss.fffZ";
     });
+
+    // The console window is gone after a restart, so warnings and errors also go to the Windows Event Log
+    // (level in "Logging:EventLog"). Not in the tests, which would fill the log of the developer.
+    if (OperatingSystem.IsWindows() && builder.Environment.IsProduction())
+    {
+        builder.Logging.AddEventLog(new EventLogSettings { SourceName = "HRMS" });
+    }
+}
+
+var isSetup = args.Contains(SetupCommand.Argument);
+if (isSetup)
+{
+    builder.Logging.AddFilter(level => level >= LogLevel.Warning); // Otherwise the logs hide the questions.
 }
 
 // Add services to the container.
@@ -88,6 +102,16 @@ builder.Services.AddApplication();
 builder.Services.AddInfrastructure(builder.Configuration);
 
 var app = builder.Build();
+
+if (isSetup)
+{
+    return await SetupCommand.ForConsole(app.Services).RunAsync(); // Prepares the database; the site does not start.
+}
+
+if (app.Environment.IsProduction())
+{
+    HostNames.EnsureChosen(app.Configuration["AllowedHosts"]);
+}
 
 // Structured logging: {Environment} is a named field, not string concatenation.
 app.Logger.LogInformation("HRMS started in {Environment} environment", app.Environment.EnvironmentName);
@@ -152,5 +176,5 @@ app.MapControllerRoute(
     pattern: "{controller=Home}/{action=Index}/{id?}")
     .WithStaticAssets();
 
-
 app.Run();
+return 0;

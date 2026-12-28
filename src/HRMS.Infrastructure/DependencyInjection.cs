@@ -21,6 +21,7 @@ using HRMS.Infrastructure.Notifications;
 using HRMS.Infrastructure.Organization;
 using HRMS.Infrastructure.Persistence;
 using HRMS.Infrastructure.Persistence.Interceptors;
+using HRMS.Infrastructure.Persistence.Seeding;
 using HRMS.Infrastructure.Reporting;
 
 using Microsoft.AspNetCore.Http;
@@ -135,6 +136,8 @@ public static class DependencyInjection
         services.AddScoped<IAttendanceReport, AttendanceReports>();
         services.AddScoped<ILeaveReports, LeaveReports>();
         services.AddScoped<AuditingSaveChangesInterceptor>();
+        services.AddScoped<BaseData>();
+        services.AddScoped<FirstSetup>();
 
         services.AddDbContext<HrmsDbContext>((serviceProvider, options) => options
             .UseSqlServer(connectionString)

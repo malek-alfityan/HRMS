@@ -12,4 +12,25 @@ public static class SeedingExtensions
         var seeder = ActivatorUtilities.CreateInstance<DevelopmentDataSeeder>(scope.ServiceProvider);
         await seeder.SeedAsync(cancellationToken);
     }
+
+    public static async Task<SetupState> GetSetupStateAsync(this IServiceProvider services, CancellationToken cancellationToken = default)
+    {
+        await using var scope = services.CreateAsyncScope();
+        return await scope.ServiceProvider.GetRequiredService<FirstSetup>().GetStateAsync(cancellationToken);
+    }
+
+    /// <summary>Whether a password follows the rules for accounts.</summary>
+    public static async Task<bool> IsPasswordAllowedAsync(this IServiceProvider services, string password)
+    {
+        await using var scope = services.CreateAsyncScope();
+        return await scope.ServiceProvider.GetRequiredService<FirstSetup>().IsPasswordAllowedAsync(password);
+    }
+
+    /// <summary>Prepares an empty production database. A broken rule throws DomainException, and then nothing is saved.</summary>
+    public static async Task RunFirstSetupAsync(
+        this IServiceProvider services, FirstSetupInput input, CancellationToken cancellationToken = default)
+    {
+        await using var scope = services.CreateAsyncScope();
+        await scope.ServiceProvider.GetRequiredService<FirstSetup>().RunAsync(input, cancellationToken);
+    }
 }

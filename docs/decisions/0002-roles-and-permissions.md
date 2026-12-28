@@ -46,5 +46,9 @@ Status: accepted (Phase 4)
   team go to the new manager or to HR, who is notified.
 - Nobody corrects their own attendance. An HR user's attendance is corrected by their direct manager; when no manager
   can do it, another HR user does, so a mistake can always be fixed.
+- Nobody decides on their own employment: HR users cannot transfer, promote, activate, suspend or delete themselves, or
+  end their own service. Another HR user does it.
+- The first HR Manager is created with the Admin by `--setup`, because the Admin cannot add employees and an HR account
+  needs an employee.
 - Nobody renews their own contract. HR is notified 30 days before a contract ends (once for each end date), except the
   HR user whose contract it is.

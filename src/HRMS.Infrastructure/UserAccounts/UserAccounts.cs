@@ -115,7 +115,10 @@ internal sealed class UserAccounts(
             throw new DomainException(UserMessages.AccountNeedsEmployee, nameof(NewAccount.EmployeeId));
         }
 
-        await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
+        // The first setup creates its accounts inside a transaction of its own.
+        await using var transaction = db.Database.CurrentTransaction is null
+            ? await db.Database.BeginTransactionAsync(cancellationToken)
+            : null;
         var employee = account.EmployeeId is { } employeeId
             ? await LoadEmployeeWithoutAccountAsync(employeeId, cancellationToken)
             : null;
@@ -131,7 +134,11 @@ internal sealed class UserAccounts(
             user,
             [new("Email", null, email), new("Role", null, account.Role), new("Employee", null, employee?.EmployeeNumber)],
             cancellationToken); // Saves the link too.
-        await transaction.CommitAsync(cancellationToken);
+        if (transaction is not null)
+        {
+            await transaction.CommitAsync(cancellationToken);
+        }
+
         return user.Id;
     }
 
