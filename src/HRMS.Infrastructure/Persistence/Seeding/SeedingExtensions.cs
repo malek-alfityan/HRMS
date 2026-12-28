@@ -1,3 +1,4 @@
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace HRMS.Infrastructure.Persistence.Seeding;
@@ -11,6 +12,13 @@ public static class SeedingExtensions
         await using var scope = services.CreateAsyncScope();
         var seeder = ActivatorUtilities.CreateInstance<DevelopmentDataSeeder>(scope.ServiceProvider);
         await seeder.SeedAsync(cancellationToken);
+    }
+
+    /// <summary>Applies the migrations that the database does not have yet.</summary>
+    public static async Task UpdateDatabaseAsync(this IServiceProvider services, CancellationToken cancellationToken = default)
+    {
+        await using var scope = services.CreateAsyncScope();
+        await scope.ServiceProvider.GetRequiredService<HrmsDbContext>().Database.MigrateAsync(cancellationToken);
     }
 
     public static async Task<SetupState> GetSetupStateAsync(this IServiceProvider services, CancellationToken cancellationToken = default)

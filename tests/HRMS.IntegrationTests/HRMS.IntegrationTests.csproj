@@ -15,7 +15,7 @@
 
   <ItemGroup>
     <!-- The script for a server is tested too. -->
-    <None Include="..\..\docs\deployment\database-account.sql" Link="database-account.sql" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\deploy\database-account.sql" Link="database-account.sql" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <ItemGroup>

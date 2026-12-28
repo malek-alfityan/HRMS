@@ -17,7 +17,7 @@ against section 8 of the requirements.
 | Cookies | Secure, HttpOnly and SameSite=Lax. The session ends after 8 hours without use. | `DependencyInjection` | `SecurityHeaderTests` |
 | Rate limiting | See below. | `RateLimits` | `RateLimitTests` |
 | File uploads | Photos only: JPG or PNG by their content, 2 MB at most, a random name, in a folder that no address leads to. | `PhotoStore` | `EmployeeServiceTests`, `EmployeeFormTests` |
-| Audit | Changes are recorded with every save. No page changes or deletes entries, and private values are `[hidden]`. On a server the database refuses it too: the account of the site cannot update or delete `AuditLogs`. | `AuditTrail`, `docs/deployment/database-account.sql` | `AuditTrailTests`, `AuditLogTests`, `DatabaseAccountTests` |
+| Audit | Changes are recorded with every save. No page changes or deletes entries, and private values are `[hidden]`. On a server the database refuses it too: the account of the site cannot update or delete `AuditLogs`. | `AuditTrail`, `deploy/database-account.sql` | `AuditTrailTests`, `AuditLogTests`, `DatabaseAccountTests` |
 | Privacy | The Admin does not see employee data. Pages, files and API answers with personal data are not kept by the browser (`no-store`). | `Permissions`, `SecurityHeaders` | `PermissionTests`, `SecurityHeaderTests` |
 | Errors | The user sees a general message and a reference number. The details are only in the logs. On a Windows server, warnings and errors are kept in the Windows Event Log. | `ErrorController`, `Program` | `ErrorHandlingTests`, `ApiErrorTests` |
 | Host name | In Production the site does not start until `AllowedHosts` holds its name, and it refuses requests with another name. | `HostNames` | `HostNamesTests` |

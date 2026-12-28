@@ -47,7 +47,8 @@ else
 }
 
 var isSetup = args.Contains(SetupCommand.Argument);
-if (isSetup)
+var isUpdate = args.Contains("--update-database");
+if (isSetup || isUpdate)
 {
     builder.Logging.AddFilter(level => level >= LogLevel.Warning); // Otherwise the logs hide the questions.
 }
@@ -109,6 +110,12 @@ var app = builder.Build();
 if (isSetup)
 {
     return await SetupCommand.ForConsole(app.Services).RunAsync(); // Prepares the database; the site does not start.
+}
+
+if (isUpdate)
+{
+    await app.Services.UpdateDatabaseAsync(); // Applies the new migrations (deploy/Update-Database.ps1); the site does not start.
+    return 0;
 }
 
 if (app.Environment.IsProduction())

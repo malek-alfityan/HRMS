@@ -1,6 +1,6 @@
 -- The database account of the site: it reads and writes the data, but cannot change or delete audit entries,
 -- and cannot change the tables. Migrations are applied with another account, such as the one that runs this script.
--- Run it once after the migrations, as an administrator of the database:
+-- Update-Site.ps1 runs it after the migrations. By hand, as an administrator of the database:
 --
 --   sqlcmd -S <server> -d <database> -E -b -v SiteAccount="IIS APPPOOL\HRMS" -i database-account.sql
 --

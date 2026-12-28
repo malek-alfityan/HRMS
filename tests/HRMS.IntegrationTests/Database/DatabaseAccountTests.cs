@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace HRMS.IntegrationTests.Database;
 
-/// <summary>The script that limits the database account of the site on a server (docs/deployment/database-account.sql).</summary>
+/// <summary>The script that limits the database account of the site on a server (deploy/database-account.sql).</summary>
 [Collection(DatabaseCollection.Name)]
 public sealed class DatabaseAccountTests(TestDatabase database)
 {
