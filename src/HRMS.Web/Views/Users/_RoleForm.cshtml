@@ -5,6 +5,6 @@
         <partial name="_RoleOptions" model="Model.Role" />
     </select>
     <span asp-validation-for="Role" class="field-error"></span>
-    <div id="role-help" class="form-text">Each account has one role. The user has to sign in again after a change.</div>
-    <button type="submit" class="btn btn-primary mt-3">Save role</button>
+    <div id="role-help" class="form-text">@T("Each account has one role. The user has to sign in again after a change.")</div>
+    <button type="submit" class="btn btn-primary mt-3">@T("Save role")</button>
 </form>

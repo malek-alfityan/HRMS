@@ -4,7 +4,7 @@
         <div class="col-md-6">
             <label asp-for="EmployeeId" class="form-label"></label>
             <select asp-for="EmployeeId" class="form-select">
-                <option value="">Choose an employee</option>
+                <option value="">@T("Choose an employee")</option>
                 <partial name="_EmployeeOptions" model="Model.EmployeeId" />
             </select>
             <span asp-validation-for="EmployeeId" class="field-error"></span>
@@ -15,5 +15,5 @@
             <span asp-validation-for="LinkPassword" class="field-error"></span>
         </div>
     </div>
-    <button type="submit" class="btn btn-outline-secondary mt-3">Link account</button>
+    <button type="submit" class="btn btn-outline-secondary mt-3">@T("Link account")</button>
 </form>

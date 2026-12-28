@@ -1,6 +1,6 @@
 @model LeaveBalanceListViewModel
 @{
-    ViewData["Title"] = "Leave balances";
+    ViewData["Title"] = T("Leave balances");
     var list = Model.List;
     var balances = list.Balances;
 
@@ -16,42 +16,42 @@
 }
 
 <div class="page-head">
-    <h1>Leave balances</h1>
-    <a class="btn btn-primary" asp-action="Generate">Generate balances</a>
+    <h1>@T("Leave balances")</h1>
+    <a class="btn btn-primary" asp-action="Generate">@T("Generate balances")</a>
 </div>
 
 <form class="filters" method="get" asp-action="Index" role="search">
     <input class="form-control" type="search" name="search" value="@Model.Query.Search" maxlength="100"
-           placeholder="Search by number or name" aria-label="Search by number or name" />
-    <select class="form-select" name="departmentId" aria-label="Department">
-        <option value="">All departments</option>
+           placeholder="@T("Search by number or name")" aria-label="@T("Search by number or name")" />
+    <select class="form-select" name="departmentId" aria-label="@T("Department")">
+        <option value="">@T("All departments")</option>
         @foreach (var department in Model.Departments)
         {
             <option value="@department.Id" selected="@(department.Id == Model.Query.DepartmentId)">@department.Name</option>
         }
     </select>
-    <select class="form-select" name="leaveTypeId" aria-label="Leave type">
+    <select class="form-select" name="leaveTypeId" aria-label="@T("Leave type")">
         @foreach (var type in list.Types)
         {
             <option value="@type.Id" selected="@(type.Id == list.LeaveTypeId)">@type.Name</option>
         }
     </select>
-    <select class="form-select" name="year" aria-label="Year">
+    <select class="form-select" name="year" aria-label="@T("Year")">
         @foreach (var year in list.Years)
         {
             <option value="@year" selected="@(year == list.Year)">@year</option>
         }
     </select>
-    <button type="submit" class="btn btn-outline-secondary">Search</button>
+    <button type="submit" class="btn btn-outline-secondary">@T("Search")</button>
     @if (Model.IsFiltered)
     {
-        <a class="btn btn-link" asp-action="Index">Clear</a>
+        <a class="btn btn-link" asp-action="Index">@T("Clear")</a>
     }
 </form>
 
 @if (balances.TotalCount == 0)
 {
-    <p class="empty">There are no leave balances for this search.</p>
+    <p class="empty">@T("There are no leave balances for this search.")</p>
 }
 else
 {
@@ -59,13 +59,13 @@ else
         <table class="table table-hover">
             <thead>
                 <tr>
-                    <th scope="col">Number</th>
-                    <th scope="col">Employee</th>
-                    <th scope="col">Department</th>
-                    <th scope="col">Days for @list.Year</th>
-                    <th scope="col">Carried over</th>
-                    <th scope="col">Used</th>
-                    <th scope="col">Days left</th>
+                    <th scope="col">@T("Number")</th>
+                    <th scope="col">@T("Employee")</th>
+                    <th scope="col">@T("Department")</th>
+                    <th scope="col">@T("Days for {0}", list.Year)</th>
+                    <th scope="col">@T("Carried over")</th>
+                    <th scope="col">@T("Used")</th>
+                    <th scope="col">@T("Days left")</th>
                 </tr>
             </thead>
             <tbody>

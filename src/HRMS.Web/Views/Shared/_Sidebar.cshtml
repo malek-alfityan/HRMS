@@ -16,28 +16,29 @@
             <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
                 <path d="M4 6h16M9 12h11M14 18h6" />
             </svg>
-            <span class="visually-hidden">Menu</span>
+            <span class="visually-hidden">@T("Menu")</span>
         </button>
     </div>
 
-    <div id="sidebar" class="sidebar offcanvas-lg offcanvas-start" tabindex="-1" aria-label="Menu">
+    <div id="sidebar" class="sidebar offcanvas-lg offcanvas-start" tabindex="-1" aria-label="@T("Menu")">
         <div class="sidebar-head">
-            <img src="~/images/hrms-logo-light.png" asp-append-version="true" alt="HRMS" width="116" height="37" />
-            <button type="button" class="btn-close btn-close-white d-lg-none" data-bs-dismiss="offcanvas" data-bs-target="#sidebar" aria-label="Close"></button>
+            <img src="~/images/hrms-logo-light.png" asp-append-version="true" alt="HRMS" width="96" height="31" />
+            <button type="button" class="btn-close btn-close-white d-lg-none" data-bs-dismiss="offcanvas" data-bs-target="#sidebar" aria-label="@T("Close")"></button>
         </div>
+        <partial name="_LanguageSwitch" />
 
-        <nav aria-label="Main">
-            <a class="sidebar-link" asp-controller="Home" asp-action="Index" aria-current="@(current == "Home" ? "page" : null)">Home</a>
+        <nav aria-label="@T("Main")">
+            <a class="sidebar-link" asp-controller="Home" asp-action="Index" aria-current="@(current == "Home" ? "page" : null)">@T("Home")</a>
             @if (hasProfile)
             {
-                <a class="sidebar-link" asp-controller="MyProfile" asp-action="Index" aria-current="@(current == "MyProfile" ? "page" : null)">My profile</a>
+                <a class="sidebar-link" asp-controller="MyProfile" asp-action="Index" aria-current="@(current == "MyProfile" ? "page" : null)">@T("My profile")</a>
             }
             @foreach (var group in SiteMenu.LinksFor(CurrentUser, Url).GroupBy(link => link.Item.Group))
             {
-                <div class="sidebar-group">@group.Key</div>
+                <div class="sidebar-group">@T(group.Key)</div>
                 @foreach (var link in group)
                 {
-                    <a class="sidebar-link" href="@link.Address" aria-current="@(current == link.Item.Controller ? "page" : null)">@link.Item.Title</a>
+                    <a class="sidebar-link" href="@link.Address" aria-current="@(current == link.Item.Controller ? "page" : null)">@T(link.Item.Title)</a>
                 }
             }
         </nav>
@@ -46,15 +47,15 @@
             <strong>@(User.FindFirstValue(AppClaims.FullName) ?? User.Identity?.Name)</strong>
             @if (role is not null)
             {
-                <span>@Roles.DisplayName(role)</span>
+                <span>@DisplayText.ToRoleText(role)</span>
             }
             @if (!hasProfile)
             {
                 @* Everyone else finds it on My profile. *@
-                <a asp-controller="Account" asp-action="ChangePassword">Change password</a>
+                <a asp-controller="Account" asp-action="ChangePassword">@T("Change password")</a>
             }
             <form asp-controller="Account" asp-action="Logout" method="post">
-                <button type="submit">Sign out</button>
+                <button type="submit">@T("Sign out")</button>
             </form>
         </div>
     </div>

@@ -1,4 +1,5 @@
 using HRMS.Application.Common;
+using HRMS.Web.Localization;
 
 using Microsoft.AspNetCore.Mvc;
 
@@ -21,7 +22,7 @@ public abstract class AppController(IExceptionTranslator exceptionTranslator) : 
         }
         catch (Exception exception) when (exceptionTranslator.Translate(exception) is { } error)
         {
-            ModelState.AddModelError(error.Field ?? string.Empty, error.Message);
+            ModelState.AddModelError(error.Field ?? string.Empty, Texts.Translate(error.Message));
             return false;
         }
     }

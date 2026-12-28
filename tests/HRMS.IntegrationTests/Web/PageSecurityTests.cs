@@ -20,10 +20,10 @@ namespace HRMS.IntegrationTests.Web;
 public class PageSecurityTests : WebTest
 {
     /// <summary>Open to visitors on purpose.</summary>
-    private static readonly string[] PublicPages = ["Account.Login", "Error.Unhandled", "Error.Status"];
+    private static readonly string[] PublicPages = ["Account.Login", "Language.Change", "Error.Unhandled", "Error.Status"];
 
     /// <summary>Open to every signed-in user, whatever their role: only their own data.</summary>
-    private static readonly string[] PersonalControllers = ["Home", "Account", "MyProfile", "Notifications", "Error", "AntiforgeryApi"];
+    private static readonly string[] PersonalControllers = ["Home", "Account", "MyProfile", "Notifications", "Error", "AntiforgeryApi", "Language"];
 
     [DatabaseFact]
     public async Task Visitor_CanOpenOnlyThePublicPages()

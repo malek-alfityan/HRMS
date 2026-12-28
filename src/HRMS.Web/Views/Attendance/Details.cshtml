@@ -1,42 +1,42 @@
 @model HRMS.Application.Attendance.AttendanceDetails
 @{
     var record = Model.Record;
-    ViewData["Title"] = "Attendance record";
+    ViewData["Title"] = T("Attendance record");
 }
 
-<a class="back-link" asp-action="Index">Back to attendance</a>
+<a class="back-link" asp-action="Index">@T("Back to attendance")</a>
 <div class="page-head">
     <div>
         <h1>@record.EmployeeName</h1>
-        <p>@record.WorkDate.DayOfWeek, @record.WorkDate.ToText()</p>
+        <p>@DisplayText.ToDayText(record.WorkDate)</p>
     </div>
     @if (Model.CanCorrect)
     {
-        <a class="btn btn-primary" asp-action="Correct" asp-route-id="@record.Id">Correct</a>
+        <a class="btn btn-primary" asp-action="Correct" asp-route-id="@record.Id">@T("Correct")</a>
     }
 </div>
 
 <section class="card form-page">
     <div class="card-body">
         <dl class="details">
-            <dt>Employee number</dt>
+            <dt>@T("Employee number")</dt>
             <dd>@record.EmployeeNumber</dd>
-            <dt>Department</dt>
+            <dt>@T("Department")</dt>
             <dd>@record.Department</dd>
-            <dt>Check-in</dt>
+            <dt>@T("Check-in")</dt>
             <dd>@record.CheckIn.ToTimeText()</dd>
-            <dt>Check-out</dt>
-            <dd>@(record.CheckOut?.ToTimeText() ?? "None")</dd>
+            <dt>@T("Check-out")</dt>
+            <dd>@(record.CheckOut?.ToTimeText() ?? T("None"))</dd>
             @if (record.CheckOut is not null)
             {
-                <dt>Duration</dt>
+                <dt>@T("Duration")</dt>
                 <dd>@record.Duration.ToText()</dd>
             }
-            <dt>Status</dt>
+            <dt>@T("Status")</dt>
             <dd><partial name="_Status" model="record" /></dd>
             @if (Model.CorrectionReason is not null)
             {
-                <dt>@(Model.IsAddedLater ? "Reason for adding" : "Reason for correction")</dt>
+                <dt>@(Model.IsAddedLater ? T("Reason for adding") : T("Reason for correction"))</dt>
                 <dd>@Model.CorrectionReason</dd>
             }
         </dl>

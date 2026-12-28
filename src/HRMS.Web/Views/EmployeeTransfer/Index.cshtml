@@ -3,7 +3,7 @@
 @using HRMS.Domain.Employees
 @model TransferViewModel
 @{
-    ViewData["Title"] = "Transfer or promote";
+    ViewData["Title"] = T("Transfer or promote");
     ViewData["MenuSection"] = "Employees";
     var id = ViewContext.RouteData.Values["id"];
     var current = (CurrentAssignment)ViewData["Current"]!;
@@ -20,15 +20,15 @@
 
     <section class="card">
         <div class="card-body">
-            <h2>Current assignment</h2>
+            <h2>@T("Current assignment")</h2>
             <dl class="details">
-                <dt>Department</dt>
+                <dt>@T("Department")</dt>
                 <dd>@current.Department</dd>
-                <dt>Position</dt>
+                <dt>@T("Position")</dt>
                 <dd>@current.Position</dd>
-                <dt>Direct manager</dt>
-                <dd>@(current.Manager ?? "Not assigned")</dd>
-                <dt>Since</dt>
+                <dt>@T("Direct manager")</dt>
+                <dd>@(current.Manager ?? T("Not assigned"))</dd>
+                <dt>@T("Since")</dt>
                 <dd>@current.Since.ToText()</dd>
             </dl>
         </div>
@@ -36,15 +36,15 @@
 
     <section class="card mt-4">
         <div class="card-body">
-            <h2>New assignment</h2>
+            <h2>@T("New assignment")</h2>
             <div class="row g-3">
                 <div class="col-md-6">
                     <label asp-for="Reason" class="form-label"></label>
                     <select asp-for="Reason" class="form-select">
-                        <option value="">Choose a type</option>
-                        <option value="@EmploymentChangeReason.Transfer">Transfer to another department</option>
-                        <option value="@EmploymentChangeReason.Promotion">Promotion to another position</option>
-                        <option value="@EmploymentChangeReason.ManagerChange">Change of direct manager only</option>
+                        <option value="">@T("Choose a type")</option>
+                        <option value="@EmploymentChangeReason.Transfer">@T("Transfer to another department")</option>
+                        <option value="@EmploymentChangeReason.Promotion">@T("Promotion to another position")</option>
+                        <option value="@EmploymentChangeReason.ManagerChange">@T("Change of direct manager only")</option>
                     </select>
                     <span asp-validation-for="Reason" class="field-error"></span>
                 </div>
@@ -52,14 +52,14 @@
                     <label asp-for="EffectiveDate" class="form-label"></label>
                     <input asp-for="EffectiveDate" class="form-control" type="date" asp-format="{0:yyyy-MM-dd}" aria-describedby="effectivedate-help" />
                     <span asp-validation-for="EffectiveDate" class="field-error"></span>
-                    <div id="effectivedate-help" class="form-text">After @current.Since.ToText(), and not later than today.</div>
+                    <div id="effectivedate-help" class="form-text">@T("After {0}, and not later than today.", current.Since.ToText())</div>
                 </div>
                 <div class="col-md-6">
                     <label asp-for="DepartmentId" class="form-label"></label>
                     <select asp-for="DepartmentId" class="form-select"
                             data-options-url="@Url.Action("AssignmentOptions", "Employees", new { exceptEmployeeId = id })"
                             data-current="@current.DepartmentId">
-                        <option value="">Choose a department</option>
+                        <option value="">@T("Choose a department")</option>
                         @foreach (var department in departments)
                         {
                             <option value="@department.Id">@department.Name</option>
@@ -70,7 +70,7 @@
                 <div class="col-md-6">
                     <label asp-for="PositionId" class="form-label"></label>
                     <select asp-for="PositionId" class="form-select">
-                        <option value="">Choose a position</option>
+                        <option value="">@T("Choose a position")</option>
                         @foreach (var option in assignment.Positions)
                         {
                             <option value="@option.Id">@option.Text</option>
@@ -79,16 +79,16 @@
                     <span asp-validation-for="PositionId" class="field-error"></span>
                 </div>
                 <div class="col-md-6">
-                    <label asp-for="ManagerEmployeeId" class="form-label"></label> <span class="optional">(optional)</span>
+                    <label asp-for="ManagerEmployeeId" class="form-label"></label> <span class="optional">@T("(optional)")</span>
                     <select asp-for="ManagerEmployeeId" class="form-select" aria-describedby="manageremployeeid-help">
-                        <option value="">No manager</option>
+                        <option value="">@T("No manager")</option>
                         @foreach (var option in assignment.Managers)
                         {
                             <option value="@option.Id">@option.Text</option>
                         }
                     </select>
                     <span asp-validation-for="ManagerEmployeeId" class="field-error"></span>
-                    <div id="manageremployeeid-help" class="form-text">Lists employees of the chosen department.</div>
+                    <div id="manageremployeeid-help" class="form-text">@T("Lists employees of the chosen department.")</div>
                 </div>
             </div>
         </div>
@@ -99,8 +99,8 @@
     </div>
 
     <div class="form-actions">
-        <button type="submit" class="btn btn-primary">Save change</button>
-        <a class="btn btn-outline-secondary" asp-controller="Employees" asp-action="Details" asp-route-id="@id">Cancel</a>
+        <button type="submit" class="btn btn-primary">@T("Save change")</button>
+        <a class="btn btn-outline-secondary" asp-controller="Employees" asp-action="Details" asp-route-id="@id">@T("Cancel")</a>
     </div>
 </form>
 

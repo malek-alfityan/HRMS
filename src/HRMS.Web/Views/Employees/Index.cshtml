@@ -3,18 +3,18 @@
 @model EmployeeListViewModel
 @inject HRMS.Application.Common.ICurrentUser CurrentUser
 @{
-    ViewData["Title"] = "Employees";
+    ViewData["Title"] = T("Employees");
     var query = Model.Query;
     var employees = Model.Employees;
 
     (EmployeeSort Sort, string Title)[] columns =
     [
-        (EmployeeSort.Number, "Number"),
-        (EmployeeSort.Name, "Name"),
-        (EmployeeSort.Department, "Department"),
-        (EmployeeSort.Position, "Position"),
-        (EmployeeSort.Status, "Status"),
-        (EmployeeSort.HireDate, "Hire date"),
+        (EmployeeSort.Number, T("Number")),
+        (EmployeeSort.Name, T("Name")),
+        (EmployeeSort.Department, T("Department")),
+        (EmployeeSort.Position, T("Position")),
+        (EmployeeSort.Status, T("Status")),
+        (EmployeeSort.HireDate, T("Hire date")),
     ];
 
     // Keeps the search and filters. Null leaves a default value out of the address.
@@ -31,38 +31,38 @@
 
 <div class="page-head">
     <div>
-        <h1>Employees</h1>
-        <p>@employees.TotalCount @(employees.TotalCount == 1 ? "employee" : "employees")@(Model.IsFiltered ? " found" : "")</p>
+        <h1>@T("Employees")</h1>
+        <p>@Count(employees.TotalCount, "{0} employee", "{0} employees") @(Model.IsFiltered ? T("found") : "")</p>
     </div>
     <div class="d-flex flex-wrap gap-2">
         @if (CurrentUser.HasPermission(Permissions.DeleteEmployees))
         {
-            <a class="btn btn-outline-secondary" asp-controller="EmployeeDeletion" asp-action="Deleted">Deleted employees</a>
+            <a class="btn btn-outline-secondary" asp-controller="EmployeeDeletion" asp-action="Deleted">@T("Deleted employees")</a>
         }
         @if (CurrentUser.HasPermission(Permissions.EditEmployees))
         {
-            <a class="btn btn-primary" asp-action="Create">Add employee</a>
+            <a class="btn btn-primary" asp-action="Create">@T("Add employee")</a>
         }
     </div>
 </div>
 
 <form class="filters" method="get" asp-action="Index" role="search">
     <input class="form-control" type="search" name="search" value="@query.Search" maxlength="100"
-           placeholder="Search by number, name or email" aria-label="Search by number, name or email" />
-    <select class="form-select" name="departmentId" aria-label="Department">
-        <option value="">All departments</option>
+           placeholder="@T("Search by number, name or email")" aria-label="@T("Search by number, name or email")" />
+    <select class="form-select" name="departmentId" aria-label="@T("Department")">
+        <option value="">@T("All departments")</option>
         @foreach (var department in Model.Departments)
         {
             <option value="@department.Id" selected="@(department.Id == query.DepartmentId)">@department.Name</option>
         }
     </select>
-    <select class="form-select" name="status" aria-label="Status">
+    <select class="form-select" name="status" aria-label="@T("Status")">
         @foreach (var status in Enum.GetValues<EmployeeStatusFilter>())
         {
             <option value="@status" selected="@(status == query.Status)">@(status switch
             {
-                EmployeeStatusFilter.Current => "Current employees",
-                EmployeeStatusFilter.All => "All statuses",
+                EmployeeStatusFilter.Current => T("Current employees"),
+                EmployeeStatusFilter.All => T("All statuses"),
                 _ => status.ToText(),
             })</option>
         }
@@ -75,16 +75,16 @@
     {
         <input type="hidden" name="descending" value="true" />
     }
-    <button type="submit" class="btn btn-outline-secondary">Search</button>
+    <button type="submit" class="btn btn-outline-secondary">@T("Search")</button>
     @if (Model.IsFiltered)
     {
-        <a class="btn btn-link" asp-action="Index">Clear</a>
+        <a class="btn btn-link" asp-action="Index">@T("Clear")</a>
     }
 </form>
 
 @if (employees.TotalCount == 0)
 {
-    <p class="empty">@(Model.IsFiltered ? "No employees match your search." : "There are no employees to show.")</p>
+    <p class="empty">@(Model.IsFiltered ? T("No employees match your search.") : T("There are no employees to show."))</p>
 }
 else
 {
@@ -110,7 +110,7 @@ else
                         <td>@employee.Department</td>
                         <td>@employee.Position</td>
                         <td><partial name="_EmployeeStatus" model="employee.Status" /></td>
-                        <td class="text-nowrap">@employee.HireDate.ToShortText()</td>
+                        <td class="text-nowrap">@employee.HireDate.ToText()</td>
                     </tr>
                 }
             </tbody>

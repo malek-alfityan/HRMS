@@ -1,11 +1,11 @@
 @model AccountCreateViewModel
 @{
-    ViewData["Title"] = "Create account";
+    ViewData["Title"] = T("Create account");
 }
 
-<a class="back-link" asp-action="Index">Back to user accounts</a>
+<a class="back-link" asp-action="Index">@T("Back to user accounts")</a>
 <div class="page-head">
-    <h1>Create account</h1>
+    <h1>@T("Create account")</h1>
 </div>
 
 <form class="form-page" asp-action="Create" method="post">
@@ -16,16 +16,16 @@
                 <div class="col-md-6">
                     <label asp-for="EmployeeId" class="form-label"></label>
                     <select asp-for="EmployeeId" class="form-select" aria-describedby="employee-help">
-                        <option value="">No linked employee</option>
+                        <option value="">@T("No linked employee")</option>
                         <partial name="_EmployeeOptions" model="Model.EmployeeId" />
                     </select>
                     <span asp-validation-for="EmployeeId" class="field-error"></span>
-                    <div id="employee-help" class="form-text">Lists employees who do not have an account yet.</div>
+                    <div id="employee-help" class="form-text">@T("Lists employees who do not have an account yet.")</div>
                 </div>
                 <div class="col-md-6">
                     <label asp-for="Role" class="form-label"></label>
                     <select asp-for="Role" class="form-select">
-                        <option value="">Choose a role</option>
+                        <option value="">@T("Choose a role")</option>
                         <partial name="_RoleOptions" model="Model.Role" />
                     </select>
                     <span asp-validation-for="Role" class="field-error"></span>
@@ -39,14 +39,14 @@
                     <label asp-for="TemporaryPassword" class="form-label"></label>
                     <input asp-for="TemporaryPassword" class="form-control" autocomplete="new-password" aria-describedby="password-help" />
                     <span asp-validation-for="TemporaryPassword" class="field-error"></span>
-                    <div id="password-help" class="form-text">At least 8 characters, with an uppercase letter, a lowercase letter, a number and a symbol. The user must choose a new password at the first sign-in.</div>
+                    <div id="password-help" class="form-text">@T("At least 8 characters, with an uppercase letter, a lowercase letter, a number and a symbol. The user must choose a new password at the first sign-in.")</div>
                 </div>
             </div>
         </div>
     </section>
     <div class="form-actions">
-        <button type="submit" class="btn btn-primary">Create account</button>
-        <a class="btn btn-outline-secondary" asp-action="Index">Cancel</a>
+        <button type="submit" class="btn btn-primary">@T("Create account")</button>
+        <a class="btn btn-outline-secondary" asp-action="Index">@T("Cancel")</a>
     </div>
 </form>
 

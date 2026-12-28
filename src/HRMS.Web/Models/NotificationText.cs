@@ -1,29 +1,31 @@
 using HRMS.Application.Notifications;
 using HRMS.Application.Notifications.Contracts;
 
+using static HRMS.Web.Localization.Texts;
+
 namespace HRMS.Web.Models;
 
-/// <summary>The words of each notification, in one place so the Arabic version can be added later.</summary>
+/// <summary>The words of each notification, in one place.</summary>
 public static class NotificationText
 {
     public static string For(NotificationItem item) => item.MessageKey switch
     {
         NotificationKeys.MissingCheckOut =>
-            $"{item.EmployeeName} did not check out on {item.FirstDay?.ToShortText()}.",
+            T("{0} did not check out on {1}.", item.EmployeeName, item.FirstDay?.ToText()),
         NotificationKeys.OwnMissingCheckOut =>
-            $"You did not check out on {item.FirstDay?.ToShortText()}. Please contact Human Resources to correct it.",
+            T("You did not check out on {0}. Please contact Human Resources to correct it.", item.FirstDay?.ToText()),
         NotificationKeys.ContractEnding =>
-            $"{item.EmployeeName}'s contract end date is {item.FirstDay?.ToShortText()}. Please renew the contract or end the service.",
+            T("{0}'s contract end date is {1}. Please renew the contract or end the service.", item.EmployeeName, item.FirstDay?.ToText()),
         NotificationKeys.LeaveWaiting =>
-            $"{item.EmployeeName} requested leave for {Period(item)}. It is waiting for your decision.",
-        NotificationKeys.OwnLeaveApproved => $"Your leave for {Period(item)} has been approved.",
-        NotificationKeys.OwnLeaveRejected => $"Your leave request for {Period(item)} has been rejected.",
+            T("{0} requested leave for {1}. It is waiting for your decision.", item.EmployeeName, Period(item)),
+        NotificationKeys.OwnLeaveApproved => T("Your leave for {0} has been approved.", Period(item)),
+        NotificationKeys.OwnLeaveRejected => T("Your leave request for {0} has been rejected.", Period(item)),
         NotificationKeys.OwnLeaveHolidayAdded =>
-            $"A public holiday was added during your leave for {Period(item)}. It does not count as leave.",
+            T("A public holiday was added during your leave for {0}. It does not count as leave.", Period(item)),
         NotificationKeys.OwnLeaveHolidayDeleted =>
-            $"A public holiday during your leave for {Period(item)} was removed. The day counts as leave again.",
+            T("A public holiday during your leave for {0} was removed. The day counts as leave again.", Period(item)),
         NotificationKeys.OwnLeaveSuspended =>
-            $"You were suspended during your leave for {Period(item)}. Those days do not count as leave.",
+            T("You were suspended during your leave for {0}. Those days do not count as leave.", Period(item)),
         _ => throw new InvalidOperationException($"There is no text for the notification '{item.MessageKey}'."),
     };
 

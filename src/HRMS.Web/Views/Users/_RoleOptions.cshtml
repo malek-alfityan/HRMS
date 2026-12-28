@@ -2,5 +2,5 @@
 @model string
 @foreach (var role in Roles.All)
 {
-    <option value="@role" selected="@(role == Model)">@Roles.DisplayName(role)</option>
+    <option value="@role" selected="@(role == Model)">@DisplayText.ToRoleText(role)</option>
 }

@@ -2,7 +2,7 @@
 @using HRMS.Application.Identity.Contracts
 @model AccountListViewModel
 @{
-    ViewData["Title"] = "User accounts";
+    ViewData["Title"] = T("User accounts");
     var query = Model.Query;
     var accounts = Model.Accounts;
 
@@ -18,35 +18,35 @@
 
 <div class="page-head">
     <div>
-        <h1>User accounts</h1>
-        <p>@accounts.TotalCount @(accounts.TotalCount == 1 ? "account" : "accounts")@(Model.IsFiltered ? " found" : "")</p>
+        <h1>@T("User accounts")</h1>
+        <p>@Count(accounts.TotalCount, "{0} account", "{0} accounts") @(Model.IsFiltered ? T("found") : "")</p>
     </div>
-    <a class="btn btn-primary" asp-action="Create">Create account</a>
+    <a class="btn btn-primary" asp-action="Create">@T("Create account")</a>
 </div>
 
 <form class="filters" method="get" asp-action="Index" role="search">
     <input class="form-control" type="search" name="search" value="@query.Search" maxlength="100"
-           placeholder="Search by email or employee" aria-label="Search by email or employee" />
-    <select class="form-select" name="role" aria-label="Role">
-        <option value="">All roles</option>
+           placeholder="@T("Search by email or employee")" aria-label="@T("Search by email or employee")" />
+    <select class="form-select" name="role" aria-label="@T("Role")">
+        <option value="">@T("All roles")</option>
         <partial name="_RoleOptions" model="@(query.Role ?? string.Empty)" />
     </select>
-    <select class="form-select" name="status" aria-label="Status">
+    <select class="form-select" name="status" aria-label="@T("Status")">
         @foreach (var status in Enum.GetValues<AccountStatusFilter>())
         {
-            <option value="@status" selected="@(status == query.Status)">@(status == AccountStatusFilter.All ? "All statuses" : status.ToText())</option>
+            <option value="@status" selected="@(status == query.Status)">@(status == AccountStatusFilter.All ? T("All statuses") : status.ToText())</option>
         }
     </select>
-    <button type="submit" class="btn btn-outline-secondary">Search</button>
+    <button type="submit" class="btn btn-outline-secondary">@T("Search")</button>
     @if (Model.IsFiltered)
     {
-        <a class="btn btn-link" asp-action="Index">Clear</a>
+        <a class="btn btn-link" asp-action="Index">@T("Clear")</a>
     }
 </form>
 
 @if (accounts.TotalCount == 0)
 {
-    <p class="empty">No accounts match your search.</p>
+    <p class="empty">@T("No accounts match your search.")</p>
 }
 else
 {
@@ -54,11 +54,11 @@ else
         <table class="table table-hover">
             <thead>
                 <tr>
-                    <th scope="col">Email</th>
-                    <th scope="col">Employee</th>
-                    <th scope="col">Role</th>
-                    <th scope="col">Status</th>
-                    <th scope="col">Last sign-in</th>
+                    <th scope="col">@T("Email")</th>
+                    <th scope="col">@T("Employee")</th>
+                    <th scope="col">@T("Role")</th>
+                    <th scope="col">@T("Status")</th>
+                    <th scope="col">@T("Last sign-in")</th>
                 </tr>
             </thead>
             <tbody>
@@ -66,10 +66,10 @@ else
                 {
                     <tr>
                         <td><a asp-action="Manage" asp-route-id="@account.Id">@account.Email</a></td>
-                        <td>@(account.EmployeeName ?? "Not linked")</td>
-                        <td>@(account.Role is null ? "No role" : Roles.DisplayName(account.Role))</td>
+                        <td>@(account.EmployeeName ?? T("Not linked"))</td>
+                        <td>@(account.Role is null ? T("No role") : DisplayText.ToRoleText(account.Role))</td>
                         <td><partial name="_AccountStatus" model="account.IsDisabled" /></td>
-                        <td class="text-nowrap">@(account.LastSignIn?.ToText() ?? "Never")</td>
+                        <td class="text-nowrap">@(account.LastSignIn?.ToText() ?? T("Never"))</td>
                     </tr>
                 }
             </tbody>

@@ -93,7 +93,7 @@ public partial class EmployeeStoryTests(TestDatabase database) : WebTest(checkSe
         await SignInAsync(employee, email, SecondTemporary);
         await ChoosePasswordAsync(employee, SecondTemporary, Password);
         profile = await employee.GetStringAsync("/MyProfile");
-        Assert.Contains("2 November 2025", profile);
+        Assert.Contains("02/11/2025", profile);
         Assert.DoesNotContain("Story sales", profile); // The first service stays on the first record.
 
         await using var db = database.CreateContext();

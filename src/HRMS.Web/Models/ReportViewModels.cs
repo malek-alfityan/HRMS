@@ -3,6 +3,8 @@ using HRMS.Application.LeaveManagement;
 using HRMS.Application.Organization;
 using HRMS.Application.Reporting;
 
+using static HRMS.Web.Localization.Texts;
+
 namespace HRMS.Web.Models;
 
 public sealed record DirectoryViewModel(
@@ -35,7 +37,7 @@ public sealed record LeaveSummaryViewModel(
 {
     public LeaveSummaryRow Total { get; } = new(
         0,
-        Group == LeaveReportGroup.Department ? "All departments" : "All leave types",
+        Group == LeaveReportGroup.Department ? T("All departments") : T("All leave types"),
         Rows.Sum(row => row.Approved),
         Rows.Sum(row => row.Rejected),
         Rows.Sum(row => row.Pending),

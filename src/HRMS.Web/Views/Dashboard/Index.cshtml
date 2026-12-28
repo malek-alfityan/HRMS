@@ -2,7 +2,7 @@
 @using HRMS.Domain.Employees
 @model DashboardViewModel
 @{
-    ViewData["Title"] = "Dashboard";
+    ViewData["Title"] = T("Dashboard");
     var headcount = Model.Headcount;
     var leave = Model.PendingLeave;
     var attendance = Model.Attendance;
@@ -14,54 +14,54 @@
 <div class="compact">
     <div class="page-head">
         <div>
-            <h1>Dashboard</h1>
-            <p>@(Model.SeesEveryone ? "All employees" : "Employees who report to you")</p>
+            <h1>@T("Dashboard")</h1>
+            <p>@(Model.SeesEveryone ? T("All employees") : T("Employees who report to you"))</p>
         </div>
     </div>
 
     <section aria-labelledby="today">
-        <h2 id="today" class="section-title">Today</h2>
+        <h2 id="today" class="section-title">@T("Today")</h2>
         <div class="row g-4">
             <div class="col-6 col-lg-3">
                 <div class="card h-100">
                     <div class="card-body">
-                        <h3>Active employees</h3>
+                        <h3>@T("Active employees")</h3>
                         <strong class="big-number">@headcount.Active</strong>
-                        <p class="mb-0">@headcount.ByStatus[EmploymentStatus.Active] active, @headcount.ByStatus[EmploymentStatus.Probation] probation</p>
+                        <p class="mb-0">@T("{0} active, {1} probation", headcount.ByStatus[EmploymentStatus.Active], headcount.ByStatus[EmploymentStatus.Probation])</p>
                     </div>
                 </div>
             </div>
             <div class="col-6 col-lg-3">
                 <div class="card h-100">
                     <div class="card-body">
-                        <h3>On leave today</h3>
+                        <h3>@T("On leave today")</h3>
                         <strong class="big-number">@headcount.OnLeave</strong>
-                        <p class="mb-0">Part of the active</p>
+                        <p class="mb-0">@T("Part of the active")</p>
                     </div>
                 </div>
             </div>
             <div class="col-6 col-lg-3">
                 <div class="card h-100">
                     <div class="card-body">
-                        <h3>Suspended</h3>
+                        <h3>@T("Suspended")</h3>
                         <strong class="big-number">@headcount.ByStatus[EmploymentStatus.Suspended]</strong>
-                        <p class="mb-0">Not in the active</p>
+                        <p class="mb-0">@T("Not in the active")</p>
                     </div>
                 </div>
             </div>
             <div class="col-6 col-lg-3">
                 <div class="card h-100">
                     <div class="card-body">
-                        <h3>Pending leave</h3>
+                        <h3>@T("Pending leave")</h3>
                         <strong class="big-number">@leave.Total</strong>
-                        <p class="mb-0">@leave.ForManager manager, @leave.ForHr HR</p>
+                        <p class="mb-0">@T("{0} manager, {1} HR", leave.ForManager, leave.ForHr)</p>
                     </div>
                 </div>
             </div>
             <div class="col-lg-6">
                 <div class="card h-100">
                     <div class="card-body">
-                        <h3>Employees by status</h3>
+                        <h3>@T("Employees by status")</h3>
                         <partial name="_Bars" model="headcount.ByStatus.Select(row => new Bar(row.Key.ToText(), row.Value)).ToList()" />
                     </div>
                 </div>
@@ -69,10 +69,10 @@
             <div class="col-lg-6">
                 <div class="card h-100">
                     <div class="card-body">
-                        <h3>Active employees by department</h3>
+                        <h3>@T("Active employees by department")</h3>
                         @if (headcount.ActiveByDepartment.Count == 0)
                         {
-                            <p class="mb-0">There are no active employees.</p>
+                            <p class="mb-0">@T("There are no active employees.")</p>
                         }
                         else
                         {
@@ -85,46 +85,46 @@
     </section>
 
     <section class="period" aria-labelledby="period">
-        <h2 id="period" class="section-title">In a period</h2>
+        <h2 id="period" class="section-title">@T("In a period")</h2>
         <form class="filters" method="get" asp-action="Index">
-            <input class="form-control" type="date" name="from" value="@period.From.ToString("yyyy-MM-dd")" aria-label="From" />
-            <input class="form-control" type="date" name="to" value="@period.To.ToString("yyyy-MM-dd")" aria-label="To" />
-            <button type="submit" class="btn btn-outline-secondary">Show</button>
+            <input class="form-control" type="date" name="from" value="@period.From.ToString("yyyy-MM-dd")" aria-label="@T("From")" />
+            <input class="form-control" type="date" name="to" value="@period.To.ToString("yyyy-MM-dd")" aria-label="@T("To")" />
+            <button type="submit" class="btn btn-outline-secondary">@T("Show")</button>
         </form>
         <div class="row g-4">
             <div class="col-lg-3">
                 <div class="card h-100">
                     <div class="card-body new-hires">
-                        <h3>New hires</h3>
-                        <strong class="big-number"><a asp-controller="Reports" asp-action="NewHires" asp-route-from="@period.From.ToString("yyyy-MM-dd")" asp-route-to="@period.To.ToString("yyyy-MM-dd")" aria-label="@Model.NewHires new hires, open the report">@Model.NewHires</a></strong>
-                        <p class="mb-0">Hired @(period.From == period.To ? "on" : "from") @DisplayText.ToPeriodText(period.From, period.To)</p>
+                        <h3>@T("New hires")</h3>
+                        <strong class="big-number"><a asp-controller="Reports" asp-action="NewHires" asp-route-from="@period.From.ToString("yyyy-MM-dd")" asp-route-to="@period.To.ToString("yyyy-MM-dd")" aria-label="@T("{0} new hires, open the report", Model.NewHires)">@Model.NewHires</a></strong>
+                        <p class="mb-0">@T(period.From == period.To ? "Hired on {0}" : "Hired from {0}", DisplayText.ToPeriodText(period.From, period.To))</p>
                     </div>
                 </div>
             </div>
             <div class="col-lg-9">
                 <div class="card h-100">
                     <div class="card-body">
-                        <h3>Attendance</h3>
+                        <h3>@T("Attendance")</h3>
                         <ul class="counts">
-                            <li><strong>@Number(attendance.DaysPresent)</strong> Days present</li>
-                            <li><strong>@Number(attendance.DaysLate)</strong> Days late</li>
-                            <li><strong>@Number(attendance.DaysAbsent)</strong> Days absent</li>
-                            <li><strong>@Number(attendance.DaysOnLeave)</strong> Days on leave</li>
-                            <li><strong>@Number(attendance.DaysSuspended)</strong> Days suspended</li>
+                            <li><strong>@Number(attendance.DaysPresent)</strong> @T("Days present")</li>
+                            <li><strong>@Number(attendance.DaysLate)</strong> @T("Days late")</li>
+                            <li><strong>@Number(attendance.DaysAbsent)</strong> @T("Days absent")</li>
+                            <li><strong>@Number(attendance.DaysOnLeave)</strong> @T("Days on leave")</li>
+                            <li><strong>@Number(attendance.DaysSuspended)</strong> @T("Days suspended")</li>
                             @if (period.IsOneDay)
                             {
-                                <li><strong>@Number(attendance.Worked.TotalHours)</strong> Hours worked</li>
+                                <li><strong>@Number(attendance.Worked.TotalHours)</strong> @T("Hours worked")</li>
                             }
                             else
                             {
-                                <li><strong>@Number(attendance.Missing.TotalHours)</strong> Hours missing</li>
+                                <li><strong>@Number(attendance.Missing.TotalHours)</strong> @T("Hours missing")</li>
                             }
                         </ul>
                         @if (attendance.MissingCheckOuts > 0)
                         {
-                            <p class="mt-3 mb-0">@(attendance.MissingCheckOuts == 1 ? "1 record without a check-out is" : $"{attendance.MissingCheckOuts} records without a check-out are") not in the hours.</p>
+                            <p class="mt-3 mb-0">@Count(attendance.MissingCheckOuts, "{0} record without a check-out is not in the hours.", "{0} records without a check-out are not in the hours.")</p>
                         }
-                        <p class="mt-3 mb-0"><a asp-controller="Reports" asp-action="Attendance" asp-route-from="@period.From.ToString("yyyy-MM-dd")" asp-route-to="@period.To.ToString("yyyy-MM-dd")">See each employee</a></p>
+                        <p class="mt-3 mb-0"><a asp-controller="Reports" asp-action="Attendance" asp-route-from="@period.From.ToString("yyyy-MM-dd")" asp-route-to="@period.To.ToString("yyyy-MM-dd")">@T("See each employee")</a></p>
                     </div>
                 </div>
             </div>
@@ -136,10 +136,10 @@
         <section class="period" aria-labelledby="activity">
             <div class="card">
                 <div class="card-body">
-                    <h3 id="activity">Recent HR activity</h3>
+                    <h3 id="activity">@T("Recent HR activity")</h3>
                     @if (activity.Count == 0)
                     {
-                        <p>There is no activity yet.</p>
+                        <p>@T("There is no activity yet.")</p>
                     }
                     else
                     {
@@ -153,7 +153,7 @@
                             }
                         </ul>
                     }
-                    <p class="mt-3 mb-0"><a asp-controller="AuditLog" asp-action="Index">See the audit log</a></p>
+                    <p class="mt-3 mb-0"><a asp-controller="AuditLog" asp-action="Index">@T("See the audit log")</a></p>
                 </div>
             </div>
         </section>

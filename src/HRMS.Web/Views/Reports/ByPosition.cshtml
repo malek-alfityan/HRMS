@@ -1,27 +1,27 @@
 @model ByPositionViewModel
 @{
-    ViewData["Title"] = "By department and position";
+    ViewData["Title"] = T("By department and position");
     var total = Model.Positions.Sum(p => p.Total);
 }
 
 <div class="compact">
-    <a class="back-link" asp-action="Index">All reports</a>
+    <a class="back-link" asp-action="Index">@T("All reports")</a>
     <div class="page-head with-export">
         <div>
-            <h1>By department and position</h1>
-            <p>@total active @(total == 1 ? "employee" : "employees")</p>
+            <h1>@T("By department and position")</h1>
+            <p>@Count(total, "{0} active employee", "{0} active employees")</p>
         </div>
         <partial name="_ExportLink" />
     </div>
 
     <form class="filters" method="get" asp-action="ByPosition">
         <partial name="_DepartmentFilter" model="Model.Departments" view-data="@(new ViewDataDictionary(ViewData) { ["DepartmentId"] = Model.DepartmentId })" />
-        <button type="submit" class="btn btn-outline-secondary">Show</button>
+        <button type="submit" class="btn btn-outline-secondary">@T("Show")</button>
     </form>
 
     @if (Model.Positions.Count == 0)
     {
-        <p class="empty">There are no active employees.</p>
+        <p class="empty">@T("There are no active employees.")</p>
     }
     else
     {
@@ -29,10 +29,10 @@
             <table class="table report-groups">
                 <thead>
                     <tr>
-                        <th scope="col">Department and position</th>
-                        <th scope="col">Active</th>
-                        <th scope="col">Probation</th>
-                        <th scope="col">Total</th>
+                        <th scope="col">@T("Department and position")</th>
+                        <th scope="col">@T("Active")</th>
+                        <th scope="col">@T("Probation")</th>
+                        <th scope="col">@T("Total")</th>
                     </tr>
                 </thead>
                 @foreach (var department in Model.Positions.GroupBy(p => p.DepartmentId))
@@ -59,7 +59,7 @@
                 {
                     <tfoot>
                         <tr>
-                            <th scope="row">All departments</th>
+                            <th scope="row">@T("All departments")</th>
                             <td>@Model.Positions.Sum(p => p.Active)</td>
                             <td>@Model.Positions.Sum(p => p.Probation)</td>
                             <td>@total</td>

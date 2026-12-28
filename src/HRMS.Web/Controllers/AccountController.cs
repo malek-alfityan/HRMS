@@ -1,6 +1,7 @@
 using HRMS.Application.Common;
 using HRMS.Application.Identity;
 using HRMS.Application.Identity.Contracts;
+using HRMS.Web.Localization;
 using HRMS.Web.Models;
 using HRMS.Web.Security;
 
@@ -33,7 +34,7 @@ public class AccountController(IAccountService accountService) : Controller
 
         if (!await accountService.SignInAsync(model.Email, model.Password))
         {
-            ModelState.AddModelError(string.Empty, UserMessages.SignInFailed);
+            ModelState.AddModelError(string.Empty, Texts.T(UserMessages.SignInFailed));
             return View(model);
         }
 
@@ -71,7 +72,7 @@ public class AccountController(IAccountService accountService) : Controller
 
             foreach (var problem in problems)
             {
-                ModelState.AddModelError(string.Empty, problem);
+                ModelState.AddModelError(string.Empty, Texts.Translate(problem));
             }
         }
 

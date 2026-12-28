@@ -109,7 +109,8 @@ Pages ask for a permission, never a role. The matrix and the reasons are in
 
 ## Error handling
 
-- Messages are in English for now; the Arabic version comes with the localization phase.
+- The pages are in English and Arabic. A new text is written as `T("...")` and gets its Arabic in
+  `src/HRMS.Web/Localization/Texts.ar.resx`; a test fails when it is missing. See `docs/decisions/0006-languages.md`.
 - Business rule errors, "changed by another user" and duplicate values appear inside the form
   (`AppController.TryRunAsync`), so the user keeps what they typed.
 - Anything else shows one general error page with a reference number. The technical details are only in

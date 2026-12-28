@@ -1,7 +1,7 @@
 @using HRMS.Application.Attendance
 @model AttendanceListViewModel
 @{
-    ViewData["Title"] = "Attendance";
+    ViewData["Title"] = T("Attendance");
     var query = Model.Query;
     var records = Model.Records;
 
@@ -19,12 +19,12 @@
 
 <div class="page-head">
     <div>
-        <h1>Attendance</h1>
-        <p>@query.From?.ToShortText() to @query.To?.ToShortText()</p>
+        <h1>@T("Attendance")</h1>
+        <p>@T("{0} to {1}", query.From?.ToText(), query.To?.ToText())</p>
     </div>
     @if (Model.CanAdd)
     {
-        <a class="btn btn-primary" asp-action="Create">Add record</a>
+        <a class="btn btn-primary" asp-action="Create">@T("Add record")</a>
     }
 </div>
 
@@ -32,38 +32,38 @@
     @if (Model.SeesOthers)
     {
         <input class="form-control" type="search" name="search" value="@query.Search" maxlength="100"
-               placeholder="Search by number or name" aria-label="Search by number or name" />
-        <select class="form-select" name="departmentId" aria-label="Department">
-            <option value="">All departments</option>
+               placeholder="@T("Search by number or name")" aria-label="@T("Search by number or name")" />
+        <select class="form-select" name="departmentId" aria-label="@T("Department")">
+            <option value="">@T("All departments")</option>
             @foreach (var department in Model.Departments)
             {
                 <option value="@department.Id" selected="@(department.Id == query.DepartmentId)">@department.Name</option>
             }
         </select>
     }
-    <input class="form-control" type="date" name="from" value="@query.From?.ToString("yyyy-MM-dd")" aria-label="From" />
-    <input class="form-control" type="date" name="to" value="@query.To?.ToString("yyyy-MM-dd")" aria-label="To" />
-    <select class="form-select" name="show" aria-label="Show">
+    <input class="form-control" type="date" name="from" value="@query.From?.ToString("yyyy-MM-dd")" aria-label="@T("From")" />
+    <input class="form-control" type="date" name="to" value="@query.To?.ToString("yyyy-MM-dd")" aria-label="@T("To")" />
+    <select class="form-select" name="show" aria-label="@T("Show")">
         @foreach (var filter in Enum.GetValues<AttendanceFilter>())
         {
             <option value="@filter" selected="@(filter == query.Show)">@(filter switch
             {
-                AttendanceFilter.All => "All records",
-                AttendanceFilter.MissingCheckOut => "Missing check-out",
+                AttendanceFilter.All => T("All records"),
+                AttendanceFilter.MissingCheckOut => T("Missing check-out"),
                 _ => filter.ToText(),
             })</option>
         }
     </select>
-    <button type="submit" class="btn btn-outline-secondary">Search</button>
+    <button type="submit" class="btn btn-outline-secondary">@T("Search")</button>
     @if (Model.IsFiltered)
     {
-        <a class="btn btn-link" asp-action="Index">Clear</a>
+        <a class="btn btn-link" asp-action="Index">@T("Clear")</a>
     }
 </form>
 
 @if (records.TotalCount == 0)
 {
-    <p class="empty">There are no attendance records for this search.</p>
+    <p class="empty">@T("There are no attendance records for this search.")</p>
 }
 else
 {
@@ -71,30 +71,30 @@ else
         <table class="table table-hover">
             <thead>
                 <tr>
-                    <th scope="col">Date</th>
+                    <th scope="col">@T("Date")</th>
                     @if (Model.SeesOthers)
                     {
-                        <th scope="col">Employee</th>
-                        <th scope="col">Department</th>
+                        <th scope="col">@T("Employee")</th>
+                        <th scope="col">@T("Department")</th>
                     }
-                    <th scope="col">Check-in</th>
-                    <th scope="col">Check-out</th>
-                    <th scope="col">Duration</th>
-                    <th scope="col">Status</th>
+                    <th scope="col">@T("Check-in")</th>
+                    <th scope="col">@T("Check-out")</th>
+                    <th scope="col">@T("Duration")</th>
+                    <th scope="col">@T("Status")</th>
                 </tr>
             </thead>
             <tbody>
                 @foreach (var record in records.Items)
                 {
                     <tr>
-                        <td><a asp-action="Details" asp-route-id="@record.Id" aria-label="@record.EmployeeName, @record.WorkDate.ToText(), @record.CheckIn.ToTimeText()">@record.WorkDate.ToShortText()</a></td>
+                        <td><a asp-action="Details" asp-route-id="@record.Id" aria-label="@record.EmployeeName, @record.WorkDate.ToText(), @record.CheckIn.ToTimeText()">@record.WorkDate.ToText()</a></td>
                         @if (Model.SeesOthers)
                         {
                             <td>@record.EmployeeName</td>
                             <td>@record.Department</td>
                         }
                         <td>@record.CheckIn.ToTimeText()</td>
-                        <td>@(record.CheckOut?.ToTimeText() ?? "None")</td>
+                        <td>@(record.CheckOut?.ToTimeText() ?? T("None"))</td>
                         <td class="text-nowrap">@(record.CheckOut is null ? "" : record.Duration.ToText())</td>
                         <td class="text-nowrap"><partial name="_Status" model="record" /></td>
                     </tr>

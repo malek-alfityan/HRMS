@@ -8,6 +8,8 @@ using HRMS.Web.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
+using static HRMS.Web.Localization.Texts;
+
 namespace HRMS.Web.Controllers;
 
 /// <summary>The reports (FR-07). Whose data they show is decided by ReportScope, the same as for the dashboard.</summary>
@@ -39,15 +41,15 @@ public class ReportsController(
             var employees = await reports.ListDirectoryAsync(query, EveryRow, cancellationToken);
             return await CsvAsync("Employee directory", FileDate(clock.Today), employees.Items,
             [
-                new("Number", row => row.EmployeeNumber),
-                new("Name", row => row.Name),
-                new("Department", row => row.Department),
-                new("Position", row => row.Position),
-                new("Manager", row => row.Manager),
-                new("Work email", row => row.WorkEmail),
-                new("Type", row => row.Type.ToText()),
-                new("Status", row => row.Status.ToText()),
-                new("On leave today", row => row.IsOnLeave ? "Yes" : "No"),
+                new(T("Number"), row => row.EmployeeNumber),
+                new(T("Name"), row => row.Name),
+                new(T("Department"), row => row.Department),
+                new(T("Position"), row => row.Position),
+                new(T("Manager"), row => row.Manager),
+                new(T("Work email"), row => row.WorkEmail),
+                new(T("Type"), row => row.Type.ToText()),
+                new(T("Status"), row => row.Status.ToText()),
+                new(T("On leave today"), row => row.IsOnLeave ? T("Yes") : T("No")),
             ], cancellationToken);
         }
 
@@ -67,11 +69,11 @@ public class ReportsController(
         {
             return await CsvAsync("By department and position", FileDate(clock.Today), headcounts,
             [
-                new("Department", row => row.Department),
-                new("Position", row => row.Position),
-                new("Active", row => row.Active),
-                new("Probation", row => row.Probation),
-                new("Total", row => row.Total),
+                new(T("Department"), row => row.Department),
+                new(T("Position"), row => row.Position),
+                new(T("Active"), row => row.Active),
+                new(T("Probation"), row => row.Probation),
+                new(T("Total"), row => row.Total),
             ], cancellationToken);
         }
 
@@ -105,12 +107,12 @@ public class ReportsController(
             var employees = await reports.ListNewHiresAsync(query, EveryRow, cancellationToken);
             return await CsvAsync("New hires", FileDates(period), employees.Items,
             [
-                new("Number", row => row.EmployeeNumber),
-                new("Name", row => row.Name),
-                new("Department", row => row.Department),
-                new("Position", row => row.Position),
-                new("Hire date", row => row.HireDate),
-                new("Status now", row => row.Status.ToText()),
+                new(T("Number"), row => row.EmployeeNumber),
+                new(T("Name"), row => row.Name),
+                new(T("Department"), row => row.Department),
+                new(T("Position"), row => row.Position),
+                new(T("Hire date"), row => row.HireDate),
+                new(T("Status now"), row => row.Status.ToText()),
             ], cancellationToken);
         }
 
@@ -146,18 +148,18 @@ public class ReportsController(
             var report = await attendance.CreateAsync(query, EveryRow, cancellationToken);
             return await CsvAsync("Attendance summary", FileDates(query.Period), report.Employees.Items,
             [
-                new("Number", row => row.EmployeeNumber),
-                new("Name", row => row.Name),
-                new("Department", row => row.Department),
-                new("Present", row => row.Totals.DaysPresent),
-                new("Late", row => row.Totals.DaysLate),
-                new("Absent", row => row.Totals.DaysAbsent),
-                new("On leave", row => row.Totals.DaysOnLeave),
-                new("Suspended", row => row.Totals.DaysSuspended),
-                new("No check-out", row => row.Totals.MissingCheckOuts),
+                new(T("Number"), row => row.EmployeeNumber),
+                new(T("Name"), row => row.Name),
+                new(T("Department"), row => row.Department),
+                new(T("Present"), row => row.Totals.DaysPresent),
+                new(T("Late"), row => row.Totals.DaysLate),
+                new(T("Absent"), row => row.Totals.DaysAbsent),
+                new(T("On leave"), row => row.Totals.DaysOnLeave),
+                new(T("Suspended"), row => row.Totals.DaysSuspended),
+                new(T("No check-out"), row => row.Totals.MissingCheckOuts),
                 isOneDay
-                    ? new("Hours worked", row => Hours(row.Totals.Worked))
-                    : new("Hours missing", row => row.IsPartTime ? null : Hours(row.Totals.Missing)),
+                    ? new(T("Hours worked"), row => Hours(row.Totals.Worked))
+                    : new(T("Hours missing"), row => row.IsPartTime ? null : Hours(row.Totals.Missing)),
             ], cancellationToken);
         }
 

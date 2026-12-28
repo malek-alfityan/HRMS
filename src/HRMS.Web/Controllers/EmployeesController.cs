@@ -2,6 +2,7 @@ using HRMS.Application.Common;
 using HRMS.Application.Employees;
 using HRMS.Application.Identity.Contracts;
 using HRMS.Application.Organization;
+using HRMS.Web.Localization;
 using HRMS.Web.Models;
 using HRMS.Web.Security;
 using HRMS.Web.Services;
@@ -138,7 +139,7 @@ public class EmployeesController(
     {
         if (model.Photo is not null && ModelState[nameof(model.Photo)] is not { Errors.Count: > 0 })
         {
-            ModelState.AddModelError(nameof(model.Photo), "Please choose the photo again.");
+            ModelState.AddModelError(nameof(model.Photo), Texts.T("Please choose the photo again."));
         }
     }
 

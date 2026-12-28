@@ -1,4 +1,5 @@
 using HRMS.Application.Common;
+using HRMS.Web.Localization;
 using HRMS.Web.Models;
 using HRMS.Web.Security;
 
@@ -70,6 +71,9 @@ public class ErrorController(IExceptionTranslator exceptionTranslator, ILogger<E
     private IActionResult ErrorAnswer(
         int statusCode, string title, string message, string? referenceNumber = null, string? field = null)
     {
+        title = Texts.T(title);
+        message = Texts.Translate(message);
+
         if (IsApiRequest())
         {
             var extensions = new Dictionary<string, object?>();

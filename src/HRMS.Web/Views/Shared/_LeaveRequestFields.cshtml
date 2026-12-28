@@ -24,7 +24,7 @@
     <div id="balance-text" class="form-text" data-year="@thisYear">@chosen?.ToBalanceText(Model.StartDate?.Year ?? thisYear)</div>
 </div>
 <div class="col-md-6">
-    <label asp-for="Reason" class="form-label"></label> <span class="optional">(optional)</span>
+    <label asp-for="Reason" class="form-label"></label> <span class="optional">@T("(optional)")</span>
     <input asp-for="Reason" class="form-control" dir="auto" autocomplete="off" />
     <span asp-validation-for="Reason" class="field-error"></span>
 </div>

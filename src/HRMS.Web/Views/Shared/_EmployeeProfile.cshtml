@@ -15,7 +15,7 @@
     </div>
     @if (ViewData["IsOwnProfile"] is true)
     {
-        <a class="btn btn-outline-secondary ms-sm-auto" asp-controller="Account" asp-action="ChangePassword">Change password</a>
+        <a class="btn btn-outline-secondary ms-sm-auto" asp-controller="Account" asp-action="ChangePassword">@T("Change password")</a>
     }
 </div>
 
@@ -23,46 +23,46 @@
     <div class="col-xl-7">
         <section class="card">
             <div class="card-body">
-                <h2>Employment</h2>
+                <h2>@T("Employment")</h2>
                 <dl class="details">
-                    <dt>Department</dt>
+                    <dt>@T("Department")</dt>
                     <dd>@Model.Department</dd>
-                    <dt>Position</dt>
+                    <dt>@T("Position")</dt>
                     <dd>@Model.Position</dd>
-                    <dt>Direct manager</dt>
-                    <dd>@(Model.Manager ?? "Not assigned")</dd>
-                    <dt>Employment type</dt>
+                    <dt>@T("Direct manager")</dt>
+                    <dd>@(Model.Manager ?? T("Not assigned"))</dd>
+                    <dt>@T("Employment type")</dt>
                     <dd>@Model.EmploymentType.ToText()</dd>
-                    <dt>Hire date</dt>
+                    <dt>@T("Hire date")</dt>
                     <dd>@Model.HireDate.ToText()</dd>
                     @if (Model.ContractEndDate is { } contractEndDate)
                     {
-                        <dt>Contract end date</dt>
+                        <dt>@T("Contract end date")</dt>
                         <dd>@contractEndDate.ToText()</dd>
                     }
                     @if (Model.SuspensionReason is not null)
                     {
-                        <dt>Suspension reason</dt>
+                        <dt>@T("Suspension reason")</dt>
                         <dd>@Model.SuspensionReason</dd>
                     }
                     @if (Model.SuspendedUntil is { } suspendedUntil)
                     {
-                        <dt>Last day of suspension</dt>
+                        <dt>@T("Last day of suspension")</dt>
                         <dd>@suspendedUntil.ToText()</dd>
                     }
                     @if (Model.EndDate is { } endDate)
                     {
-                        <dt>Last working day</dt>
+                        <dt>@T("Last working day")</dt>
                         <dd>@endDate.ToText()</dd>
                     }
                     @if (Model.TerminationReason is { } terminationReason)
                     {
-                        <dt>Reason for leaving</dt>
+                        <dt>@T("Reason for leaving")</dt>
                         <dd>@terminationReason.ToText()</dd>
                     }
                     @if (Model.TerminationNote is not null)
                     {
-                        <dt>Note</dt>
+                        <dt>@T("Note")</dt>
                         <dd>@Model.TerminationNote</dd>
                     }
                 </dl>
@@ -72,19 +72,19 @@
     <div class="col-xl-5">
         <section class="card">
             <div class="card-body">
-                <h2>Contact</h2>
+                <h2>@T("Contact")</h2>
                 <dl class="details">
                     @if (Model.FirstNameAr is not null || Model.LastNameAr is not null)
                     {
-                        <dt>Arabic name</dt>
+                        <dt>@T("Arabic name")</dt>
                         <dd><bdi lang="ar">@Model.FirstNameAr @Model.LastNameAr</bdi></dd>
                     }
-                    <dt>Work email</dt>
+                    <dt>@T("Work email")</dt>
                     <dd>@Model.WorkEmail</dd>
-                    <dt>Phone</dt>
-                    <dd>@(Model.Phone ?? "Not provided")</dd>
-                    <dt>Work location</dt>
-                    <dd>@(Model.WorkLocation ?? "Not provided")</dd>
+                    <dt>@T("Phone")</dt>
+                    <dd>@if (Model.Phone is null) { @T("Not provided") } else { <bdi dir="ltr">@Model.Phone</bdi> }</dd>
+                    <dt>@T("Work location")</dt>
+                    <dd>@(Model.WorkLocation ?? T("Not provided"))</dd>
                 </dl>
             </div>
         </section>
@@ -92,10 +92,10 @@
         {
             <section class="card mt-4">
                 <div class="card-body">
-                    <h2>Leave balances @leave.Year</h2>
+                    <h2>@T("Leave balances {0}", leave.Year)</h2>
                     @if (leave.Balances.Count == 0)
                     {
-                        <p class="text-secondary mb-0">Your leave balances for this year are not available yet.</p>
+                        <p class="text-secondary mb-0">@T("Your leave balances for this year are not available yet.")</p>
                     }
                     else
                     {
@@ -104,10 +104,10 @@
                             {
                                 <dt>@balance.LeaveType</dt>
                                 <dd>
-                                    <strong>@balance.RemainingDays.ToDaysText()</strong> of @((balance.EntitledDays + balance.CarriedOverDays).ToDaysText()) days left
+                                    <strong>@balance.RemainingDays.ToDaysText()</strong> @T("of {0} days left", (balance.EntitledDays + balance.CarriedOverDays).ToDaysText())
                                     @if (balance.CarriedOverDays > 0)
                                     {
-                                        <div class="form-text mt-0">Includes @balance.CarriedOverDays.ToDaysText() carried over from @(leave.Year - 1)</div>
+                                        <div class="form-text mt-0">@T("Includes {0} carried over from {1}", balance.CarriedOverDays.ToDaysText(), leave.Year - 1)</div>
                                     }
                                 </dd>
                             }
@@ -122,17 +122,17 @@
         }
     </div>
     <div class="col-12">
-        <h2>Employment history</h2>
+        <h2>@T("Employment history")</h2>
         <div class="table-box">
             <table class="table">
                 <thead>
                     <tr>
-                        <th scope="col">Change</th>
-                        <th scope="col">Department</th>
-                        <th scope="col">Position</th>
-                        <th scope="col">Direct manager</th>
-                        <th scope="col">From</th>
-                        <th scope="col">To</th>
+                        <th scope="col">@T("Change")</th>
+                        <th scope="col">@T("Department")</th>
+                        <th scope="col">@T("Position")</th>
+                        <th scope="col">@T("Direct manager")</th>
+                        <th scope="col">@T("From")</th>
+                        <th scope="col">@T("To")</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -142,9 +142,9 @@
                             <td>@period.Change.ToText()</td>
                             <td>@period.Department</td>
                             <td>@period.Position</td>
-                            <td>@(period.Manager ?? "None")</td>
-                            <td class="text-nowrap">@period.From.ToShortText()</td>
-                            <td class="text-nowrap">@(period.To?.ToShortText() ?? "Current")</td>
+                            <td>@(period.Manager ?? T("None"))</td>
+                            <td class="text-nowrap">@period.From.ToText()</td>
+                            <td class="text-nowrap">@(period.To?.ToText() ?? T("Current"))</td>
                         </tr>
                     }
                 </tbody>

@@ -1,12 +1,12 @@
 @model HRMS.Application.Organization.DepartmentDetails
 @{
-    ViewData["Title"] = "Delete department";
+    ViewData["Title"] = T("Delete department");
 }
 
-<a class="back-link" asp-action="Edit" asp-route-id="@Model.Id">Back to department</a>
+<a class="back-link" asp-action="Edit" asp-route-id="@Model.Id">@T("Back to department")</a>
 <div class="page-head">
     <div>
-        <h1>Delete this department?</h1>
+        <h1>@T("Delete this department?")</h1>
         <p>@Model.NameEn, @Model.Code</p>
     </div>
 </div>
@@ -15,12 +15,12 @@
     <partial name="_FormErrors" />
     <div class="card">
         <div class="card-body">
-            <p>Delete a department only if it was added by mistake. It will be removed from all lists.</p>
-            <p class="mb-0">If the department is no longer used, make it inactive instead.</p>
+            <p>@T("Delete a department only if it was added by mistake. It will be removed from all lists.")</p>
+            <p class="mb-0">@T("If the department is no longer used, make it inactive instead.")</p>
         </div>
     </div>
     <div class="form-actions">
-        <button type="submit" class="btn btn-danger">Delete department</button>
-        <a class="btn btn-outline-secondary" asp-action="Edit" asp-route-id="@Model.Id">Cancel</a>
+        <button type="submit" class="btn btn-danger">@T("Delete department")</button>
+        <a class="btn btn-outline-secondary" asp-action="Edit" asp-route-id="@Model.Id">@T("Cancel")</a>
     </div>
 </form>

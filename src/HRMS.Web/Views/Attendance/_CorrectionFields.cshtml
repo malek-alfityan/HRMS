@@ -14,5 +14,5 @@
     <label asp-for="Reason" class="form-label"></label>
     <textarea asp-for="Reason" class="form-control" rows="3" aria-describedby="reason-help"></textarea>
     <span asp-validation-for="Reason" class="field-error"></span>
-    <div id="reason-help" class="form-text">The employee can see this reason. The old and new times are kept in the audit log.</div>
+    <div id="reason-help" class="form-text">@T("The employee can see this reason. The old and new times are kept in the audit log.")</div>
 </div>

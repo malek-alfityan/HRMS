@@ -1,15 +1,15 @@
 @model HolidayNameViewModel
 @{
-    ViewData["Title"] = "Edit public holiday";
+    ViewData["Title"] = T("Edit public holiday");
     var id = ViewContext.RouteData.Values["id"];
     var date = (DateOnly)ViewData["Date"]!;
 }
 
-<a class="back-link" asp-action="Index" asp-route-year="@date.Year">Back to public holidays</a>
+<a class="back-link" asp-action="Index" asp-route-year="@date.Year">@T("Back to public holidays")</a>
 <div class="page-head">
     <div>
-        <h1>Edit public holiday</h1>
-        <p>@date.DayOfWeek, @date.ToText(). If the date is wrong, delete this day and add the correct one.</p>
+        <h1>@T("Edit public holiday")</h1>
+        <p>@T("{0}. If the date is wrong, delete this day and add the correct one.", DisplayText.ToDayText(date))</p>
     </div>
 </div>
 
@@ -21,9 +21,9 @@
         </div>
     </div>
     <div class="form-actions">
-        <button type="submit" class="btn btn-primary">Save changes</button>
-        <a class="btn btn-outline-secondary" asp-action="Index" asp-route-year="@date.Year">Cancel</a>
-        <a class="btn btn-link text-danger ms-sm-auto" asp-action="Delete" asp-route-id="@id">Delete public holiday</a>
+        <button type="submit" class="btn btn-primary">@T("Save changes")</button>
+        <a class="btn btn-outline-secondary" asp-action="Index" asp-route-year="@date.Year">@T("Cancel")</a>
+        <a class="btn btn-link text-danger ms-sm-auto" asp-action="Delete" asp-route-id="@id">@T("Delete public holiday")</a>
     </div>
 </form>
 

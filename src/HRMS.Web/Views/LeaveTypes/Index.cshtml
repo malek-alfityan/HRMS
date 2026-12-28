@@ -1,19 +1,19 @@
 @model IReadOnlyList<HRMS.Application.LeaveManagement.LeaveTypeListItem>
 @{
-    ViewData["Title"] = "Leave types";
+    ViewData["Title"] = T("Leave types");
 }
 
 <div class="page-head">
     <div>
-        <h1>Leave types</h1>
-        <p>@Model.Count @(Model.Count == 1 ? "type" : "types")</p>
+        <h1>@T("Leave types")</h1>
+        <p>@Count(Model.Count, "{0} type", "{0} types")</p>
     </div>
-    <a class="btn btn-primary" asp-action="Create">Add leave type</a>
+    <a class="btn btn-primary" asp-action="Create">@T("Add leave type")</a>
 </div>
 
 @if (Model.Count == 0)
 {
-    <p class="empty">No leave types have been added yet.</p>
+    <p class="empty">@T("No leave types have been added yet.")</p>
 }
 else
 {
@@ -21,12 +21,12 @@ else
         <table class="table table-hover">
             <thead>
                 <tr>
-                    <th scope="col">Name</th>
-                    <th scope="col">Paid</th>
-                    <th scope="col">Days per year</th>
-                    <th scope="col">Department limit</th>
-                    <th scope="col">Days in the past</th>
-                    <th scope="col">Status</th>
+                    <th scope="col">@T("Name")</th>
+                    <th scope="col">@T("Paid")</th>
+                    <th scope="col">@T("Days per year")</th>
+                    <th scope="col">@T("Department limit")</th>
+                    <th scope="col">@T("Days in the past")</th>
+                    <th scope="col">@T("Status")</th>
                 </tr>
             </thead>
             <tbody>
@@ -34,11 +34,11 @@ else
                 {
                     <tr>
                         <td><a asp-action="Edit" asp-route-id="@type.Id">@type.Name</a></td>
-                        <td>@(type.IsPaid ? "Paid" : "Unpaid")</td>
-                        <td>@(type.UsesBalance ? type.DaysPerYear.ToString() : "No balance")</td>
-                        <td>@(type.CountsTowardDepartmentLimit ? "Counted" : "Not counted")</td>
+                        <td>@(type.IsPaid ? T("Paid") : T("Unpaid"))</td>
+                        <td>@(type.UsesBalance ? type.DaysPerYear.ToString() : T("No balance"))</td>
+                        <td>@(type.CountsTowardDepartmentLimit ? T("Counted") : T("Not counted"))</td>
                         <td>@type.MaxPastDays</td>
-                        <td><span class="status @(type.IsActive ? "status-active" : "")">@(type.IsActive ? "Active" : "Inactive")</span></td>
+                        <td><span class="status @(type.IsActive ? "status-active" : "")">@(type.IsActive ? T("Active") : T("Inactive"))</span></td>
                     </tr>
                 }
             </tbody>

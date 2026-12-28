@@ -1,17 +1,17 @@
 @model LeaveApprovalListViewModel
 @{
-    ViewData["Title"] = "Leave approvals";
+    ViewData["Title"] = T("Leave approvals");
     var decided = Model.Decided;
 }
 
 <div class="page-head">
-    <h1>Leave approvals</h1>
+    <h1>@T("Leave approvals")</h1>
 </div>
 
-<h2>Waiting for you</h2>
+<h2>@T("Waiting for you")</h2>
 @if (Model.Waiting.Count == 0)
 {
-    <p class="empty">No requests are waiting for you.</p>
+    <p class="empty">@T("No requests are waiting for you.")</p>
 }
 else
 {
@@ -20,17 +20,17 @@ else
 
 @if (decided.TotalCount > 0)
 {
-    <h2 class="mt-4">Past decisions</h2>
+    <h2 class="mt-4">@T("Past decisions")</h2>
     <div class="table-box">
         <table class="table table-hover">
             <thead>
                 <tr>
-                    <th scope="col">Employee</th>
-                    <th scope="col">Leave</th>
-                    <th scope="col">Dates</th>
-                    <th scope="col">Working days</th>
-                    <th scope="col">Your decision</th>
-                    <th scope="col">Request status</th>
+                    <th scope="col">@T("Employee")</th>
+                    <th scope="col">@T("Leave")</th>
+                    <th scope="col">@T("Dates")</th>
+                    <th scope="col">@T("Working days")</th>
+                    <th scope="col">@T("Your decision")</th>
+                    <th scope="col">@T("Request status")</th>
                 </tr>
             </thead>
             <tbody>

@@ -4,28 +4,28 @@
     var last = Model.Sessions.LastOrDefault();
     var state = last switch
     {
-        null => "Not checked in",
-        { CheckOut: { } checkOut } => $"Checked out at {checkOut.ToTimeText()}",
-        _ => $"Checked in at {last.CheckIn.ToTimeText()}",
+        null => T("Not checked in"),
+        { CheckOut: { } checkOut } => T("Checked out at {0}", checkOut.ToTimeText()),
+        _ => T("Checked in at {0}", last.CheckIn.ToTimeText()),
     };
 }
 
 <section class="card">
     <div class="card-body">
-        <h2>Attendance</h2>
+        <h2>@T("Attendance")</h2>
         <div class="attendance-now">
             <strong>@state</strong>
             <p>
                 @(Model.Kind switch
                 {
-                    DayKind.PublicHoliday => "Today is a public holiday.",
-                    DayKind.Weekend => "Today is a weekend.",
-                    _ when Model.IsOnLeave => "You are on approved leave today.",
-                    _ => $"Work hours: {Model.WorkStart.ToText()} to {Model.WorkEnd.ToText()}",
+                    DayKind.PublicHoliday => T("Today is a public holiday."),
+                    DayKind.Weekend => T("Today is a weekend."),
+                    _ when Model.IsOnLeave => T("You are on approved leave today."),
+                    _ => T("Work hours: {0} to {1}", Model.WorkStart.ToText(), Model.WorkEnd.ToText()),
                 })
             </p>
             <form asp-controller="Home" asp-action="@(Model.IsCheckedIn ? "CheckOut" : "CheckIn")" method="post" data-submit-once>
-                <button type="submit" class="btn @(Model.IsCheckedIn || last is null ? "btn-primary" : "btn-outline-secondary")">@(Model.IsCheckedIn ? "Check out" : "Check in")</button>
+                <button type="submit" class="btn @(Model.IsCheckedIn || last is null ? "btn-primary" : "btn-outline-secondary")">@(Model.IsCheckedIn ? T("Check out") : T("Check in"))</button>
             </form>
         </div>
         @if (Model.Sessions.Count > 0)
@@ -34,19 +34,19 @@
                 @foreach (var session in Model.Sessions)
                 {
                     <li>
-                        <span>@session.CheckIn.ToTimeText() to @(session.CheckOut?.ToTimeText() ?? "now")</span>
+                        <span>@T("{0} to {1}", session.CheckIn.ToTimeText(), session.CheckOut?.ToTimeText() ?? T("now"))</span>
                         @if (session.IsLate)
                         {
-                            <span class="status status-probation">Late</span>
+                            <span class="status status-probation">@T("Late")</span>
                         }
                         @if (session.IsOutsideWorkHours)
                         {
-                            <span class="status">Outside work hours</span>
+                            <span class="status">@T("Outside work hours")</span>
                         }
-                        <span class="duration">@(session.CheckOut is null ? "In progress" : session.Duration.ToText())</span>
+                        <span class="duration">@(session.CheckOut is null ? T("In progress") : session.Duration.ToText())</span>
                     </li>
                 }
-                <li class="total"><span>Total today</span><span class="duration">@Model.Worked.ToText()</span></li>
+                <li class="total"><span>@T("Total today")</span><span class="duration">@Model.Worked.ToText()</span></li>
             </ul>
         }
     </div>

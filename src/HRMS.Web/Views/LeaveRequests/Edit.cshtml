@@ -1,12 +1,12 @@
 @model LeaveRequestFormViewModel
 @{
-    ViewData["Title"] = "Edit leave request";
+    ViewData["Title"] = T("Edit leave request");
     var id = ViewContext.RouteData.Values["id"];
 }
 
-<a class="back-link" asp-action="Details" asp-route-id="@id">Back to leave request</a>
+<a class="back-link" asp-action="Details" asp-route-id="@id">@T("Back to leave request")</a>
 <div class="page-head">
-    <h1>Edit leave request</h1>
+    <h1>@T("Edit leave request")</h1>
 </div>
 
 <form class="form-page" asp-action="Edit" asp-route-id="@id" method="post">
@@ -18,8 +18,8 @@
         </div>
     </div>
     <div class="form-actions">
-        <button type="submit" class="btn btn-primary">Save changes</button>
-        <a class="btn btn-outline-secondary" asp-action="Details" asp-route-id="@id">Back</a>
+        <button type="submit" class="btn btn-primary">@T("Save changes")</button>
+        <a class="btn btn-outline-secondary" asp-action="Details" asp-route-id="@id">@T("Back")</a>
     </div>
 </form>
 

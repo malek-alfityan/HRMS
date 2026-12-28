@@ -1,12 +1,12 @@
 @model WorkSettingsViewModel
 @{
-    ViewData["Title"] = "Work settings";
+    ViewData["Title"] = T("Work settings");
 }
 
 <div class="page-head">
     <div>
-        <h1>Work settings</h1>
-        <p>Changes apply to attendance recorded from now on. Earlier days stay as they are.</p>
+        <h1>@T("Work settings")</h1>
+        <p>@T("Changes apply to attendance recorded from now on. Earlier days stay as they are.")</p>
     </div>
 </div>
 
@@ -29,21 +29,21 @@
                 <label asp-for="LateGraceMinutes" class="form-label"></label>
                 <input asp-for="LateGraceMinutes" class="form-control" aria-describedby="late-help" />
                 <span asp-validation-for="LateGraceMinutes" class="field-error"></span>
-                <div id="late-help" class="form-text">A check-in later than this after the start of work is late.</div>
+                <div id="late-help" class="form-text">@T("A check-in later than this after the start of work is late.")</div>
             </div>
             <div class="col-md-6">
                 <label asp-for="EarlyArrivalMinutes" class="form-label"></label>
                 <input asp-for="EarlyArrivalMinutes" class="form-control" aria-describedby="early-help" />
                 <span asp-validation-for="EarlyArrivalMinutes" class="field-error"></span>
-                <div id="early-help" class="form-text">A check-in earlier than this before the start of work is marked as outside work hours.</div>
+                <div id="early-help" class="form-text">@T("A check-in earlier than this before the start of work is marked as outside work hours.")</div>
             </div>
             <fieldset class="col-12">
-                <legend class="form-label fs-6">Weekend</legend>
+                <legend class="form-label fs-6">@T("Weekend")</legend>
                 @foreach (var day in WorkSettingsViewModel.Week)
                 {
                     <div class="form-check form-check-inline">
                         <input class="form-check-input" type="checkbox" name="WeekendDays" id="weekend-@day" value="@day" checked="@Model.WeekendDays.Contains(day)" />
-                        <label class="form-check-label" for="weekend-@day">@day</label>
+                        <label class="form-check-label" for="weekend-@day">@day.ToText()</label>
                     </div>
                 }
                 <div><span asp-validation-for="WeekendDays" class="field-error"></span></div>
@@ -51,7 +51,7 @@
         </div>
     </div>
     <div class="form-actions">
-        <button type="submit" class="btn btn-primary">Save changes</button>
+        <button type="submit" class="btn btn-primary">@T("Save changes")</button>
     </div>
 </form>
 

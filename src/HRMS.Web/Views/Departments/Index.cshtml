@@ -1,35 +1,35 @@
 @model DepartmentListViewModel
 @{
-    ViewData["Title"] = "Departments";
+    ViewData["Title"] = T("Departments");
     var isFiltered = !string.IsNullOrWhiteSpace(Model.Search) || Model.IsActive is not null;
 }
 
 <div class="page-head">
     <div>
-        <h1>Departments</h1>
-        <p>@Model.Departments.Count @(Model.Departments.Count == 1 ? "department" : "departments")@(isFiltered ? " found" : "")</p>
+        <h1>@T("Departments")</h1>
+        <p>@Count(Model.Departments.Count, "{0} department", "{0} departments") @(isFiltered ? T("found") : "")</p>
     </div>
-    <a class="btn btn-primary" asp-action="Create">Add department</a>
+    <a class="btn btn-primary" asp-action="Create">@T("Add department")</a>
 </div>
 
 <form class="filters" method="get" asp-action="Index" role="search">
     <input class="form-control" type="search" name="search" value="@Model.Search" maxlength="100"
-           placeholder="Search by code or name" aria-label="Search by code or name" />
-    <select class="form-select" name="isActive" aria-label="Status">
-        <option value="">All statuses</option>
-        <option value="true" selected="@(Model.IsActive == true)">Active</option>
-        <option value="false" selected="@(Model.IsActive == false)">Inactive</option>
+           placeholder="@T("Search by code or name")" aria-label="@T("Search by code or name")" />
+    <select class="form-select" name="isActive" aria-label="@T("Status")">
+        <option value="">@T("All statuses")</option>
+        <option value="true" selected="@(Model.IsActive == true)">@T("Active")</option>
+        <option value="false" selected="@(Model.IsActive == false)">@T("Inactive")</option>
     </select>
-    <button type="submit" class="btn btn-outline-secondary">Search</button>
+    <button type="submit" class="btn btn-outline-secondary">@T("Search")</button>
     @if (isFiltered)
     {
-        <a class="btn btn-link" asp-action="Index">Clear</a>
+        <a class="btn btn-link" asp-action="Index">@T("Clear")</a>
     }
 </form>
 
 @if (Model.Departments.Count == 0)
 {
-    <p class="empty">@(isFiltered ? "No departments match your search." : "No departments have been added yet.")</p>
+    <p class="empty">@(isFiltered ? T("No departments match your search.") : T("No departments have been added yet."))</p>
 }
 else
 {
@@ -37,12 +37,12 @@ else
         <table class="table table-hover">
             <thead>
                 <tr>
-                    <th scope="col">Code</th>
-                    <th scope="col">Name</th>
-                    <th scope="col">Manager</th>
-                    <th scope="col">Employees</th>
-                    <th scope="col">Maximum on leave</th>
-                    <th scope="col">Status</th>
+                    <th scope="col">@T("Code")</th>
+                    <th scope="col">@T("Name")</th>
+                    <th scope="col">@T("Manager")</th>
+                    <th scope="col">@T("Employees")</th>
+                    <th scope="col">@T("Maximum on leave")</th>
+                    <th scope="col">@T("Status")</th>
                 </tr>
             </thead>
             <tbody>
@@ -54,7 +54,7 @@ else
                         <td>
                             @if (department.Manager is null)
                             {
-                                <span class="text-secondary">Not assigned</span>
+                                <span class="text-secondary">@T("Not assigned")</span>
                             }
                             else
                             {
@@ -69,12 +69,12 @@ else
                             else
                             {
                                 <a asp-controller="Employees" asp-action="Index" asp-route-departmentId="@department.Id"
-                                   aria-label="View the @department.EmployeeCount employees of @department.Name">@department.EmployeeCount</a>
+                                   aria-label="@T("View the {0} employees of {1}", department.EmployeeCount, department.Name)">@department.EmployeeCount</a>
                             }
                         </td>
                         <td>@department.MaxLeavePercent%</td>
                         <td>
-                            <span class="status @(department.IsActive ? "status-active" : "")">@(department.IsActive ? "Active" : "Inactive")</span>
+                            <span class="status @(department.IsActive ? "status-active" : "")">@(department.IsActive ? T("Active") : T("Inactive"))</span>
                         </td>
                     </tr>
                 }

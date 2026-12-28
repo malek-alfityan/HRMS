@@ -26,7 +26,7 @@ public partial class EmployeeFormTests(TestDatabase database) : WebTest
         var profile = await HtmlAsync(await client.GetAsync(profileUrl));
         Assert.Contains(UserMessages.EmployeeAdded, profile);
         Assert.Contains("<h1>Sami Nasser</h1>", profile);
-        Assert.Contains("1 January 2025", profile);
+        Assert.Contains("01/01/2025", profile);
 
         var photo = await client.GetAsync(profileUrl.Replace("Details", "Photo"));
         Assert.Equal("image/png", photo.Content.Headers.ContentType!.MediaType);

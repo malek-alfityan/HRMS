@@ -4,11 +4,11 @@
     <table class="table table-hover">
         <thead>
             <tr>
-                <th scope="col">Employee</th>
-                <th scope="col">Leave</th>
-                <th scope="col">Dates</th>
-                <th scope="col">Working days</th>
-                <th scope="col">Submitted</th>
+                <th scope="col">@T("Employee")</th>
+                <th scope="col">@T("Leave")</th>
+                <th scope="col">@T("Dates")</th>
+                <th scope="col">@T("Working days")</th>
+                <th scope="col">@T("Submitted")</th>
             </tr>
         </thead>
         <tbody>
@@ -19,7 +19,7 @@
                     <td>@request.LeaveType</td>
                     <td class="text-nowrap">@DisplayText.ToPeriodText(request.StartDate, request.EndDate)</td>
                     <td>@request.WorkingDays</td>
-                    <td>@DateOnly.FromDateTime(request.SubmittedAt).ToShortText()</td>
+                    <td>@DateOnly.FromDateTime(request.SubmittedAt).ToText()</td>
                 </tr>
             }
         </tbody>

@@ -1,14 +1,14 @@
 @model IReadOnlyList<HRMS.Application.Employees.DeletedEmployee>
 @{
-    ViewData["Title"] = "Deleted employees";
+    ViewData["Title"] = T("Deleted employees");
     ViewData["MenuSection"] = "Employees";
 }
 
-<a class="back-link" asp-controller="Employees" asp-action="Index">Back to employees</a>
+<a class="back-link" asp-controller="Employees" asp-action="Index">@T("Back to employees")</a>
 <div class="page-head">
     <div>
-        <h1>Deleted employees</h1>
-        <p>Records removed because they were added by mistake.</p>
+        <h1>@T("Deleted employees")</h1>
+        <p>@T("Records removed because they were added by mistake.")</p>
     </div>
 </div>
 
@@ -16,7 +16,7 @@
 
 @if (Model.Count == 0)
 {
-    <p class="empty">There are no deleted employees.</p>
+    <p class="empty">@T("There are no deleted employees.")</p>
 }
 else
 {
@@ -24,12 +24,12 @@ else
         <table class="table table-hover">
             <thead>
                 <tr>
-                    <th scope="col">Number</th>
-                    <th scope="col">Name</th>
-                    <th scope="col">Department</th>
-                    <th scope="col">Deleted on</th>
-                    <th scope="col">Deleted by</th>
-                    <th scope="col"><span class="visually-hidden">Action</span></th>
+                    <th scope="col">@T("Number")</th>
+                    <th scope="col">@T("Name")</th>
+                    <th scope="col">@T("Department")</th>
+                    <th scope="col">@T("Deleted on")</th>
+                    <th scope="col">@T("Deleted by")</th>
+                    <th scope="col"><span class="visually-hidden">@T("Action")</span></th>
                 </tr>
             </thead>
             <tbody>
@@ -40,11 +40,11 @@ else
                         <td>@employee.Name</td>
                         <td>@employee.Department</td>
                         <td class="text-nowrap">@employee.DeletedAt.ToText()</td>
-                        <td>@(employee.DeletedBy ?? "Not available")</td>
+                        <td>@(employee.DeletedBy ?? T("Not available"))</td>
                         <td>
                             <form asp-action="Restore" asp-route-id="@employee.Id" method="post">
                                 <input type="hidden" name="RowVersion" value="@Convert.ToBase64String(employee.RowVersion)" />
-                                <button type="submit" class="btn btn-link p-0" aria-label="Restore @employee.Name">Restore</button>
+                                <button type="submit" class="btn btn-link p-0" aria-label="@T("Restore {0}", employee.Name)">@T("Restore")</button>
                             </form>
                         </td>
                     </tr>

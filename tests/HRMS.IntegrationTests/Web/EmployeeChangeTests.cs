@@ -39,7 +39,7 @@ public partial class EmployeeChangeTests(TestDatabase database) : WebTest
             $"/Employees/EndServiceLeave/{employee.EmployeeId}?lastWorkingDay={Tuesday:yyyy-MM-dd}"));
         Assert.Contains("1 request without an answer will be cancelled.", preview);
         Assert.Contains("1 approved leave after the last working day will be cancelled.", preview);
-        Assert.Contains("1 approved leave that ends on 11 June 2026 will end on the last working day.", preview);
+        Assert.Contains("1 approved leave that ends on 11/06/2026 will end on the last working day.", preview);
         Assert.Contains("3 days return to the leave balance.", preview);
         Assert.Equal(6m, await UsedDaysAsync(type)); // Looking changes nothing.
 
@@ -154,7 +154,7 @@ public partial class EmployeeChangeTests(TestDatabase database) : WebTest
         Assert.Equal(2m, await UsedDaysAsync(type));
         Assert.Equal([NotificationKeys.OwnLeaveSuspended], await NotificationsAsync(employee, during));
         Assert.Empty(await NotificationsAsync(employee, before));
-        Assert.Contains("You were suspended during your leave for 8 to 11 Jun 2026.", await HtmlAsync(await employee.Client.GetAsync("/Notifications")));
+        Assert.Contains("You were suspended during your leave for 08/06/2026 to 11/06/2026.", await HtmlAsync(await employee.Client.GetAsync("/Notifications")));
 
         await SaveAsync(hr, "Activate", employee, []); // The end of the probation returns nothing again.
         Assert.Equal(2m, await UsedDaysAsync(type));

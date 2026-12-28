@@ -1,16 +1,16 @@
 @model HRMS.Application.Common.PagedList<HRMS.Application.LeaveManagement.LeaveRequestItem>
 @{
-    ViewData["Title"] = "My leave requests";
+    ViewData["Title"] = T("My leave requests");
 }
 
-<a class="back-link" asp-controller="Home" asp-action="Index">Back to home</a>
+<a class="back-link" asp-controller="Home" asp-action="Index">@T("Back to home")</a>
 <div class="page-head">
-    <h1>My leave requests</h1>
+    <h1>@T("My leave requests")</h1>
 </div>
 
 @if (Model.TotalCount == 0)
 {
-    <p class="empty">You have not requested any leave yet.</p>
+    <p class="empty">@T("You have not requested any leave yet.")</p>
 }
 else
 {

@@ -6,6 +6,8 @@ using HRMS.Domain.Audit;
 using HRMS.Domain.Employees;
 using HRMS.Domain.LeaveManagement;
 
+using static HRMS.Web.Localization.Texts;
+
 namespace HRMS.Web.Models;
 
 /// <summary>The audit log in words: it stores names from the code, such as "Employee.Updated" and "HireDate".</summary>
@@ -65,58 +67,61 @@ public static class AuditText
     {
         if (AccountActions.TryGetValue(entry.Action, out var title))
         {
-            return title;
+            return T(title);
         }
 
-        return Verb(entry) is { } verb ? $"{RecordKind(entry)} {verb}" : entry.Action;
+        return Verb(entry) is { } verb ? T($"{{0}} {verb}", RecordKind(entry)) : entry.Action;
     }
 
     public static string Actor(AuditEntry entry) =>
-        entry.Actor ?? (entry.Source == AuditSource.System ? "System" : "Unknown");
+        entry.Actor ?? (entry.Source == AuditSource.System ? T("System") : T("Unknown"));
 
-    public static string Outcome(AuditOutcome outcome) => outcome == AuditOutcome.Success ? "Done" : "Failed";
+    /// <summary>Names stay as they are stored, except the title of a report, which is one of our own texts.</summary>
+    public static string Record(AuditEntry entry) => entry.EntityName == "Report" ? T(entry.Record!) : entry.Record ?? T("None");
+
+    public static string Outcome(AuditOutcome outcome) => outcome == AuditOutcome.Success ? T("Done") : T("Failed");
 
     public static string Source(AuditSource source) => source switch
     {
-        AuditSource.Web => "Website",
-        AuditSource.Api => "API",
-        _ => "System",
+        AuditSource.Web => T("Website"),
+        AuditSource.Api => T("API"),
+        _ => T("System"),
     };
 
     /// <summary>The changed fields by name, or only how many when there are more than three.</summary>
     public static string ChangedFields(AuditEntry entry) => entry.Changes.Count switch
     {
-        0 => "None",
-        <= MostFieldsNamed => string.Join(", ", entry.Changes.Select(change => Field(entry, change.Field))),
-        var count => $"{count} fields",
+        0 => T("None"),
+        <= MostFieldsNamed => string.Join(T(", "), entry.Changes.Select(change => Field(entry, change.Field))),
+        var count => T("{0} fields", count),
     };
 
     public static string Field(AuditEntry entry, string field) =>
         field == "ManagerEmployeeId"
-            ? entry.EntityName == "Department" ? "Department head" : "Manager"
-            : FieldTitles.GetValueOrDefault(field) ?? DisplayText.ToWords(field);
+            ? entry.EntityName == "Department" ? T("Department head") : T("Manager")
+            : FieldTitles.TryGetValue(field, out var title) ? T(title) : DisplayText.ToWords(field);
 
     public static string Value(AuditFieldChange change, string? value)
     {
         if (value is null)
         {
-            return "None";
+            return T("None");
         }
 
         if (change.IsHidden)
         {
-            return "Hidden";
+            return T("Hidden");
         }
 
         return (change.Field, value) switch
         {
-            (_, "true") => "Yes",
-            (_, "false") => "No",
-            (_, nameof(LeaveRequestStatus.PendingManager)) => "Waiting for manager",
-            (_, nameof(LeaveRequestStatus.PendingHr)) => "Waiting for HR",
-            ("Role", _) => Roles.DisplayName(value),
+            (_, "true") => T("Yes"),
+            (_, "false") => T("No"),
+            (_, nameof(LeaveRequestStatus.PendingManager)) => T("Waiting for manager"),
+            (_, nameof(LeaveRequestStatus.PendingHr)) => T("Waiting for HR"),
+            ("Role", _) => DisplayText.ToRoleText(value),
             _ when EnumFields.Contains(change.Field) => DisplayText.ToWords(value),
-            _ when DateOnly.TryParseExact(value, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var date) => date.ToShortText(),
+            _ when DateOnly.TryParseExact(value, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var date) => date.ToText(),
             _ when TimeOnly.TryParseExact(value, "HH:mm:ss", CultureInfo.InvariantCulture, DateTimeStyles.None, out var time) => time.ToText(),
             _ when DateTime.TryParseExact(value, "s", CultureInfo.InvariantCulture, DateTimeStyles.None, out var moment) => moment.ToText(),
             _ => value,
@@ -124,28 +129,29 @@ public static class AuditText
     }
 
     /// <summary>One line of the recent HR activity, for example "Rana Haddad approved the leave of Maha Odeh".</summary>
-    public static string Sentence(AuditEntry entry) => $"{Actor(entry)} {What(entry)}";
-
-    private static string What(AuditEntry entry)
+    public static string Sentence(AuditEntry entry)
     {
         var verb = Verb(entry);
         var isChange = verb == "changed";
 
-        return (entry.EntityName, NewStatus(entry)) switch
+        // Whole sentences, because the words of an Arabic sentence come in another order.
+        var sentence = (entry.EntityName, NewStatus(entry)) switch
         {
-            ("LeaveRequest", _) when verb == "added" => $"requested leave for {entry.Record}",
-            ("LeaveRequest", nameof(LeaveRequestStatus.Approved)) => $"approved the leave of {entry.Record}",
-            ("LeaveRequest", nameof(LeaveRequestStatus.Rejected)) => $"rejected the leave of {entry.Record}",
-            ("LeaveRequest", nameof(LeaveRequestStatus.Cancelled)) => $"cancelled the leave of {entry.Record}",
-            ("LeaveRequest", nameof(LeaveRequestStatus.PendingHr)) => $"passed the leave of {entry.Record} to HR",
-            ("LeaveRequest", _) => $"{verb} the leave of {entry.Record}",
-            ("Employee", nameof(EmploymentStatus.Suspended)) when isChange => $"suspended {entry.Record}",
-            ("Employee", nameof(EmploymentStatus.Terminated)) when isChange => $"ended the service of {entry.Record}",
-            ("Employee", not null) when isChange => $"changed the status of {entry.Record}",
-            ("Employee", _) => $"{verb} {entry.Record}",
-            ("PublicHoliday", _) => $"{verb} the holiday {entry.Record}",
-            _ => $"{verb} the {RecordKind(entry).ToLowerInvariant()} {entry.Record}",
+            ("LeaveRequest", _) when verb == "added" => "{0} requested leave for {1}",
+            ("LeaveRequest", nameof(LeaveRequestStatus.Approved)) => "{0} approved the leave of {1}",
+            ("LeaveRequest", nameof(LeaveRequestStatus.Rejected)) => "{0} rejected the leave of {1}",
+            ("LeaveRequest", nameof(LeaveRequestStatus.Cancelled)) => "{0} cancelled the leave of {1}",
+            ("LeaveRequest", nameof(LeaveRequestStatus.PendingHr)) => "{0} passed the leave of {1} to HR",
+            ("LeaveRequest", _) => $"{{0}} {verb} the leave of {{1}}",
+            ("Employee", nameof(EmploymentStatus.Suspended)) when isChange => "{0} suspended {1}",
+            ("Employee", nameof(EmploymentStatus.Terminated)) when isChange => "{0} ended the service of {1}",
+            ("Employee", not null) when isChange => "{0} changed the status of {1}",
+            ("Employee", _) => $"{{0}} {verb} {{1}}",
+            ("PublicHoliday", _) => $"{{0}} {verb} the holiday {{1}}",
+            _ => $"{{0}} {verb} the {{2}} {{1}}",
         };
+
+        return T(sentence, Actor(entry), Record(entry), RecordKind(entry).ToLowerInvariant());
     }
 
     private static string? NewStatus(AuditEntry entry) =>
@@ -153,8 +159,8 @@ public static class AuditText
 
     private static string RecordKind(AuditEntry entry) => entry.EntityName switch
     {
-        "AttendanceSession" => "Attendance record",
-        "WorkSettings" => "Work settings",
+        "AttendanceSession" => T("Attendance record"),
+        "WorkSettings" => T("Work settings"),
         var name => DisplayText.ToWords(name),
     };
 

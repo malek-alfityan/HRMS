@@ -9,8 +9,8 @@
 
     @if (Model.ReferenceNumber is not null)
     {
-        <p>Reference number: <strong>@Model.ReferenceNumber</strong></p>
+        <p>@T("Reference number:") <strong>@Model.ReferenceNumber</strong></p>
     }
 
-    <a class="btn btn-primary" asp-controller="Home" asp-action="Index">Return to home page</a>
+    <a class="btn btn-primary" asp-controller="Home" asp-action="Index">@T("Return to home page")</a>
 </div>

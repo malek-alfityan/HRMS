@@ -1,50 +1,50 @@
 @{
-    ViewData["Title"] = "Reports";
+    ViewData["Title"] = T("Reports");
 }
 
 <div class="compact">
     <div class="page-head">
         <div>
-            <h1>Reports</h1>
-            <p>@((bool)ViewData["SeesEveryone"]! ? "All employees" : "Employees who report to you")</p>
+            <h1>@T("Reports")</h1>
+            <p>@((bool)ViewData["SeesEveryone"]! ? T("All employees") : T("Employees who report to you"))</p>
         </div>
     </div>
 
-    <h2 class="section-title">Employees</h2>
+    <h2 class="section-title">@T("Employees")</h2>
     <div class="report-links">
         <a asp-action="Directory">
-            <strong>Employee directory</strong>
-            <span>Everyone with their department, position, manager and work email.</span>
+            <strong>@T("Employee directory")</strong>
+            <span>@T("Everyone with their department, position, manager and work email.")</span>
         </a>
         <a asp-action="ByPosition">
-            <strong>By department and position</strong>
-            <span>How many people work in each department and position.</span>
+            <strong>@T("By department and position")</strong>
+            <span>@T("How many people work in each department and position.")</span>
         </a>
         <a asp-action="NewHires">
-            <strong>New hires</strong>
-            <span>Who was hired in a period.</span>
+            <strong>@T("New hires")</strong>
+            <span>@T("Who was hired in a period.")</span>
         </a>
     </div>
 
-    <h2 class="section-title mt-4">Attendance</h2>
+    <h2 class="section-title mt-4">@T("Attendance")</h2>
     <div class="report-links">
         <a asp-action="Attendance">
-            <strong>Attendance summary</strong>
-            <span>Days present, late and absent, and missing hours, for each employee.</span>
+            <strong>@T("Attendance summary")</strong>
+            <span>@T("Days present, late and absent, and missing hours, for each employee.")</span>
         </a>
     </div>
 
     @if ((bool)ViewData["SeesLeave"]!)
     {
-        <h2 class="section-title mt-4">Leave</h2>
+        <h2 class="section-title mt-4">@T("Leave")</h2>
         <div class="report-links">
             <a asp-controller="LeaveReports" asp-action="LeaveRequests">
-                <strong>Leave requests</strong>
-                <span>Every request with its days, its status and who decided.</span>
+                <strong>@T("Leave requests")</strong>
+                <span>@T("Every request with its days, its status and who decided.")</span>
             </a>
             <a asp-controller="LeaveReports" asp-action="LeaveSummary">
-                <strong>Leave approvals summary</strong>
-                <span>How many requests were approved and rejected.</span>
+                <strong>@T("Leave approvals summary")</strong>
+                <span>@T("How many requests were approved and rejected.")</span>
             </a>
         </div>
     }

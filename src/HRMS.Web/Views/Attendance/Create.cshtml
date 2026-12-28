@@ -1,15 +1,15 @@
 @using HRMS.Application.Attendance
 @model AttendanceAddViewModel
 @{
-    ViewData["Title"] = "Add attendance record";
+    ViewData["Title"] = T("Add attendance record");
     var employees = (IReadOnlyList<CorrectableEmployee>)ViewData["Employees"]!;
 }
 
-<a class="back-link" asp-action="Index">Back to attendance</a>
+<a class="back-link" asp-action="Index">@T("Back to attendance")</a>
 <div class="page-head">
     <div>
-        <h1>Add attendance record</h1>
-        <p>For an employee who forgot to check in.</p>
+        <h1>@T("Add attendance record")</h1>
+        <p>@T("For an employee who forgot to check in.")</p>
     </div>
 </div>
 
@@ -20,7 +20,7 @@
             <div class="col-md-6">
                 <label asp-for="EmployeeId" class="form-label"></label>
                 <select asp-for="EmployeeId" class="form-select">
-                    <option value="">Choose an employee</option>
+                    <option value="">@T("Choose an employee")</option>
                     @foreach (var employee in employees)
                     {
                         <option value="@employee.Id">@employee.Name, @employee.EmployeeNumber</option>
@@ -37,8 +37,8 @@
         </div>
     </div>
     <div class="form-actions">
-        <button type="submit" class="btn btn-primary">Add record</button>
-        <a class="btn btn-outline-secondary" asp-action="Index">Cancel</a>
+        <button type="submit" class="btn btn-primary">@T("Add record")</button>
+        <a class="btn btn-outline-secondary" asp-action="Index">@T("Cancel")</a>
     </div>
 </form>
 

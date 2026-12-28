@@ -60,15 +60,7 @@ internal sealed class EmployeeDirectory(HrmsDbContext db, EmployeeAccess access,
 
     private static IQueryable<Employee> Filter(IQueryable<Employee> employees, EmployeeQuery query)
     {
-        if (!string.IsNullOrWhiteSpace(query.Search))
-        {
-            var text = query.Search.Trim();
-            employees = employees.Where(e =>
-                e.EmployeeNumber.Contains(text)
-                || (e.FirstNameEn + " " + e.LastNameEn).Contains(text)
-                || (e.FirstNameAr + " " + e.LastNameAr).Contains(text)
-                || e.WorkEmail.Contains(text));
-        }
+        employees = employees.SearchByNameOrNumber(query.Search, orWorkEmail: true);
 
         if (query.DepartmentId is not null)
         {

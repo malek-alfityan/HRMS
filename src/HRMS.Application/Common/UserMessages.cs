@@ -1,7 +1,7 @@
 namespace HRMS.Application.Common;
 
 /// <summary>
-/// General messages shown to users, in one place so the Arabic version can be added later.
+/// General messages shown to users, in one place. The Arabic ones are in the Web project (Texts.ar.resx).
 /// They never mention technical details such as tables, exceptions or SQL.
 /// </summary>
 public static class UserMessages

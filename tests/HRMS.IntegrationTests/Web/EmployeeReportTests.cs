@@ -133,7 +133,7 @@ public partial class EmployeeReportTests(TestDatabase database) : WebTest
         var link = WebUtility.HtmlDecode(HiresLinkPattern().Match(dashboard).Groups[1].Value);
         var html = await HtmlAsync(await client.GetAsync(link));
 
-        Assert.Contains("3 hired from 10 to 20 Mar 2031", html);
+        Assert.Contains("3 hired from 10/03/2031 to 20/03/2031", html);
         Assert.Equal(["Last", "Left", "First"], Names(html)); // Newest first.
         Assert.Equal(["First", "Left", "Last"], Names(await HtmlAsync(await client.GetAsync($"{link}&descending=false"))));
         Assert.Equal(["Last"], Names(await HtmlAsync(await client.GetAsync($"{link}&departmentId={other.DepartmentId}"))));

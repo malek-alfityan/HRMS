@@ -1,19 +1,19 @@
 @model LeaveBalanceGenerationViewModel
 @{
-    ViewData["Title"] = "Generate leave balances";
+    ViewData["Title"] = T("Generate leave balances");
     var plan = Model.Plan;
     var isNextYear = plan.Year != Model.Years[0];
     var types = plan.Changes.Select(change => change.LeaveType).Distinct().Order().ToList();
     var employees = plan.Changes.GroupBy(change => change.EmployeeId).ToList();
 }
 
-<a class="back-link" asp-action="Index">Back to leave balances</a>
+<a class="back-link" asp-action="Index">@T("Back to leave balances")</a>
 <div class="page-head">
     <div>
-        <h1>Generate balances for @plan.Year</h1>
+        <h1>@T("Generate balances for {0}", plan.Year)</h1>
         @if (employees.Count > 0)
         {
-            <p>@employees.Count @(employees.Count == 1 ? "employee" : "employees")</p>
+            <p>@Count(employees.Count, "{0} employee", "{0} employees")</p>
         }
     </div>
 </div>
@@ -23,33 +23,33 @@
 @if (Model.Years.Count > 1)
 {
     <form class="filters" method="get" asp-action="Generate">
-        <select class="form-select" name="year" aria-label="Year">
+        <select class="form-select" name="year" aria-label="@T("Year")">
             @foreach (var year in Model.Years)
             {
                 <option value="@year" selected="@(year == plan.Year)">@year</option>
             }
         </select>
-        <button type="submit" class="btn btn-outline-secondary">Show</button>
+        <button type="submit" class="btn btn-outline-secondary">@T("Show")</button>
     </form>
 }
 @if (isNextYear)
 {
-    <p>Days carried over from @(plan.Year - 1) are not included yet. Generate the balances of @plan.Year again in January to add them.</p>
+    <p>@T("Days carried over from {0} are not included yet. Generate the balances of {1} again in January to add them.", plan.Year - 1, plan.Year)</p>
 }
 
 @if (employees.Count == 0)
 {
-    <p class="empty">All leave balances for @plan.Year are up to date.</p>
+    <p class="empty">@T("All leave balances for {0} are up to date.", plan.Year)</p>
 }
 else
 {
-    <p>Nothing is saved until you confirm. Balances that are already complete do not change.</p>
+    <p>@T("Nothing is saved until you confirm. Balances that are already complete do not change.")</p>
     <div class="table-box">
         <table class="table">
             <thead>
                 <tr>
-                    <th scope="col">Number</th>
-                    <th scope="col">Employee</th>
+                    <th scope="col">@T("Number")</th>
+                    <th scope="col">@T("Employee")</th>
                     @foreach (var type in types)
                     {
                         <th scope="col">@type</th>
@@ -70,20 +70,20 @@ else
                                     @((change.EntitledDays + change.CarriedOverDays).ToDaysText())
                                     @if (change.CarriedOverDays > 0)
                                     {
-                                        <div class="form-text mt-0">Includes @change.CarriedOverDays.ToDaysText() carried over</div>
+                                        <div class="form-text mt-0">@T("Includes {0} carried over", change.CarriedOverDays.ToDaysText())</div>
                                     }
                                     @if (change.DaysBefore + change.CarriedOverBefore is { } before)
                                     {
-                                        <div class="form-text mt-0">Was @before.ToDaysText()@(change.EntitledDays == change.DaysBefore ? "" : " during probation")</div>
+                                        <div class="form-text mt-0">@T(change.EntitledDays == change.DaysBefore ? "Was {0}" : "Was {0} during probation", before.ToDaysText())</div>
                                     }
                                     else if (change.IsLimitedByProbation)
                                     {
-                                        <div class="form-text mt-0">Probation</div>
+                                        <div class="form-text mt-0">@T("Probation")</div>
                                     }
                                 }
                                 else
                                 {
-                                    <span class="text-secondary">No change</span>
+                                    <span class="text-secondary">@T("No change")</span>
                                 }
                             </td>
                         }
@@ -96,8 +96,8 @@ else
         <input type="hidden" name="year" value="@plan.Year" />
         <input type="hidden" name="checksum" value="@plan.Checksum" />
         <div class="form-actions">
-            <button type="submit" class="btn btn-primary">Confirm and save</button>
-            <a class="btn btn-outline-secondary" asp-action="Index">Cancel</a>
+            <button type="submit" class="btn btn-primary">@T("Confirm and save")</button>
+            <a class="btn btn-outline-secondary" asp-action="Index">@T("Cancel")</a>
         </div>
     </form>
 }

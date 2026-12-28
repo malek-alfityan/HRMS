@@ -1,8 +1,8 @@
 @model HRMS.Application.Employees.EmployeeProfile
 @{
-    ViewData["Title"] = "My profile";
+    ViewData["Title"] = T("My profile");
     ViewData["IsOwnProfile"] = true;
 }
 
 <partial name="_EmployeeProfile" />
-<p class="text-secondary mt-3 mb-0">To update your phone number or other personal details, contact Human Resources.</p>
+<p class="text-secondary mt-3 mb-0">@T("To update your phone number or other personal details, contact Human Resources.")</p>

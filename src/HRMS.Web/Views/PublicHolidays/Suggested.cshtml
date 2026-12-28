@@ -1,30 +1,30 @@
 @model HolidaySuggestionsViewModel
 @{
-    ViewData["Title"] = "Suggested holidays";
+    ViewData["Title"] = T("Suggested holidays");
     var added = (HashSet<DateOnly>)ViewData["Added"]!;
     var weekend = (HashSet<DateOnly>)ViewData["Weekend"]!;
 }
 
-<a class="back-link" asp-action="Index" asp-route-year="@Model.Year">Back to public holidays</a>
+<a class="back-link" asp-action="Index" asp-route-year="@Model.Year">@T("Back to public holidays")</a>
 <div class="page-head">
     <div>
-        <h1>Suggested holidays</h1>
-        <p>Holidays of Jordan in @Model.Year. Nothing is added until you choose it.</p>
+        <h1>@T("Suggested holidays")</h1>
+        <p>@T("Holidays of Jordan in {0}. Nothing is added until you choose it.", Model.Year)</p>
     </div>
 </div>
 
 <form class="filters" method="get" asp-action="Suggested">
-    <select class="form-select" name="year" id="year" autocomplete="off" aria-label="Year">
+    <select class="form-select" name="year" id="year" autocomplete="off" aria-label="@T("Year")">
         @foreach (var year in (int[])ViewData["Years"]!)
         {
             <option value="@year" selected="@(year == Model.Year)">@year</option>
         }
     </select>
-    <select class="form-select" name="month" id="month" autocomplete="off" aria-label="Month">
-        <option value="">All months</option>
+    <select class="form-select" name="month" id="month" autocomplete="off" aria-label="@T("Month")">
+        <option value="">@T("All months")</option>
         @for (var month = 1; month <= 12; month++)
         {
-            <option value="@month" selected="@(month == Model.Month)">@System.Globalization.CultureInfo.InvariantCulture.DateTimeFormat.GetMonthName(month)</option>
+            <option value="@month" selected="@(month == Model.Month)">@DisplayText.ToMonthText(month)</option>
         }
     </select>
 </form>
@@ -43,7 +43,7 @@
 {
     <p class="note">
         <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="8" r="6.5" /><path d="M8 7.5v3.5M8 5v.01" /></svg>
-        The dates of the religious holidays are estimates. Please check them with the official announcement before you add them.
+        @T("The dates of the religious holidays are estimates. Please check them with the official announcement before you add them.")
     </p>
 
     <form id="suggested-holidays" asp-action="Suggested" method="post" data-submit-once>
@@ -53,10 +53,10 @@
             <table class="table table-hover">
                 <thead>
                     <tr>
-                        <th scope="col"><label><input class="form-check-input" type="checkbox" id="select-all" autocomplete="off" /> Select all</label></th>
-                        <th scope="col">Date</th>
-                        <th scope="col">Day</th>
-                        <th scope="col">Name</th>
+                        <th scope="col"><label><input class="form-check-input" type="checkbox" id="select-all" autocomplete="off" /> @T("Select all")</label></th>
+                        <th scope="col">@T("Date")</th>
+                        <th scope="col">@T("Day")</th>
+                        <th scope="col">@T("Name")</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -71,31 +71,31 @@
                                 <input type="hidden" name="@(field).IsEstimated" value="@(holiday.IsEstimated ? "true" : "false")" />
                                 @if (!added.Contains(holiday.Date))
                                 {
-                                    <input class="form-check-input" type="checkbox" name="@(field).IsChosen" value="true" checked="@holiday.IsChosen" aria-label="Add @holiday.Name, @holiday.Date.ToText()" />
+                                    <input class="form-check-input" type="checkbox" name="@(field).IsChosen" value="true" checked="@holiday.IsChosen" aria-label="@T("Add {0}, {1}", holiday.Name, holiday.Date.ToText())" />
                                 }
                             </td>
-                            <td>@holiday.Date.ToShortText() @if (holiday.IsEstimated) { <span class="optional">(estimated)</span> }</td>
-                            <td>@holiday.Date.DayOfWeek @if (weekend.Contains(holiday.Date)) { <span class="optional">(weekend)</span> }</td>
-                            <td>@holiday.Name @if (added.Contains(holiday.Date)) { <span class="optional">(already added)</span> }</td>
+                            <td>@holiday.Date.ToText() @if (holiday.IsEstimated) { <span class="optional">@T("(estimated)")</span> }</td>
+                            <td>@holiday.Date.DayOfWeek.ToText() @if (weekend.Contains(holiday.Date)) { <span class="optional">@T("(weekend)")</span> }</td>
+                            <td>@holiday.Name @if (added.Contains(holiday.Date)) { <span class="optional">@T("(already added)")</span> }</td>
                         </tr>
                     }
                     <tr id="no-holidays" hidden>
-                        <td colspan="4">There are no holidays in this month.</td>
+                        <td colspan="4">@T("There are no holidays in this month.")</td>
                     </tr>
                 </tbody>
             </table>
         </div>
-        <div class="form-text">Employees with approved leave on these days get the days back and are notified.</div>
+        <div class="form-text">@T("Employees with approved leave on these days get the days back and are notified.")</div>
         <div class="form-actions">
-            <button type="submit" class="btn btn-primary">Add selected holidays</button>
-            <a class="btn btn-outline-secondary" asp-action="Index" asp-route-year="@Model.Year">Cancel</a>
+            <button type="submit" class="btn btn-primary">@T("Add selected holidays")</button>
+            <a class="btn btn-outline-secondary" asp-action="Index" asp-route-year="@Model.Year">@T("Cancel")</a>
         </div>
     </form>
-    <p class="form-text">Holidays from <a href="https://calendarific.com/">Calendarific</a></p>
+    <p class="form-text">@T("Holidays from") <a href="https://calendarific.com/">Calendarific</a></p>
 }
 else if (ViewData.ModelState.IsValid)
 {
-    <p class="empty">The service has no holidays for @Model.Year.</p>
+    <p class="empty">@T("The service has no holidays for {0}.", Model.Year)</p>
 }
 
 @section Scripts {

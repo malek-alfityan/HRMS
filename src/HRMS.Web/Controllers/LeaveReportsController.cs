@@ -9,6 +9,8 @@ using HRMS.Web.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
+using static HRMS.Web.Localization.Texts;
+
 namespace HRMS.Web.Controllers;
 
 /// <summary>The reports about leave (FR-07). They need their own permission: an HR Officer has only the other reports.</summary>
@@ -53,15 +55,15 @@ public class LeaveReportsController(
             var requests = await reports.ListRequestsAsync(query, EveryRow, cancellationToken);
             return await CsvAsync("Leave requests", FileDates(query.Period), requests.Items,
             [
-                new("Employee", row => row.Employee),
-                new("Type", row => row.LeaveType),
-                new("First day", row => row.StartDate),
-                new("Last day", row => row.EndDate),
-                new("Days", row => row.WorkingDays),
-                new("Submitted", row => row.RequestedOn),
-                new("Decided by", row => row.Decision?.Name),
-                new("Decided on", row => row.Decision?.Date),
-                new("Status", row => row.Status.ToText()),
+                new(T("Employee"), row => row.Employee),
+                new(T("Type"), row => row.LeaveType),
+                new(T("First day"), row => row.StartDate),
+                new(T("Last day"), row => row.EndDate),
+                new(T("Days"), row => row.WorkingDays),
+                new(T("Submitted"), row => row.RequestedOn),
+                new(T("Decided by"), row => row.Decision?.Name),
+                new(T("Decided on"), row => row.Decision?.Date),
+                new(T("Status"), row => row.Status.ToText()),
             ], cancellationToken);
         }
 
@@ -83,14 +85,14 @@ public class LeaveReportsController(
         {
             return await CsvAsync("Leave approvals summary", FileDates(period), rows,
             [
-                new(group == LeaveReportGroup.Department ? "Department" : "Leave type", row => row.Name),
-                new("Requests", row => row.Requests),
-                new("Approved", row => row.Approved),
-                new("Rejected", row => row.Rejected),
-                new("Pending", row => row.Pending),
-                new("Cancelled", row => row.Cancelled),
-                new("Approval rate %", row => row.ApprovalRate is { } rate ? Math.Round(rate * 100) : null),
-                new("Days approved", row => row.DaysApproved),
+                new(group == LeaveReportGroup.Department ? T("Department") : T("Leave type"), row => row.Name),
+                new(T("Requests"), row => row.Requests),
+                new(T("Approved"), row => row.Approved),
+                new(T("Rejected"), row => row.Rejected),
+                new(T("Pending"), row => row.Pending),
+                new(T("Cancelled"), row => row.Cancelled),
+                new(T("Approval rate %"), row => row.ApprovalRate is { } rate ? Math.Round(rate * 100) : null),
+                new(T("Days approved"), row => row.DaysApproved),
             ], cancellationToken);
         }
 

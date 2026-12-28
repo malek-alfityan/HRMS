@@ -6,6 +6,7 @@ using HRMS.Application.Common;
 using HRMS.Application.Identity.Contracts;
 using HRMS.Infrastructure;
 using HRMS.Infrastructure.Persistence.Seeding;
+using HRMS.Web.Localization;
 using HRMS.Web.Security;
 using HRMS.Web.Services;
 
@@ -58,6 +59,7 @@ builder.Services.AddControllersWithViews(options =>
     options.Filters.Add(new AutoValidateAntiforgeryTokenAttribute());
     options.Filters.Add<PasswordChangeFilter>();
 })
+.AddLanguages()
 .AddJsonOptions(options =>
 {
     options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter(allowIntegerValues: false)); // "Active", not 1.
@@ -124,6 +126,7 @@ if (app.Environment.IsDevelopment())
 
 // Configure the HTTP request pipeline.
 app.UseSecurityHeaders();
+app.UseRequestLocalization(); // Before the error page, which is also in the language of the user.
 
 // The same error page in every environment, so technical details never reach the screen.
 // The full exception is in the logs (the console window during development).

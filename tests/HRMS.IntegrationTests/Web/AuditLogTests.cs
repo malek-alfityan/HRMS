@@ -69,15 +69,15 @@ public partial class AuditLogTests(TestDatabase database) : WebTest
         var html = await DetailsAsync(Roles.HRManager, id);
         Assert.Contains("Employee changed", html);
         Assert.Contains("Dana User", html);
-        Assert.Contains("1 Jul 2013, 08:30", html); // Company time.
+        Assert.Contains("01/07/2013, 08:30", html); // Company time.
         Assert.Equal(
-            ["Department|Old unit|New unit", "Employment type|Full time|Part time", "Contract end date|None|1 Mar 2027", "Phone|Hidden|Hidden"],
+            ["Department|Old unit|New unit", "Employment type|Full time|Part time", "Contract end date|None|01/03/2027", "Phone|Hidden|Hidden"],
             Changes(html));
 
         var forAdmin = await DetailsAsync(Roles.SystemAdministrator, id);
         Assert.Contains("Department, Employment type, Contract end date, Phone", forAdmin);
         Assert.DoesNotContain("New unit", forAdmin);
-        Assert.DoesNotContain("1 Mar 2027", forAdmin);
+        Assert.DoesNotContain("01/03/2027", forAdmin);
 
         // Accounts and work settings are the Admin's own work.
         var role = await AddAsync(
@@ -97,6 +97,7 @@ public partial class AuditLogTests(TestDatabase database) : WebTest
         var home = await database.AddHomeAsync();
         var user = await AddUserAsync(Roles.HROfficer);
         await database.AddEmployeeAsync(home, userId: user.Id, firstName: "Salma");
+        await database.AddEmployeeAsync(home, firstName: "Salma"); // Without an account, like the actions of the system.
         var gone = """{"Date":{"old":"2014-08-05","new":null},"NameEn":{"old":"Closed day","new":null}}""";
 
         await AddAsync("Department.Created", "Department", home.DepartmentId.ToString(), user.Id, Utc(2, 20, 59)); // 23:59 in Amman.
@@ -133,7 +134,7 @@ public partial class AuditLogTests(TestDatabase database) : WebTest
         var first = await ListAsync(client, "2015-01-05", "2015-01-05", "&kind=Organization");
 
         Assert.Equal(20, Titles(first).Count);
-        Assert.Contains("21 entries on 5 Jan 2015", first);
+        Assert.Contains("21 entries on 05/01/2015", first);
         var next = NextPattern().Match(first).Groups[1].Value;
         Assert.Contains("kind=Organization", next);
         Assert.Single(Titles(await HtmlAsync(await client.GetAsync(next))));

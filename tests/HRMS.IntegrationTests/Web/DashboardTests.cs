@@ -113,11 +113,11 @@ public partial class DashboardTests(TestDatabase database) : WebTest
     }
 
     [DatabaseTheory]
-    [InlineData("?from=2031-03-10&to=2031-03-20", 3, "Hired from 10 to 20 Mar 2031")] // Both days count, and who left later.
-    [InlineData("?from=2031-03-20&to=2031-03-10", 3, "Hired from 10 to 20 Mar 2031")] // The wrong way round.
-    [InlineData("?from=2031-03-11&to=2031-03-19", 1, "Hired from 11 to 19 Mar 2031")]
-    [InlineData("?to=2031-03-15", 3, "Hired from 1 to 15 Mar 2031")] // From the start of that month.
-    [InlineData("?from=2031-03-21&to=2031-03-21", 0, "Hired on 21 Mar 2031")]
+    [InlineData("?from=2031-03-10&to=2031-03-20", 3, "Hired from 10/03/2031 to 20/03/2031")] // Both days count, and who left later.
+    [InlineData("?from=2031-03-20&to=2031-03-10", 3, "Hired from 10/03/2031 to 20/03/2031")] // The wrong way round.
+    [InlineData("?from=2031-03-11&to=2031-03-19", 1, "Hired from 11/03/2031 to 19/03/2031")]
+    [InlineData("?to=2031-03-15", 3, "Hired from 01/03/2031 to 15/03/2031")] // From the start of that month.
+    [InlineData("?from=2031-03-21&to=2031-03-21", 0, "Hired on 21/03/2031")]
     public async Task NewHires_AreCountedByHireDateInThePeriod(string period, int expected, string text)
     {
         var (client, user) = await AddSignedInUserAsync(Roles.DepartmentManager);

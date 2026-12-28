@@ -3,13 +3,13 @@
 <section class="card">
     <div class="card-body">
         <div class="card-top">
-            <h2>User accounts</h2>
-            <a asp-controller="Users" asp-action="Index">Manage accounts</a>
+            <h2>@T("User accounts")</h2>
+            <a asp-controller="Users" asp-action="Index">@T("Manage accounts")</a>
         </div>
         <ul class="counts">
-            <li><strong>@Model.Active</strong> Active</li>
-            <li><strong>@Model.Disabled</strong> Disabled</li>
-            <li><strong>@Model.Locked</strong> Locked after failed sign-ins</li>
+            <li><strong>@Model.Active</strong> @T("Active")</li>
+            <li><strong>@Model.Disabled</strong> @T("Disabled")</li>
+            <li><strong>@Model.Locked</strong> @T("Locked after failed sign-ins")</li>
         </ul>
     </div>
 </section>

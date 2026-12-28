@@ -102,6 +102,6 @@ public partial class ReportExportTests(TestDatabase database) : WebTest
     private static string[] Lines(byte[] file) =>
         Encoding.UTF8.GetString(file).TrimStart('\uFEFF').Split("\r\n", StringSplitOptions.RemoveEmptyEntries);
 
-    [GeneratedRegex("href=\"([^\"]+export=true)\">Export CSV")]
+    [GeneratedRegex("href=\"([^\"]+export=true&language=en)\"")]
     private static partial Regex ExportPattern();
 }

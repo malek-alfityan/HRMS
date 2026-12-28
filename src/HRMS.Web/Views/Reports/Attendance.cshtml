@@ -1,14 +1,14 @@
 @using HRMS.Application.Reporting
 @model AttendanceReportViewModel
 @{
-    ViewData["Title"] = "Attendance summary";
+    ViewData["Title"] = T("Attendance summary");
     var query = Model.Query;
     var employees = Model.Report.Employees;
     var isOneDay = query.Period.IsOneDay;
     var from = query.Period.From.ToString("yyyy-MM-dd");
     var to = query.Period.To.ToString("yyyy-MM-dd");
 
-    var hoursWord = isOneDay ? "worked" : "missing";
+    var hoursWord = isOneDay ? T("worked") : T("missing");
 
     string Hours(AttendanceTotals totals) => (isOneDay ? totals.Worked : totals.Missing).ToText();
 
@@ -27,15 +27,15 @@
         new(title, sort == query.Sort ? query.Descending : null, Address(sort, sort == query.Sort ? !query.Descending : isNumber, page: 1), isNumber);
 
     // On a phone, in one line and without the zeros.
-    string Days(AttendanceTotals totals) => string.Join(", ", new[]
+    string Days(AttendanceTotals totals) => string.Join(T(", "), new[]
     {
-        (Count: totals.DaysPresent, Text: "present"),
-        (Count: totals.DaysLate, Text: "late"),
-        (Count: totals.DaysAbsent, Text: "absent"),
-        (Count: totals.DaysOnLeave, Text: "on leave"),
-        (Count: totals.DaysSuspended, Text: "suspended"),
-        (Count: totals.MissingCheckOuts, Text: "without check-out"),
-    }.Where((item, index) => index == 0 || item.Count > 0).Select(item => $"{item.Count} {item.Text}"));
+        (Count: totals.DaysPresent, Text: T("present")),
+        (Count: totals.DaysLate, Text: T("late")),
+        (Count: totals.DaysAbsent, Text: T("absent")),
+        (Count: totals.DaysOnLeave, Text: T("on leave")),
+        (Count: totals.DaysSuspended, Text: T("suspended")),
+        (Count: totals.MissingCheckOuts, Text: T("without check-out")),
+    }.Where((item, index) => index == 0 || item.Count > 0).Select(item => T("{0} {1}", item.Count, item.Text)));
 }
 
 @functions {
@@ -44,18 +44,18 @@
 }
 
 <div class="compact">
-    <a class="back-link" asp-action="Index">All reports</a>
+    <a class="back-link" asp-action="Index">@T("All reports")</a>
     <div class="page-head with-export">
         <div>
-            <h1>Attendance summary</h1>
-            <p>@employees.TotalCount @(employees.TotalCount == 1 ? "employee" : "employees"), @DisplayText.ToPeriodText(query.Period.From, query.Period.To)</p>
+            <h1>@T("Attendance summary")</h1>
+            <p>@Count(employees.TotalCount, "{0} employee", "{0} employees")@T(", ")@DisplayText.ToPeriodText(query.Period.From, query.Period.To)</p>
         </div>
         <partial name="_ExportLink" />
     </div>
 
     <form class="filters" method="get" asp-action="Attendance">
-        <input class="form-control" type="date" name="from" value="@from" aria-label="From" />
-        <input class="form-control" type="date" name="to" value="@to" aria-label="To" />
+        <input class="form-control" type="date" name="from" value="@from" aria-label="@T("From")" />
+        <input class="form-control" type="date" name="to" value="@to" aria-label="@T("To")" />
         <partial name="_DepartmentFilter" model="Model.Departments" view-data="@(new ViewDataDictionary(ViewData) { ["DepartmentId"] = query.DepartmentId })" />
         @if (query.Sort != AttendanceReportSort.Name)
         {
@@ -65,12 +65,12 @@
         {
             <input type="hidden" name="descending" value="true" />
         }
-        <button type="submit" class="btn btn-outline-secondary">Show</button>
+        <button type="submit" class="btn btn-outline-secondary">@T("Show")</button>
     </form>
 
     @if (employees.TotalCount == 0)
     {
-        <p class="empty">Nobody was employed in this period.</p>
+        <p class="empty">@T("Nobody was employed in this period.")</p>
     }
     else
     {
@@ -78,15 +78,15 @@
             <table class="table table-hover stacked">
                 <thead>
                     <tr>
-                        <partial name="_SortHeader" model="@Header(AttendanceReportSort.Name, "Name", isNumber: false)" />
-                        <partial name="_SortHeader" model="@Header(AttendanceReportSort.Department, "Department", isNumber: false)" />
-                        <partial name="_SortHeader" model="@Header(AttendanceReportSort.Present, "Present")" />
-                        <partial name="_SortHeader" model="@Header(AttendanceReportSort.Late, "Late")" />
-                        <partial name="_SortHeader" model="@Header(AttendanceReportSort.Absent, "Absent")" />
-                        <partial name="_SortHeader" model="@Header(AttendanceReportSort.OnLeave, "On leave")" />
-                        <partial name="_SortHeader" model="@Header(AttendanceReportSort.Suspended, "Suspended")" />
-                        <partial name="_SortHeader" model="@Header(AttendanceReportSort.MissingCheckOuts, "No check-out")" />
-                        <partial name="_SortHeader" model="@Header(AttendanceReportSort.Hours, isOneDay ? "Hours worked" : "Hours missing")" />
+                        <partial name="_SortHeader" model="@Header(AttendanceReportSort.Name, T("Name"), isNumber: false)" />
+                        <partial name="_SortHeader" model="@Header(AttendanceReportSort.Department, T("Department"), isNumber: false)" />
+                        <partial name="_SortHeader" model="@Header(AttendanceReportSort.Present, T("Present"))" />
+                        <partial name="_SortHeader" model="@Header(AttendanceReportSort.Late, T("Late"))" />
+                        <partial name="_SortHeader" model="@Header(AttendanceReportSort.Absent, T("Absent"))" />
+                        <partial name="_SortHeader" model="@Header(AttendanceReportSort.OnLeave, T("On leave"))" />
+                        <partial name="_SortHeader" model="@Header(AttendanceReportSort.Suspended, T("Suspended"))" />
+                        <partial name="_SortHeader" model="@Header(AttendanceReportSort.MissingCheckOuts, T("No check-out"))" />
+                        <partial name="_SortHeader" model="@Header(AttendanceReportSort.Hours, isOneDay ? T("Hours worked") : T("Hours missing"))" />
                     </tr>
                 </thead>
                 <tbody>
@@ -99,7 +99,7 @@
                             {
                                 <td class="wide-only text-end">@number</td>
                             }
-                            <td class="stacked-status text-end text-nowrap">@(employee.IsPartTime && !isOneDay ? "Part time" : Hours(employee.Totals))@if (isOneDay || !employee.IsPartTime)
+                            <td class="stacked-status text-end text-nowrap">@(employee.IsPartTime && !isOneDay ? T("Part time") : Hours(employee.Totals))@if (isOneDay || !employee.IsPartTime)
                             {
                                 <span class="phone-only"> @hoursWord</span>
                             }</td>
@@ -109,7 +109,7 @@
                 </tbody>
                 <tbody class="report-total">
                     <tr>
-                        <td class="stacked-title">All @employees.TotalCount @(employees.TotalCount == 1 ? "employee" : "employees")</td>
+                        <td class="stacked-title">@Count(employees.TotalCount, "All {0} employee", "All {0} employees")</td>
                         <td class="wide-only"></td>
                         @foreach (var number in Numbers(Model.Report.Totals))
                         {

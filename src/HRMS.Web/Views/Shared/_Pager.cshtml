@@ -1,17 +1,17 @@
 @model PagerViewModel
-<nav class="pager" aria-label="Pages">
-    <span>Showing @Model.FirstRow to @Model.LastRow of @Model.TotalCount @(Model.TotalCount == 1 ? Model.ItemName : Model.ItemsName)</span>
+<nav class="pager" aria-label="@T("Pages")">
+    <span>@T("Showing {0} to {1} of {2} {3}", Model.FirstRow, Model.LastRow, Model.TotalCount, Model.TotalCount == 1 ? Model.ItemName : Model.ItemsName)</span>
     @if (Model.PageCount > 1)
     {
         <div>
             @if (Model.Page > 1)
             {
-                <a class="btn btn-outline-secondary" href="@Model.AddressOf(Model.Page - 1)">Previous</a>
+                <a class="btn btn-outline-secondary" href="@Model.AddressOf(Model.Page - 1)">@T("Previous")</a>
             }
-            <span>Page @Model.Page of @Model.PageCount</span>
+            <span>@T("Page {0} of {1}", Model.Page, Model.PageCount)</span>
             @if (Model.Page < Model.PageCount)
             {
-                <a class="btn btn-outline-secondary" href="@Model.AddressOf(Model.Page + 1)">Next</a>
+                <a class="btn btn-outline-secondary" href="@Model.AddressOf(Model.Page + 1)">@T("Next")</a>
             }
         </div>
     }

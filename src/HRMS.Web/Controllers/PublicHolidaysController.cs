@@ -2,6 +2,7 @@ using HRMS.Application.Attendance;
 using HRMS.Application.Attendance.Contracts;
 using HRMS.Application.Common;
 using HRMS.Application.Identity.Contracts;
+using HRMS.Web.Localization;
 using HRMS.Web.Models;
 
 using Microsoft.AspNetCore.Authorization;
@@ -69,7 +70,7 @@ public class PublicHolidaysController(
         var chosen = model.Chosen;
         if (chosen.Count == 0)
         {
-            ModelState.AddModelError(string.Empty, UserMessages.HolidayNotChosen);
+            ModelState.AddModelError(string.Empty, Texts.T(UserMessages.HolidayNotChosen));
         }
 
         if (!ModelState.IsValid || !await TryRunAsync(() => holidays.AddSuggestedAsync(chosen)))

@@ -9,7 +9,7 @@
     <span asp-validation-for="NameEn" class="field-error"></span>
 </div>
 <div class="col-md-6">
-    <label asp-for="NameAr" class="form-label"></label> <span class="optional">(optional)</span>
+    <label asp-for="NameAr" class="form-label"></label> <span class="optional">@T("(optional)")</span>
     <input asp-for="NameAr" class="form-control" dir="rtl" lang="ar" />
     <span asp-validation-for="NameAr" class="field-error"></span>
 </div>
@@ -32,43 +32,43 @@
         <label asp-for="UsesBalance" class="form-check-label"></label>
         @if (isUsed)
         {
-            <div id="balance-help" class="form-text mt-0">This cannot be changed because the type already has balances or requests.</div>
+            <div id="balance-help" class="form-text mt-0">@T("This cannot be changed because the type already has balances or requests.")</div>
         }
         <span asp-validation-for="UsesBalance" class="field-error d-block"></span>
     </div>
     <div class="form-check mb-0">
         <input asp-for="CountsTowardDepartmentLimit" class="form-check-input" aria-describedby="limit-help" />
         <label asp-for="CountsTowardDepartmentLimit" class="form-check-label"></label>
-        <div id="limit-help" class="form-text mt-0">The limit on how many people of one department can be on leave at the same time.</div>
+        <div id="limit-help" class="form-text mt-0">@T("The limit on how many people of one department can be on leave at the same time.")</div>
     </div>
 </div>
 <div class="col-md-6">
     <label asp-for="DefaultDaysPerYear" class="form-label"></label>
     <input asp-for="DefaultDaysPerYear" class="form-control" type="number" min="0" aria-describedby="days-help" />
     <span asp-validation-for="DefaultDaysPerYear" class="field-error"></span>
-    <div id="days-help" class="form-text">Only for a type with a yearly balance. Balances already created do not change.</div>
+    <div id="days-help" class="form-text">@T("Only for a type with a yearly balance. Balances already created do not change.")</div>
 </div>
 <div class="col-md-6">
-    <label asp-for="DaysAfterLongService" class="form-label"></label> <span class="optional">(optional)</span>
+    <label asp-for="DaysAfterLongService" class="form-label"></label> <span class="optional">@T("(optional)")</span>
     <input asp-for="DaysAfterLongService" class="form-control" type="number" min="0" aria-describedby="long-help" />
     <span asp-validation-for="DaysAfterLongService" class="field-error"></span>
-    <div id="long-help" class="form-text">Starts in the year in which the employee completes 5 years. Leave it empty if the days stay the same.</div>
+    <div id="long-help" class="form-text">@T("Starts in the year in which the employee completes 5 years. Leave it empty if the days stay the same.")</div>
 </div>
 <div class="col-12">
     <div class="form-check">
         <input asp-for="IsProrated" class="form-check-input" aria-describedby="months-help" />
         <label asp-for="IsProrated" class="form-check-label"></label>
-        <div id="months-help" class="form-text mt-0">New employees get the days of the remaining months of the year. During probation, they get the days of 3 months.</div>
+        <div id="months-help" class="form-text mt-0">@T("New employees get the days of the remaining months of the year. During probation, they get the days of 3 months.")</div>
     </div>
     <div class="form-check mb-0">
         <input asp-for="CarriesOver" class="form-check-input" aria-describedby="carry-help" />
         <label asp-for="CarriesOver" class="form-check-label"></label>
-        <div id="carry-help" class="form-text mt-0">For one year only. Days not used by then expire.</div>
+        <div id="carry-help" class="form-text mt-0">@T("For one year only. Days not used by then expire.")</div>
     </div>
 </div>
 <div class="col-md-6">
     <label asp-for="MaxPastDays" class="form-label"></label>
     <input asp-for="MaxPastDays" class="form-control" type="number" min="0" aria-describedby="past-help" />
     <span asp-validation-for="MaxPastDays" class="field-error"></span>
-    <div id="past-help" class="form-text">How long ago the first day of a request may be. 0 means today or later.</div>
+    <div id="past-help" class="form-text">@T("How long ago the first day of a request may be. 0 means today or later.")</div>
 </div>

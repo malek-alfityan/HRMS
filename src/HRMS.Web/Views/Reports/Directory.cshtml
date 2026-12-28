@@ -2,7 +2,7 @@
 @using HRMS.Domain.Employees
 @model DirectoryViewModel
 @{
-    ViewData["Title"] = "Employee directory";
+    ViewData["Title"] = T("Employee directory");
     var query = Model.Query;
     var employees = Model.Employees;
 
@@ -23,38 +23,38 @@
 }
 
 <div class="compact">
-    <a class="back-link" asp-action="Index">All reports</a>
+    <a class="back-link" asp-action="Index">@T("All reports")</a>
     <div class="page-head with-export">
         <div>
-            <h1>Employee directory</h1>
-            <p>@employees.TotalCount @(employees.TotalCount == 1 ? "employee" : "employees")</p>
+            <h1>@T("Employee directory")</h1>
+            <p>@Count(employees.TotalCount, "{0} employee", "{0} employees")</p>
         </div>
         <partial name="_ExportLink" />
     </div>
 
     <form class="filters" method="get" asp-action="Directory">
         <partial name="_DepartmentFilter" model="Model.Departments" view-data="@(new ViewDataDictionary(ViewData) { ["DepartmentId"] = query.DepartmentId })" />
-        <select class="form-select" name="positionId" aria-label="Position">
-            <option value="">All positions</option>
+        <select class="form-select" name="positionId" aria-label="@T("Position")">
+            <option value="">@T("All positions")</option>
             @foreach (var position in Model.Positions)
             {
                 <option value="@position.Id" selected="@(position.Id == query.PositionId)">@position.Title</option>
             }
         </select>
-        <select class="form-select" name="status" aria-label="Status">
+        <select class="form-select" name="status" aria-label="@T("Status")">
             @foreach (var status in Enum.GetValues<DirectoryStatus>())
             {
                 <option value="@status" selected="@(status == query.Status)">@(status switch
                 {
-                    DirectoryStatus.Current => "Current employees",
-                    DirectoryStatus.OnLeave => "On leave today",
-                    DirectoryStatus.All => "All statuses",
+                    DirectoryStatus.Current => T("Current employees"),
+                    DirectoryStatus.OnLeave => T("On leave today"),
+                    DirectoryStatus.All => T("All statuses"),
                     _ => status.ToText(),
                 })</option>
             }
         </select>
-        <select class="form-select" name="type" aria-label="Employment type">
-            <option value="">All types</option>
+        <select class="form-select" name="type" aria-label="@T("Employment type")">
+            <option value="">@T("All types")</option>
             @foreach (var type in Enum.GetValues<EmploymentType>())
             {
                 <option value="@type" selected="@(type == query.Type)">@type.ToText()</option>
@@ -68,12 +68,12 @@
         {
             <input type="hidden" name="descending" value="true" />
         }
-        <button type="submit" class="btn btn-outline-secondary whole-row">Show</button>
+        <button type="submit" class="btn btn-outline-secondary whole-row">@T("Show")</button>
     </form>
 
     @if (employees.TotalCount == 0)
     {
-        <p class="empty">There are no employees for these filters.</p>
+        <p class="empty">@T("There are no employees for these filters.")</p>
     }
     else
     {
@@ -81,14 +81,14 @@
             <table class="table table-hover stacked">
                 <thead>
                     <tr>
-                        <partial name="_SortHeader" model="@Header(EmployeeReportSort.Number, "Number")" />
-                        <partial name="_SortHeader" model="@Header(EmployeeReportSort.Name, "Name")" />
-                        <partial name="_SortHeader" model="@Header(EmployeeReportSort.Department, "Department")" />
-                        <partial name="_SortHeader" model="@Header(EmployeeReportSort.Position, "Position")" />
-                        <th scope="col">Manager</th>
-                        <th scope="col">Work email</th>
-                        <th scope="col">Type</th>
-                        <partial name="_SortHeader" model="@Header(EmployeeReportSort.Status, "Status")" />
+                        <partial name="_SortHeader" model="@Header(EmployeeReportSort.Number, T("Number"))" />
+                        <partial name="_SortHeader" model="@Header(EmployeeReportSort.Name, T("Name"))" />
+                        <partial name="_SortHeader" model="@Header(EmployeeReportSort.Department, T("Department"))" />
+                        <partial name="_SortHeader" model="@Header(EmployeeReportSort.Position, T("Position"))" />
+                        <th scope="col">@T("Manager")</th>
+                        <th scope="col">@T("Work email")</th>
+                        <th scope="col">@T("Type")</th>
+                        <partial name="_SortHeader" model="@Header(EmployeeReportSort.Status, T("Status"))" />
                     </tr>
                 </thead>
                 <tbody>
@@ -99,14 +99,14 @@
                             <td class="stacked-title"><a asp-controller="Employees" asp-action="Details" asp-route-id="@employee.Id">@employee.Name</a></td>
                             <td class="wide-only">@employee.Department</td>
                             <td class="stacked-text"><span class="phone-only">@employee.Department, </span>@employee.Position</td>
-                            <td class="wide-only">@(employee.Manager ?? "None")</td>
+                            <td class="wide-only">@(employee.Manager ?? T("None"))</td>
                             <td class="wide-only">@employee.WorkEmail</td>
                             <td class="wide-only text-nowrap">@employee.Type.ToText()</td>
                             <td class="stacked-status">
                                 <partial name="_EmployeeStatus" model="employee.Status" />
                                 @if (employee.IsOnLeave)
                                 {
-                                    <span class="status status-leave">On leave</span>
+                                    <span class="status status-leave">@T("On leave")</span>
                                 }
                             </td>
                         </tr>

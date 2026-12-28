@@ -1,11 +1,11 @@
 @* Every page of a signed-in user: the side menu and the page next to it. *@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="@Languages.Current" dir="@Languages.Direction">
 <head>
     <partial name="_Head" />
 </head>
 <body>
-    <a class="skip-link" href="#content">Skip to content</a>
+    <a class="skip-link" href="#content">@T("Skip to content")</a>
     <div class="app-shell">
         <partial name="_Sidebar" />
         @* The bell reads the database, so the error pages leave it out: they must work when the database is down. *@
@@ -16,7 +16,7 @@
         <main id="content" class="app-content" tabindex="-1">
             @if (TempData["Success"] is string success)
             {
-                <div class="alert alert-success" role="status">@success</div>
+                <div class="alert alert-success" role="status">@Translate(success)</div>
             }
             @RenderBody()
         </main>

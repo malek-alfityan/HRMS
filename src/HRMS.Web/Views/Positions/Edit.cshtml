@@ -1,11 +1,11 @@
 @model PositionFormViewModel
 @{
-    ViewData["Title"] = "Edit position";
+    ViewData["Title"] = T("Edit position");
 }
 
-<a class="back-link" asp-action="Index">Back to positions</a>
+<a class="back-link" asp-action="Index">@T("Back to positions")</a>
 <div class="page-head">
-    <h1>Edit position</h1>
+    <h1>@T("Edit position")</h1>
 </div>
 
 <form class="form-page" asp-action="Edit" method="post">
@@ -16,18 +16,18 @@
             <div class="col-md-6">
                 <label asp-for="IsActive" class="form-label"></label>
                 <select asp-for="IsActive" class="form-select" aria-describedby="status-help">
-                    <option value="true">Active</option>
-                    <option value="false">Inactive</option>
+                    <option value="true">@T("Active")</option>
+                    <option value="false">@T("Inactive")</option>
                 </select>
                 <span asp-validation-for="IsActive" class="field-error"></span>
-                <div id="status-help" class="form-text">An inactive position cannot be given to anyone new. Employees who hold it keep it.</div>
+                <div id="status-help" class="form-text">@T("An inactive position cannot be given to anyone new. Employees who hold it keep it.")</div>
             </div>
         </div>
     </div>
     <div class="form-actions">
-        <button type="submit" class="btn btn-primary">Save changes</button>
-        <a class="btn btn-outline-secondary" asp-action="Index">Cancel</a>
-        <a class="btn btn-link text-danger ms-sm-auto" asp-action="Delete" asp-route-id="@ViewContext.RouteData.Values["id"]">Delete position</a>
+        <button type="submit" class="btn btn-primary">@T("Save changes")</button>
+        <a class="btn btn-outline-secondary" asp-action="Index">@T("Cancel")</a>
+        <a class="btn btn-link text-danger ms-sm-auto" asp-action="Delete" asp-route-id="@ViewContext.RouteData.Values["id"]">@T("Delete position")</a>
     </div>
 </form>
 

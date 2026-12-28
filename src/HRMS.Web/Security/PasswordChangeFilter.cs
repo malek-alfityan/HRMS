@@ -1,5 +1,6 @@
 using HRMS.Application.Common;
 using HRMS.Application.Identity.Contracts;
+using HRMS.Web.Localization;
 
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
@@ -24,8 +25,8 @@ internal sealed class PasswordChangeFilter(ProblemDetailsFactory problems) : IRe
                 ? new ObjectResult(problems.CreateProblemDetails(
                     context.HttpContext,
                     StatusCodes.Status403Forbidden,
-                    UserMessages.PasswordChangeRequiredTitle,
-                    detail: UserMessages.PasswordChangeRequired))
+                    Texts.T(UserMessages.PasswordChangeRequiredTitle),
+                    detail: Texts.T(UserMessages.PasswordChangeRequired)))
                 : new RedirectToActionResult("ChangePassword", "Account", null);
         }
     }

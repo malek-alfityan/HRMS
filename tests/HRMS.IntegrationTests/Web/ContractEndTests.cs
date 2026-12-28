@@ -39,7 +39,7 @@ public class ContractEndTests(TestDatabase database) : WebTest
         Assert.DoesNotContain(user.Id, sent);
 
         Assert.Contains(
-            $"Dana User's contract end date is {end.ToShortText()}. Please renew the contract or end the service.",
+            $"Dana User's contract end date is {end.ToText()}. Please renew the contract or end the service.",
             await HtmlAsync(await officerClient.GetAsync("/Notifications")));
         await using var db = database.CreateContext();
         var id = await db.Notifications.Where(n => n.RecipientUserId == officer.Id && n.RelatedId == employee).Select(n => n.Id).SingleAsync();

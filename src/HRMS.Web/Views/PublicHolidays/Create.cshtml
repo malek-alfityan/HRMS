@@ -1,16 +1,16 @@
 @model HolidayCreateViewModel
 @{
-    ViewData["Title"] = "Add public holiday";
+    ViewData["Title"] = T("Add public holiday");
 }
 
-<a class="back-link" asp-action="Index">Back to public holidays</a>
+<a class="back-link" asp-action="Index">@T("Back to public holidays")</a>
 <div class="page-head">
-    <h1>Add public holiday</h1>
+    <h1>@T("Add public holiday")</h1>
 </div>
 
 <form class="form-page" asp-action="Create" method="post">
     <partial name="_FormErrors" />
-    <p>Employees with approved leave on these days get the days back and are notified.</p>
+    <p>@T("Employees with approved leave on these days get the days back and are notified.")</p>
     <div class="card">
         <div class="card-body row g-3">
             <partial name="_NameFields" />
@@ -20,16 +20,16 @@
                 <span asp-validation-for="From" class="field-error"></span>
             </div>
             <div class="col-md-6">
-                <label asp-for="To" class="form-label"></label> <span class="optional">(optional)</span>
+                <label asp-for="To" class="form-label"></label> <span class="optional">@T("(optional)")</span>
                 <input asp-for="To" class="form-control" type="date" asp-format="{0:yyyy-MM-dd}" aria-describedby="to-help" />
                 <span asp-validation-for="To" class="field-error"></span>
-                <div id="to-help" class="form-text">Leave it empty for a holiday of one day.</div>
+                <div id="to-help" class="form-text">@T("Leave it empty for a holiday of one day.")</div>
             </div>
         </div>
     </div>
     <div class="form-actions">
-        <button type="submit" class="btn btn-primary">Add public holiday</button>
-        <a class="btn btn-outline-secondary" asp-action="Index">Cancel</a>
+        <button type="submit" class="btn btn-primary">@T("Add public holiday")</button>
+        <a class="btn btn-outline-secondary" asp-action="Index">@T("Cancel")</a>
     </div>
 </form>
 

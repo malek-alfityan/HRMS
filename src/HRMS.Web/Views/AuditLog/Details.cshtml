@@ -4,45 +4,45 @@
 }
 
 <div class="compact">
-    <a class="back-link" asp-action="Index">Audit log</a>
+    <a class="back-link" asp-action="Index">@T("Audit log")</a>
     <div class="page-head">
         <div>
             <h1>@AuditText.Title(Model)</h1>
             @if (Model.Record is not null)
             {
-                <p class="text-break">@Model.Record</p>
+                <p class="text-break">@AuditText.Record(Model)</p>
             }
         </div>
     </div>
 
     <dl class="details audit-facts">
-        <dt>Done by</dt>
+        <dt>@T("Done by")</dt>
         <dd>@AuditText.Actor(Model)</dd>
-        <dt>Time</dt>
+        <dt>@T("Time")</dt>
         <dd>@Model.OccurredAt.ToText()</dd>
-        <dt>Result</dt>
+        <dt>@T("Result")</dt>
         <dd>@AuditText.Outcome(Model.Outcome)</dd>
-        <dt>From</dt>
+        <dt>@T("From")</dt>
         <dd>@AuditText.Source(Model.Source)</dd>
         @if (Model.RequestNumber is not null)
         {
-            <dt>Request number</dt>
+            <dt>@T("Request number")</dt>
             <dd>@Model.RequestNumber</dd>
         }
     </dl>
 
     @if (Model.Changes.Count > 0)
     {
-        <h2 class="section-title">What changed</h2>
+        <h2 class="section-title">@T("What changed")</h2>
         @if (Model.ShowsValues)
         {
             <div class="table-box">
                 <table class="table stacked">
                     <thead>
                         <tr>
-                            <th scope="col">Field</th>
-                            <th scope="col">Before</th>
-                            <th scope="col">After</th>
+                            <th scope="col">@T("Field")</th>
+                            <th scope="col">@T("Before")</th>
+                            <th scope="col">@T("After")</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -54,7 +54,7 @@
                                 <td class="stacked-title">@AuditText.Field(Model, change.Field)</td>
                                 <td class="wide-only text-break">@before</td>
                                 <td class="wide-only text-break">@after</td>
-                                <td class="stacked-text stacked-wide phone-only">Before: @before<br />After: @after</td>
+                                <td class="stacked-text stacked-wide phone-only">@T("Before: {0}", before)<br />@T("After: {0}", after)</td>
                             </tr>
                         }
                     </tbody>
@@ -63,8 +63,8 @@
         }
         else
         {
-            <p class="mb-1">@string.Join(", ", Model.Changes.Select(change => AuditText.Field(Model, change.Field)))</p>
-            <p class="text-body-secondary mb-0">Your role does not show the values of HR records.</p>
+            <p class="mb-1">@string.Join(T(", "), Model.Changes.Select(change => AuditText.Field(Model, change.Field)))</p>
+            <p class="text-body-secondary mb-0">@T("Your role does not show the values of HR records.")</p>
         }
     }
 </div>

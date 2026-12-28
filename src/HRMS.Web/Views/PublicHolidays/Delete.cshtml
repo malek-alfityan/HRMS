@@ -1,13 +1,13 @@
 @model HRMS.Application.Attendance.HolidayItem
 @{
-    ViewData["Title"] = "Delete public holiday";
+    ViewData["Title"] = T("Delete public holiday");
 }
 
-<a class="back-link" asp-action="Edit" asp-route-id="@Model.Id">Back to public holiday</a>
+<a class="back-link" asp-action="Edit" asp-route-id="@Model.Id">@T("Back to public holiday")</a>
 <div class="page-head">
     <div>
-        <h1>Delete this public holiday?</h1>
-        <p>@Model.NameEn, @Model.Date.ToText()</p>
+        <h1>@T("Delete this public holiday?")</h1>
+        <p>@Model.NameEn@T(", ")@Model.Date.ToText()</p>
     </div>
 </div>
 
@@ -15,11 +15,11 @@
     <partial name="_FormErrors" />
     <div class="card">
         <div class="card-body">
-            <p class="mb-0">Only this day will be deleted. It will be counted as a normal day, also in approved leave, and this cannot be undone.</p>
+            <p class="mb-0">@T("Only this day will be deleted. It will be counted as a normal day, also in approved leave, and this cannot be undone.")</p>
         </div>
     </div>
     <div class="form-actions">
-        <button type="submit" class="btn btn-danger">Delete public holiday</button>
-        <a class="btn btn-outline-secondary" asp-action="Edit" asp-route-id="@Model.Id">Cancel</a>
+        <button type="submit" class="btn btn-danger">@T("Delete public holiday")</button>
+        <a class="btn btn-outline-secondary" asp-action="Edit" asp-route-id="@Model.Id">@T("Cancel")</a>
     </div>
 </form>

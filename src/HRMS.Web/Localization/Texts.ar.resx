@@ -1,0 +1,3007 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Arabic texts of the site. The name of each is its English text (see Texts.cs). -->
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="(already added)" xml:space="preserve">
+    <value>(مضافة من قبل)</value>
+  </data>
+  <data name="(estimated)" xml:space="preserve">
+    <value>(تقديري)</value>
+  </data>
+  <data name="(optional)" xml:space="preserve">
+    <value>(اختياري)</value>
+  </data>
+  <data name="(weekend)" xml:space="preserve">
+    <value>(عطلة أسبوعية)</value>
+  </data>
+  <data name=", " xml:space="preserve">
+    <value>، </value>
+  </data>
+  <data name="1 approved leave that ends on {0} will end on the last working day." xml:space="preserve">
+    <value>إجازة مقبولة تنتهي بتاريخ {0} ستنتهي في آخر يوم عمل.</value>
+  </data>
+  <data name="A cancelled request cannot be reopened. You can submit a new one at any time." xml:space="preserve">
+    <value>لا يمكن إعادة فتح طلب ملغى. يمكنك تقديم طلب جديد في أي وقت.</value>
+  </data>
+  <data name="A check-in earlier than this before the start of work is marked as outside work hours." xml:space="preserve">
+    <value>الدخول قبل بداية الدوام بأكثر من هذه المدة يُعتبر خارج الدوام.</value>
+  </data>
+  <data name="A check-in later than this after the start of work is late." xml:space="preserve">
+    <value>الدخول بعد بداية الدوام بأكثر من هذه المدة يُحسب تأخيرًا.</value>
+  </data>
+  <data name="A department that still has employees cannot be made inactive." xml:space="preserve">
+    <value>لا يمكن جعل القسم غير نشط وفيه موظفون.</value>
+  </data>
+  <data name="A disabled account cannot sign in. The employee record is not affected, and you can enable the account again." xml:space="preserve">
+    <value>لا يمكن تسجيل الدخول بحساب معطّل. لا يتأثر سجل الموظف، ويمكنك تفعيل الحساب مرة أخرى.</value>
+  </data>
+  <data name="A manager change keeps the department and the position. Please choose a transfer or a promotion instead." xml:space="preserve">
+    <value>تغيير المدير لا يغير القسم ولا المسمى الوظيفي. يرجى اختيار نقل أو ترقية بدلًا من ذلك.</value>
+  </data>
+  <data name="A new employee must start as Active or Probation." xml:space="preserve">
+    <value>يجب أن يبدأ الموظف الجديد بحالة نشط أو فترة تجربة.</value>
+  </data>
+  <data name="A non-empty request body is required." xml:space="preserve">
+    <value>لا يمكن أن يكون الطلب فارغًا.</value>
+  </data>
+  <data name="A promotion needs a different position." xml:space="preserve">
+    <value>تحتاج الترقية إلى مسمى وظيفي مختلف.</value>
+  </data>
+  <data name="A public holiday during your leave for {0} was removed. The day counts as leave again." xml:space="preserve">
+    <value>حُذفت عطلة رسمية خلال إجازتك للفترة {0}، وعاد اليوم يُحسب من الإجازة.</value>
+  </data>
+  <data name="A public holiday was added during your leave for {0}. It does not count as leave." xml:space="preserve">
+    <value>أضيفت عطلة رسمية خلال إجازتك للفترة {0}، ولا تُحسب من الإجازة.</value>
+  </data>
+  <data name="A record with the same details already exists. Please review the code, number, or email address and try again." xml:space="preserve">
+    <value>يوجد سجل بالبيانات نفسها. يرجى مراجعة الرمز أو الرقم أو البريد الإلكتروني ثم المحاولة مرة أخرى.</value>
+  </data>
+  <data name="A rejected or cancelled request cannot be cancelled again." xml:space="preserve">
+    <value>لا يمكن إلغاء طلب مرفوض أو ملغى.</value>
+  </data>
+  <data name="A request must stay within one calendar year. Please submit a separate request for each year." xml:space="preserve">
+    <value>يجب أن يكون الطلب ضمن سنة ميلادية واحدة. يرجى تقديم طلب منفصل لكل سنة.</value>
+  </data>
+  <data name="A transfer needs a different department." xml:space="preserve">
+    <value>يحتاج النقل إلى قسم مختلف.</value>
+  </data>
+  <data name="A value for the '{0}' parameter or property was not provided." xml:space="preserve">
+    <value>لم يتم إدخال قيمة لـ '{0}'.</value>
+  </data>
+  <data name="A value is required." xml:space="preserve">
+    <value>يجب إدخال قيمة.</value>
+  </data>
+  <data name="Absent" xml:space="preserve">
+    <value>غياب</value>
+  </data>
+  <data name="Access" xml:space="preserve">
+    <value>الوصول إلى الحساب</value>
+  </data>
+  <data name="Access denied" xml:space="preserve">
+    <value>الوصول مرفوض</value>
+  </data>
+  <data name="Accounts" xml:space="preserve">
+    <value>الحسابات</value>
+  </data>
+  <data name="Action" xml:space="preserve">
+    <value>الإجراء</value>
+  </data>
+  <data name="Actions" xml:space="preserve">
+    <value>الإجراءات</value>
+  </data>
+  <data name="Activate" xml:space="preserve">
+    <value>تفعيل</value>
+  </data>
+  <data name="Activate employee" xml:space="preserve">
+    <value>تفعيل الموظف</value>
+  </data>
+  <data name="Active" xml:space="preserve">
+    <value>نشط</value>
+  </data>
+  <data name="Active employees" xml:space="preserve">
+    <value>الموظفون النشطون</value>
+  </data>
+  <data name="Active employees by department" xml:space="preserve">
+    <value>الموظفون النشطون حسب القسم</value>
+  </data>
+  <data name="Add attendance record" xml:space="preserve">
+    <value>إضافة سجل حضور</value>
+  </data>
+  <data name="Add department" xml:space="preserve">
+    <value>إضافة قسم</value>
+  </data>
+  <data name="Add employee" xml:space="preserve">
+    <value>إضافة موظف</value>
+  </data>
+  <data name="Add leave type" xml:space="preserve">
+    <value>إضافة نوع إجازة</value>
+  </data>
+  <data name="Add position" xml:space="preserve">
+    <value>إضافة مسمى وظيفي</value>
+  </data>
+  <data name="Add public holiday" xml:space="preserve">
+    <value>إضافة عطلة رسمية</value>
+  </data>
+  <data name="Add record" xml:space="preserve">
+    <value>إضافة سجل</value>
+  </data>
+  <data name="Add selected holidays" xml:space="preserve">
+    <value>إضافة العطل المحددة</value>
+  </data>
+  <data name="Add {0}, {1}" xml:space="preserve">
+    <value>إضافة {0}، {1}</value>
+  </data>
+  <data name="Administration" xml:space="preserve">
+    <value>إدارة النظام</value>
+  </data>
+  <data name="After" xml:space="preserve">
+    <value>بعد</value>
+  </data>
+  <data name="After {0}, and not later than today." xml:space="preserve">
+    <value>بعد {0}، وليس بعد اليوم.</value>
+  </data>
+  <data name="After: {0}" xml:space="preserve">
+    <value>بعد: {0}</value>
+  </data>
+  <data name="All departments" xml:space="preserve">
+    <value>كل الأقسام</value>
+  </data>
+  <data name="All employees" xml:space="preserve">
+    <value>كل الموظفين</value>
+  </data>
+  <data name="All leave balances for {0} are up to date." xml:space="preserve">
+    <value>كل أرصدة الإجازات لسنة {0} محدّثة.</value>
+  </data>
+  <data name="All leave types" xml:space="preserve">
+    <value>كل أنواع الإجازات</value>
+  </data>
+  <data name="All months" xml:space="preserve">
+    <value>كل الأشهر</value>
+  </data>
+  <data name="All positions" xml:space="preserve">
+    <value>كل المسميات</value>
+  </data>
+  <data name="All records" xml:space="preserve">
+    <value>كل السجلات</value>
+  </data>
+  <data name="All reports" xml:space="preserve">
+    <value>كل التقارير</value>
+  </data>
+  <data name="All results" xml:space="preserve">
+    <value>كل النتائج</value>
+  </data>
+  <data name="All roles" xml:space="preserve">
+    <value>كل الأدوار</value>
+  </data>
+  <data name="All statuses" xml:space="preserve">
+    <value>كل الحالات</value>
+  </data>
+  <data name="All types" xml:space="preserve">
+    <value>كل الأنواع</value>
+  </data>
+  <data name="All {0} employee" xml:space="preserve">
+    <value>كل الموظفين ({0})</value>
+  </data>
+  <data name="All {0} employees" xml:space="preserve">
+    <value>كل الموظفين ({0})</value>
+  </data>
+  <data name="An account with this email already exists. If the employee has returned to the company, open that account and link it to the new employee record." xml:space="preserve">
+    <value>يوجد حساب بهذا البريد. إذا عاد الموظف إلى الشركة، افتح ذلك الحساب واربطه بسجل الموظف الجديد.</value>
+  </data>
+  <data name="An employee cannot be their own manager." xml:space="preserve">
+    <value>لا يمكن أن يكون الموظف مديرًا لنفسه.</value>
+  </data>
+  <data name="An employee cannot decide on their own leave request." xml:space="preserve">
+    <value>لا يمكن للموظف أن يقرر في طلب إجازته.</value>
+  </data>
+  <data name="An employee who is checked in is checked out now. Approved leave does not change, and leave requests without an answer wait until the employee returns." xml:space="preserve">
+    <value>إذا كان الموظف على رأس الدوام الآن، يُسجَّل خروجه فورًا. الإجازات المقبولة لا تتغير، والطلبات التي لم يُرد عليها تنتظر حتى يعود الموظف.</value>
+  </data>
+  <data name="An employee whose service has ended cannot be changed." xml:space="preserve">
+    <value>لا يمكن تعديل موظف انتهت خدمته.</value>
+  </data>
+  <data name="An inactive position cannot be given to anyone new. Employees who hold it keep it." xml:space="preserve">
+    <value>لا يمكن إعطاء المسمى غير النشط لموظف جديد. ويبقى للموظفين الحاليين عليه.</value>
+  </data>
+  <data name="An inactive type is not offered in new requests. Requests already submitted continue." xml:space="preserve">
+    <value>النوع غير النشط لا يظهر في الطلبات الجديدة. الطلبات المقدمة من قبل تستمر.</value>
+  </data>
+  <data name="Any department" xml:space="preserve">
+    <value>أي قسم</value>
+  </data>
+  <data name="API" xml:space="preserve">
+    <value>واجهة API</value>
+  </data>
+  <data name="Approval rate" xml:space="preserve">
+    <value>نسبة القبول</value>
+  </data>
+  <data name="Approval rate %" xml:space="preserve">
+    <value>نسبة القبول %</value>
+  </data>
+  <data name="Approve" xml:space="preserve">
+    <value>موافقة</value>
+  </data>
+  <data name="Approved" xml:space="preserve">
+    <value>مقبول</value>
+  </data>
+  <data name="Approver" xml:space="preserve">
+    <value>صاحب القرار</value>
+  </data>
+  <data name="April" xml:space="preserve">
+    <value>نيسان</value>
+  </data>
+  <data name="Arabic first name" xml:space="preserve">
+    <value>الاسم الأول بالعربية</value>
+  </data>
+  <data name="Arabic last name" xml:space="preserve">
+    <value>اسم العائلة بالعربية</value>
+  </data>
+  <data name="Arabic name" xml:space="preserve">
+    <value>الاسم بالعربية</value>
+  </data>
+  <data name="Arabic title" xml:space="preserve">
+    <value>المسمى بالعربية</value>
+  </data>
+  <data name="At least 8 characters, with an uppercase letter, a lowercase letter, a number and a symbol." xml:space="preserve">
+    <value>8 أحرف على الأقل، فيها حرف إنجليزي كبير وحرف صغير ورقم ورمز.</value>
+  </data>
+  <data name="At least 8 characters, with an uppercase letter, a lowercase letter, a number and a symbol. The user must choose a new password at the first sign-in." xml:space="preserve">
+    <value>8 أحرف على الأقل، فيها حرف إنجليزي كبير وحرف صغير ورقم ورمز. على المستخدم اختيار كلمة مرور جديدة عند أول تسجيل دخول.</value>
+  </data>
+  <data name="At least 8 characters, with an uppercase letter, a lowercase letter, a number and a symbol. The user must choose a new password at the next sign-in." xml:space="preserve">
+    <value>8 أحرف على الأقل، فيها حرف إنجليزي كبير وحرف صغير ورقم ورمز. على المستخدم اختيار كلمة مرور جديدة عند تسجيل الدخول القادم.</value>
+  </data>
+  <data name="Attendance" xml:space="preserve">
+    <value>الحضور</value>
+  </data>
+  <data name="Attendance and leave" xml:space="preserve">
+    <value>الحضور والإجازات</value>
+  </data>
+  <data name="Attendance record" xml:space="preserve">
+    <value>سجل حضور</value>
+  </data>
+  <data name="Attendance summary" xml:space="preserve">
+    <value>ملخص الحضور</value>
+  </data>
+  <data name="Audit log" xml:space="preserve">
+    <value>سجل التدقيق</value>
+  </data>
+  <data name="Audit outcome is not valid." xml:space="preserve">
+    <value>نتيجة سجل التدقيق غير صحيحة.</value>
+  </data>
+  <data name="Audit source is not valid." xml:space="preserve">
+    <value>مصدر سجل التدقيق غير صحيح.</value>
+  </data>
+  <data name="Auditor" xml:space="preserve">
+    <value>المدقق</value>
+  </data>
+  <data name="August" xml:space="preserve">
+    <value>آب</value>
+  </data>
+  <data name="Back" xml:space="preserve">
+    <value>رجوع</value>
+  </data>
+  <data name="Back to attendance" xml:space="preserve">
+    <value>العودة إلى الحضور</value>
+  </data>
+  <data name="Back to attendance record" xml:space="preserve">
+    <value>العودة إلى سجل الحضور</value>
+  </data>
+  <data name="Back to department" xml:space="preserve">
+    <value>العودة إلى القسم</value>
+  </data>
+  <data name="Back to departments" xml:space="preserve">
+    <value>العودة إلى الأقسام</value>
+  </data>
+  <data name="Back to employees" xml:space="preserve">
+    <value>العودة إلى الموظفين</value>
+  </data>
+  <data name="Back to home" xml:space="preserve">
+    <value>العودة إلى الرئيسية</value>
+  </data>
+  <data name="Back to leave approvals" xml:space="preserve">
+    <value>العودة إلى الموافقة على الإجازات</value>
+  </data>
+  <data name="Back to leave balances" xml:space="preserve">
+    <value>العودة إلى أرصدة الإجازات</value>
+  </data>
+  <data name="Back to leave request" xml:space="preserve">
+    <value>العودة إلى طلب الإجازة</value>
+  </data>
+  <data name="Back to leave type" xml:space="preserve">
+    <value>العودة إلى نوع الإجازة</value>
+  </data>
+  <data name="Back to leave types" xml:space="preserve">
+    <value>العودة إلى أنواع الإجازات</value>
+  </data>
+  <data name="Back to my leave requests" xml:space="preserve">
+    <value>العودة إلى طلبات إجازاتي</value>
+  </data>
+  <data name="Back to position" xml:space="preserve">
+    <value>العودة إلى المسمى الوظيفي</value>
+  </data>
+  <data name="Back to positions" xml:space="preserve">
+    <value>العودة إلى المسميات الوظيفية</value>
+  </data>
+  <data name="Back to profile" xml:space="preserve">
+    <value>العودة إلى الملف</value>
+  </data>
+  <data name="Back to public holiday" xml:space="preserve">
+    <value>العودة إلى العطلة الرسمية</value>
+  </data>
+  <data name="Back to public holidays" xml:space="preserve">
+    <value>العودة إلى العطل الرسمية</value>
+  </data>
+  <data name="Back to user accounts" xml:space="preserve">
+    <value>العودة إلى حسابات المستخدمين</value>
+  </data>
+  <data name="Balance" xml:space="preserve">
+    <value>الرصيد</value>
+  </data>
+  <data name="Before" xml:space="preserve">
+    <value>قبل</value>
+  </data>
+  <data name="Before: {0}" xml:space="preserve">
+    <value>قبل: {0}</value>
+  </data>
+  <data name="By department" xml:space="preserve">
+    <value>حسب القسم</value>
+  </data>
+  <data name="By department and position" xml:space="preserve">
+    <value>حسب القسم والمسمى الوظيفي</value>
+  </data>
+  <data name="By leave type" xml:space="preserve">
+    <value>حسب نوع الإجازة</value>
+  </data>
+  <data name="Calculated by months" xml:space="preserve">
+    <value>تُحسب حسب الأشهر</value>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>إلغاء</value>
+  </data>
+  <data name="Cancel leave request" xml:space="preserve">
+    <value>إلغاء طلب الإجازة</value>
+  </data>
+  <data name="Cancel request" xml:space="preserve">
+    <value>إلغاء الطلب</value>
+  </data>
+  <data name="Cancel this leave request?" xml:space="preserve">
+    <value>هل تريد إلغاء طلب الإجازة هذا؟</value>
+  </data>
+  <data name="Cancelled" xml:space="preserve">
+    <value>ملغى</value>
+  </data>
+  <data name="Carried over" xml:space="preserve">
+    <value>مرحّلة</value>
+  </data>
+  <data name="Carried over days" xml:space="preserve">
+    <value>الأيام المرحّلة</value>
+  </data>
+  <data name="Carries over" xml:space="preserve">
+    <value>تنتقل إلى السنة التالية</value>
+  </data>
+  <data name="Change" xml:space="preserve">
+    <value>التغيير</value>
+  </data>
+  <data name="Change of direct manager only" xml:space="preserve">
+    <value>تغيير المدير المباشر فقط</value>
+  </data>
+  <data name="Change password" xml:space="preserve">
+    <value>تغيير كلمة المرور</value>
+  </data>
+  <data name="Change reason" xml:space="preserve">
+    <value>سبب التغيير</value>
+  </data>
+  <data name="Changes apply to attendance recorded from now on. Earlier days stay as they are." xml:space="preserve">
+    <value>تُطبق التغييرات على الحضور المسجل من الآن فصاعدًا. الأيام السابقة تبقى كما هي.</value>
+  </data>
+  <data name="Check in" xml:space="preserve">
+    <value>تسجيل الدخول إلى الدوام</value>
+  </data>
+  <data name="Check out" xml:space="preserve">
+    <value>تسجيل الخروج من الدوام</value>
+  </data>
+  <data name="Check-in" xml:space="preserve">
+    <value>الدخول</value>
+  </data>
+  <data name="Check-out" xml:space="preserve">
+    <value>الخروج</value>
+  </data>
+  <data name="Check-out must be after check-in." xml:space="preserve">
+    <value>يجب أن يكون الخروج بعد الدخول.</value>
+  </data>
+  <data name="Checked in at {0}" xml:space="preserve">
+    <value>تم تسجيل الدخول الساعة {0}</value>
+  </data>
+  <data name="Checked out at {0}" xml:space="preserve">
+    <value>تم تسجيل الخروج الساعة {0}</value>
+  </data>
+  <data name="Choose a department" xml:space="preserve">
+    <value>اختر القسم</value>
+  </data>
+  <data name="Choose a department only if this title exists in that department alone." xml:space="preserve">
+    <value>اختر قسمًا فقط إذا كان هذا المسمى موجودًا في ذلك القسم وحده.</value>
+  </data>
+  <data name="Choose a manager" xml:space="preserve">
+    <value>اختر المدير</value>
+  </data>
+  <data name="Choose a position" xml:space="preserve">
+    <value>اختر المسمى الوظيفي</value>
+  </data>
+  <data name="Choose a reason" xml:space="preserve">
+    <value>اختر السبب</value>
+  </data>
+  <data name="Choose a role" xml:space="preserve">
+    <value>اختر الدور</value>
+  </data>
+  <data name="Choose a section from the menu to start." xml:space="preserve">
+    <value>اختر قسمًا من القائمة للبدء.</value>
+  </data>
+  <data name="Choose a type" xml:space="preserve">
+    <value>اختر النوع</value>
+  </data>
+  <data name="Choose an employee" xml:space="preserve">
+    <value>اختر الموظف</value>
+  </data>
+  <data name="Clear" xml:space="preserve">
+    <value>مسح</value>
+  </data>
+  <data name="Close" xml:space="preserve">
+    <value>إغلاق</value>
+  </data>
+  <data name="Code" xml:space="preserve">
+    <value>الرمز</value>
+  </data>
+  <data name="Comment" xml:space="preserve">
+    <value>التعليق</value>
+  </data>
+  <data name="Complete" xml:space="preserve">
+    <value>مكتمل</value>
+  </data>
+  <data name="Confirm and save" xml:space="preserve">
+    <value>تأكيد وحفظ</value>
+  </data>
+  <data name="Confirm new password" xml:space="preserve">
+    <value>تأكيد كلمة المرور الجديدة</value>
+  </data>
+  <data name="Contact" xml:space="preserve">
+    <value>معلومات التواصل</value>
+  </data>
+  <data name="Contract" xml:space="preserve">
+    <value>عقد</value>
+  </data>
+  <data name="Contract end date" xml:space="preserve">
+    <value>تاريخ نهاية العقد</value>
+  </data>
+  <data name="Contract ended" xml:space="preserve">
+    <value>انتهاء العقد</value>
+  </data>
+  <data name="Correct" xml:space="preserve">
+    <value>تصحيح</value>
+  </data>
+  <data name="Correct attendance" xml:space="preserve">
+    <value>تصحيح الحضور</value>
+  </data>
+  <data name="Corrected" xml:space="preserve">
+    <value>مصحح</value>
+  </data>
+  <data name="Correction reason" xml:space="preserve">
+    <value>سبب التصحيح</value>
+  </data>
+  <data name="Counted" xml:space="preserve">
+    <value>تُحسب</value>
+  </data>
+  <data name="Counts toward department limit" xml:space="preserve">
+    <value>تُحسب ضمن حد القسم</value>
+  </data>
+  <data name="Counts toward the department limit" xml:space="preserve">
+    <value>تُحسب ضمن حد القسم</value>
+  </data>
+  <data name="Create account" xml:space="preserve">
+    <value>إنشاء حساب</value>
+  </data>
+  <data name="Current" xml:space="preserve">
+    <value>حتى الآن</value>
+  </data>
+  <data name="Current assignment" xml:space="preserve">
+    <value>الوضع الحالي</value>
+  </data>
+  <data name="Current employees" xml:space="preserve">
+    <value>الموظفون الحاليون</value>
+  </data>
+  <data name="Current end date" xml:space="preserve">
+    <value>تاريخ النهاية الحالي</value>
+  </data>
+  <data name="Current password" xml:space="preserve">
+    <value>كلمة المرور الحالية</value>
+  </data>
+  <data name="Current photo" xml:space="preserve">
+    <value>الصورة الحالية</value>
+  </data>
+  <data name="Current status:" xml:space="preserve">
+    <value>الحالة الحالية:</value>
+  </data>
+  <data name="Dashboard" xml:space="preserve">
+    <value>لوحة المتابعة</value>
+  </data>
+  <data name="Date" xml:space="preserve">
+    <value>التاريخ</value>
+  </data>
+  <data name="Dates" xml:space="preserve">
+    <value>التواريخ</value>
+  </data>
+  <data name="Day" xml:space="preserve">
+    <value>اليوم</value>
+  </data>
+  <data name="Days" xml:space="preserve">
+    <value>الأيام</value>
+  </data>
+  <data name="Days absent" xml:space="preserve">
+    <value>أيام الغياب</value>
+  </data>
+  <data name="Days after long service" xml:space="preserve">
+    <value>عدد الأيام بعد 5 سنوات</value>
+  </data>
+  <data name="Days approved" xml:space="preserve">
+    <value>الأيام المقبولة</value>
+  </data>
+  <data name="Days carried over from {0} are not included yet. Generate the balances of {1} again in January to add them." xml:space="preserve">
+    <value>الأيام المرحّلة من سنة {0} غير محسوبة بعد. أنشئ أرصدة سنة {1} مرة أخرى في كانون الثاني لإضافتها.</value>
+  </data>
+  <data name="Days for {0}" xml:space="preserve">
+    <value>أيام {0}</value>
+  </data>
+  <data name="Days in the past" xml:space="preserve">
+    <value>عدد الأيام السابقة المسموحة</value>
+  </data>
+  <data name="Days late" xml:space="preserve">
+    <value>أيام التأخير</value>
+  </data>
+  <data name="Days left" xml:space="preserve">
+    <value>الأيام المتبقية</value>
+  </data>
+  <data name="Days on leave" xml:space="preserve">
+    <value>أيام الإجازة</value>
+  </data>
+  <data name="Days per year" xml:space="preserve">
+    <value>عدد الأيام في السنة</value>
+  </data>
+  <data name="Days per year after 5 years" xml:space="preserve">
+    <value>عدد الأيام في السنة بعد 5 سنوات</value>
+  </data>
+  <data name="Days per year must be between 0 and {0}." xml:space="preserve">
+    <value>يجب أن يكون عدد الأيام في السنة بين 0 و{0}.</value>
+  </data>
+  <data name="Days present" xml:space="preserve">
+    <value>أيام الحضور</value>
+  </data>
+  <data name="Days present, late and absent, and missing hours, for each employee." xml:space="preserve">
+    <value>أيام الحضور والتأخير والغياب والساعات الناقصة لكل موظف.</value>
+  </data>
+  <data name="Days suspended" xml:space="preserve">
+    <value>أيام الإيقاف</value>
+  </data>
+  <data name="Days to deduct must be more than zero." xml:space="preserve">
+    <value>يجب أن يكون عدد الأيام المخصومة أكبر من صفر.</value>
+  </data>
+  <data name="Days to return must be more than zero." xml:space="preserve">
+    <value>يجب أن يكون عدد الأيام المُعادة أكبر من صفر.</value>
+  </data>
+  <data name="December" xml:space="preserve">
+    <value>كانون الأول</value>
+  </data>
+  <data name="Decided by" xml:space="preserve">
+    <value>صاحب القرار</value>
+  </data>
+  <data name="Decided on" xml:space="preserve">
+    <value>تاريخ القرار</value>
+  </data>
+  <data name="Decision" xml:space="preserve">
+    <value>القرار</value>
+  </data>
+  <data name="Decision time" xml:space="preserve">
+    <value>وقت القرار</value>
+  </data>
+  <data name="Deducted from a yearly balance" xml:space="preserve">
+    <value>تُخصم من رصيد سنوي</value>
+  </data>
+  <data name="Default days per year" xml:space="preserve">
+    <value>عدد الأيام في السنة</value>
+  </data>
+  <data name="Delete a department only if it was added by mistake. It will be removed from all lists." xml:space="preserve">
+    <value>لا تحذف القسم إلا إذا أضيف بالخطأ. سيُزال من كل القوائم.</value>
+  </data>
+  <data name="Delete a leave type only if it was added by mistake. It will be removed from all lists." xml:space="preserve">
+    <value>لا تحذف نوع الإجازة إلا إذا أضيف بالخطأ. سيُزال من كل القوائم.</value>
+  </data>
+  <data name="Delete a position only if it was added by mistake. It will be removed from all lists." xml:space="preserve">
+    <value>لا تحذف المسمى الوظيفي إلا إذا أضيف بالخطأ. سيُزال من كل القوائم.</value>
+  </data>
+  <data name="Delete department" xml:space="preserve">
+    <value>حذف القسم</value>
+  </data>
+  <data name="Delete employee" xml:space="preserve">
+    <value>حذف الموظف</value>
+  </data>
+  <data name="Delete leave type" xml:space="preserve">
+    <value>حذف نوع الإجازة</value>
+  </data>
+  <data name="Delete position" xml:space="preserve">
+    <value>حذف المسمى الوظيفي</value>
+  </data>
+  <data name="Delete public holiday" xml:space="preserve">
+    <value>حذف العطلة الرسمية</value>
+  </data>
+  <data name="Delete record" xml:space="preserve">
+    <value>حذف السجل</value>
+  </data>
+  <data name="Delete this department?" xml:space="preserve">
+    <value>هل تريد حذف هذا القسم؟</value>
+  </data>
+  <data name="Delete this leave type?" xml:space="preserve">
+    <value>هل تريد حذف نوع الإجازة هذا؟</value>
+  </data>
+  <data name="Delete this position?" xml:space="preserve">
+    <value>هل تريد حذف هذا المسمى الوظيفي؟</value>
+  </data>
+  <data name="Delete this public holiday?" xml:space="preserve">
+    <value>هل تريد حذف هذه العطلة الرسمية؟</value>
+  </data>
+  <data name="Delete this record?" xml:space="preserve">
+    <value>هل تريد حذف هذا السجل؟</value>
+  </data>
+  <data name="Deleted by" xml:space="preserve">
+    <value>حذفه</value>
+  </data>
+  <data name="Deleted employees" xml:space="preserve">
+    <value>الموظفون المحذوفون</value>
+  </data>
+  <data name="Deleted on" xml:space="preserve">
+    <value>تاريخ الحذف</value>
+  </data>
+  <data name="Department" xml:space="preserve">
+    <value>القسم</value>
+  </data>
+  <data name="Department and position" xml:space="preserve">
+    <value>القسم والمسمى الوظيفي</value>
+  </data>
+  <data name="Department head" xml:space="preserve">
+    <value>مدير القسم</value>
+  </data>
+  <data name="Department limit" xml:space="preserve">
+    <value>حد القسم</value>
+  </data>
+  <data name="Department Manager" xml:space="preserve">
+    <value>مدير القسم</value>
+  </data>
+  <data name="Departments" xml:space="preserve">
+    <value>الأقسام</value>
+  </data>
+  <data name="Description" xml:space="preserve">
+    <value>الوصف</value>
+  </data>
+  <data name="Direct manager" xml:space="preserve">
+    <value>المدير المباشر</value>
+  </data>
+  <data name="Disable account" xml:space="preserve">
+    <value>تعطيل الحساب</value>
+  </data>
+  <data name="Disabled" xml:space="preserve">
+    <value>معطّل</value>
+  </data>
+  <data name="Dismiss" xml:space="preserve">
+    <value>فصل</value>
+  </data>
+  <data name="Dismissal" xml:space="preserve">
+    <value>فصل</value>
+  </data>
+  <data name="Done" xml:space="preserve">
+    <value>تم</value>
+  </data>
+  <data name="Done by" xml:space="preserve">
+    <value>المنفذ</value>
+  </data>
+  <data name="Done by, name or email" xml:space="preserve">
+    <value>المنفذ، الاسم أو البريد</value>
+  </data>
+  <data name="Duration" xml:space="preserve">
+    <value>المدة</value>
+  </data>
+  <data name="Each account has one role. The user has to sign in again after a change." xml:space="preserve">
+    <value>لكل حساب دور واحد. على المستخدم تسجيل الدخول مجددًا بعد التغيير.</value>
+  </data>
+  <data name="Early arrival (minutes)" xml:space="preserve">
+    <value>الحضور المبكر (دقائق)</value>
+  </data>
+  <data name="Early arrival minutes" xml:space="preserve">
+    <value>دقائق الحضور المبكر</value>
+  </data>
+  <data name="Early arrival must be between 0 and {0} minutes." xml:space="preserve">
+    <value>يجب أن يكون الحضور المبكر بين 0 و{0} دقيقة.</value>
+  </data>
+  <data name="Edit" xml:space="preserve">
+    <value>تعديل</value>
+  </data>
+  <data name="Edit department" xml:space="preserve">
+    <value>تعديل القسم</value>
+  </data>
+  <data name="Edit employee" xml:space="preserve">
+    <value>تعديل الموظف</value>
+  </data>
+  <data name="Edit leave request" xml:space="preserve">
+    <value>تعديل طلب الإجازة</value>
+  </data>
+  <data name="Edit leave type" xml:space="preserve">
+    <value>تعديل نوع الإجازة</value>
+  </data>
+  <data name="Edit position" xml:space="preserve">
+    <value>تعديل المسمى الوظيفي</value>
+  </data>
+  <data name="Edit public holiday" xml:space="preserve">
+    <value>تعديل العطلة الرسمية</value>
+  </data>
+  <data name="Edit {0}, {1}" xml:space="preserve">
+    <value>تعديل {0}، {1}</value>
+  </data>
+  <data name="Effective date" xml:space="preserve">
+    <value>تاريخ السريان</value>
+  </data>
+  <data name="Email" xml:space="preserve">
+    <value>البريد الإلكتروني</value>
+  </data>
+  <data name="Email address" xml:space="preserve">
+    <value>البريد الإلكتروني</value>
+  </data>
+  <data name="Employee" xml:space="preserve">
+    <value>الموظف</value>
+  </data>
+  <data name="Employee directory" xml:space="preserve">
+    <value>دليل الموظفين</value>
+  </data>
+  <data name="Employee number" xml:space="preserve">
+    <value>الرقم الوظيفي</value>
+  </data>
+  <data name="Employees" xml:space="preserve">
+    <value>الموظفون</value>
+  </data>
+  <data name="Employees by status" xml:space="preserve">
+    <value>الموظفون حسب الحالة</value>
+  </data>
+  <data name="Employees in other departments hold this position. Please choose Any department." xml:space="preserve">
+    <value>يوجد موظفون في أقسام أخرى على هذا المسمى. يرجى اختيار "أي قسم".</value>
+  </data>
+  <data name="Employees who report to you" xml:space="preserve">
+    <value>الموظفون التابعون لك</value>
+  </data>
+  <data name="Employees with approved leave on these days get the days back and are notified." xml:space="preserve">
+    <value>الموظفون الذين لديهم إجازة مقبولة في هذه الأيام تعود إليهم الأيام ويصلهم إشعار.</value>
+  </data>
+  <data name="Employment" xml:space="preserve">
+    <value>التوظيف</value>
+  </data>
+  <data name="Employment history" xml:space="preserve">
+    <value>السجل الوظيفي</value>
+  </data>
+  <data name="Employment period" xml:space="preserve">
+    <value>الفترة الوظيفية</value>
+  </data>
+  <data name="Employment status" xml:space="preserve">
+    <value>حالة الموظف</value>
+  </data>
+  <data name="Employment type" xml:space="preserve">
+    <value>نوع الدوام</value>
+  </data>
+  <data name="Enable account" xml:space="preserve">
+    <value>تفعيل الحساب</value>
+  </data>
+  <data name="End date" xml:space="preserve">
+    <value>تاريخ النهاية</value>
+  </data>
+  <data name="End service" xml:space="preserve">
+    <value>إنهاء الخدمة</value>
+  </data>
+  <data name="Ended on" xml:space="preserve">
+    <value>انتهى بتاريخ</value>
+  </data>
+  <data name="Ends the service. This is permanent." xml:space="preserve">
+    <value>ينهي الخدمة نهائيًا.</value>
+  </data>
+  <data name="English first name" xml:space="preserve">
+    <value>الاسم الأول بالإنجليزية</value>
+  </data>
+  <data name="English last name" xml:space="preserve">
+    <value>اسم العائلة بالإنجليزية</value>
+  </data>
+  <data name="English name" xml:space="preserve">
+    <value>الاسم بالإنجليزية</value>
+  </data>
+  <data name="English title" xml:space="preserve">
+    <value>المسمى بالإنجليزية</value>
+  </data>
+  <data name="Entitled days" xml:space="preserve">
+    <value>الأيام المستحقة</value>
+  </data>
+  <data name="Every request with its days, its status and who decided." xml:space="preserve">
+    <value>كل طلب مع أيامه وحالته وصاحب القرار.</value>
+  </data>
+  <data name="Everyone with their department, position, manager and work email." xml:space="preserve">
+    <value>كل الموظفين مع القسم والمسمى الوظيفي والمدير وبريد العمل.</value>
+  </data>
+  <data name="Export CSV" xml:space="preserve">
+    <value>تنزيل CSV</value>
+  </data>
+  <data name="Exports" xml:space="preserve">
+    <value>الملفات المنزّلة</value>
+  </data>
+  <data name="Failed" xml:space="preserve">
+    <value>فشل</value>
+  </data>
+  <data name="February" xml:space="preserve">
+    <value>شباط</value>
+  </data>
+  <data name="Field" xml:space="preserve">
+    <value>الحقل</value>
+  </data>
+  <data name="First day" xml:space="preserve">
+    <value>اليوم الأول</value>
+  </data>
+  <data name="First name" xml:space="preserve">
+    <value>الاسم الأول</value>
+  </data>
+  <data name="First name (Arabic)" xml:space="preserve">
+    <value>الاسم الأول (بالعربية)</value>
+  </data>
+  <data name="For a period. The employee returns afterwards." xml:space="preserve">
+    <value>لفترة، ثم يعود الموظف بعدها.</value>
+  </data>
+  <data name="For an employee who forgot to check in." xml:space="preserve">
+    <value>للموظف الذي نسي تسجيل الدخول إلى الدوام.</value>
+  </data>
+  <data name="For example, G3" xml:space="preserve">
+    <value>مثال: G3</value>
+  </data>
+  <data name="For one year only. Days not used by then expire." xml:space="preserve">
+    <value>لسنة واحدة فقط، وبعدها تنتهي الأيام غير المستخدمة.</value>
+  </data>
+  <data name="For your security, please choose a new password before you continue." xml:space="preserve">
+    <value>لحماية حسابك، يرجى اختيار كلمة مرور جديدة قبل المتابعة.</value>
+  </data>
+  <data name="Forgot your password? Contact your system administrator to reset it." xml:space="preserve">
+    <value>نسيت كلمة المرور؟ تواصل مع مسؤول النظام لإعادة تعيينها.</value>
+  </data>
+  <data name="found" xml:space="preserve">
+    <value>(نتائج البحث)</value>
+  </data>
+  <data name="Friday" xml:space="preserve">
+    <value>الجمعة</value>
+  </data>
+  <data name="From" xml:space="preserve">
+    <value>من</value>
+  </data>
+  <data name="from {0}" xml:space="preserve">
+    <value>(من {0})</value>
+  </data>
+  <data name="From {0} to today." xml:space="preserve">
+    <value>من {0} حتى اليوم.</value>
+  </data>
+  <data name="Full time" xml:space="preserve">
+    <value>دوام كامل</value>
+  </data>
+  <data name="Generate balances" xml:space="preserve">
+    <value>إنشاء الأرصدة</value>
+  </data>
+  <data name="Generate balances for {0}" xml:space="preserve">
+    <value>إنشاء أرصدة سنة {0}</value>
+  </data>
+  <data name="Generate leave balances" xml:space="preserve">
+    <value>إنشاء أرصدة الإجازات</value>
+  </data>
+  <data name="Grade" xml:space="preserve">
+    <value>الدرجة</value>
+  </data>
+  <data name="Group" xml:space="preserve">
+    <value>التجميع</value>
+  </data>
+  <data name="Hidden" xml:space="preserve">
+    <value>مخفي</value>
+  </data>
+  <data name="Hire" xml:space="preserve">
+    <value>تعيين</value>
+  </data>
+  <data name="Hire date" xml:space="preserve">
+    <value>تاريخ التعيين</value>
+  </data>
+  <data name="Hired from {0}" xml:space="preserve">
+    <value>تم تعيينهم من {0}</value>
+  </data>
+  <data name="Hired on {0}" xml:space="preserve">
+    <value>تم تعيينهم بتاريخ {0}</value>
+  </data>
+  <data name="Holiday source is not valid." xml:space="preserve">
+    <value>مصدر العطلة غير صحيح.</value>
+  </data>
+  <data name="Holidays from" xml:space="preserve">
+    <value>مصدر العطل:</value>
+  </data>
+  <data name="Holidays of Jordan in {0}. Nothing is added until you choose it." xml:space="preserve">
+    <value>عطل الأردن في {0}. لن يُضاف شيء قبل أن تختاره.</value>
+  </data>
+  <data name="Home" xml:space="preserve">
+    <value>الرئيسية</value>
+  </data>
+  <data name="Hours missing" xml:space="preserve">
+    <value>الساعات الناقصة</value>
+  </data>
+  <data name="Hours worked" xml:space="preserve">
+    <value>ساعات العمل</value>
+  </data>
+  <data name="How long ago the first day of a request may be. 0 means today or later." xml:space="preserve">
+    <value>كم يومًا في الماضي يمكن أن يكون اليوم الأول من الطلب. الرقم 0 يعني اليوم أو بعده.</value>
+  </data>
+  <data name="How many people work in each department and position." xml:space="preserve">
+    <value>عدد الموظفين في كل قسم ومسمى وظيفي.</value>
+  </data>
+  <data name="How many requests were approved and rejected." xml:space="preserve">
+    <value>عدد الطلبات المقبولة والمرفوضة.</value>
+  </data>
+  <data name="Hr" xml:space="preserve">
+    <value>الموارد البشرية</value>
+  </data>
+  <data name="HR Manager" xml:space="preserve">
+    <value>مدير الموارد البشرية</value>
+  </data>
+  <data name="HR Officer" xml:space="preserve">
+    <value>موظف الموارد البشرية</value>
+  </data>
+  <data name="Human Resources" xml:space="preserve">
+    <value>الموارد البشرية</value>
+  </data>
+  <data name="If the department is no longer used, make it inactive instead." xml:space="preserve">
+    <value>إذا لم يعد القسم مستخدمًا، يمكنك جعله غير نشط بدلًا من حذفه.</value>
+  </data>
+  <data name="If the employee has left the company, use End service instead." xml:space="preserve">
+    <value>إذا ترك الموظف الشركة، استخدم "إنهاء الخدمة" بدلًا من ذلك.</value>
+  </data>
+  <data name="If the position is no longer used, make it inactive instead." xml:space="preserve">
+    <value>إذا لم يعد المسمى مستخدمًا، يمكنك جعله غير نشط بدلًا من حذفه.</value>
+  </data>
+  <data name="If the type is no longer used, make it inactive instead." xml:space="preserve">
+    <value>إذا لم يعد النوع مستخدمًا، يمكنك جعله غير نشط بدلًا من حذفه.</value>
+  </data>
+  <data name="In a period" xml:space="preserve">
+    <value>خلال فترة</value>
+  </data>
+  <data name="In progress" xml:space="preserve">
+    <value>مستمر</value>
+  </data>
+  <data name="Inactive" xml:space="preserve">
+    <value>غير نشط</value>
+  </data>
+  <data name="Includes {0} carried over" xml:space="preserve">
+    <value>منها {0} مرحّلة</value>
+  </data>
+  <data name="Includes {0} carried over from {1}" xml:space="preserve">
+    <value>منها {0} مرحّلة من {1}</value>
+  </data>
+  <data name="January" xml:space="preserve">
+    <value>كانون الثاني</value>
+  </data>
+  <data name="JPG or PNG, 2 MB or smaller." xml:space="preserve">
+    <value>JPG أو PNG، بحجم 2 MB أو أقل.</value>
+  </data>
+  <data name="July" xml:space="preserve">
+    <value>تموز</value>
+  </data>
+  <data name="June" xml:space="preserve">
+    <value>حزيران</value>
+  </data>
+  <data name="Keep request" xml:space="preserve">
+    <value>الإبقاء على الطلب</value>
+  </data>
+  <data name="Last day" xml:space="preserve">
+    <value>اليوم الأخير</value>
+  </data>
+  <data name="Last day of suspension" xml:space="preserve">
+    <value>آخر يوم في الإيقاف</value>
+  </data>
+  <data name="Last name" xml:space="preserve">
+    <value>اسم العائلة</value>
+  </data>
+  <data name="Last name (Arabic)" xml:space="preserve">
+    <value>اسم العائلة (بالعربية)</value>
+  </data>
+  <data name="Last sign-in" xml:space="preserve">
+    <value>آخر تسجيل دخول</value>
+  </data>
+  <data name="Last working day" xml:space="preserve">
+    <value>آخر يوم عمل</value>
+  </data>
+  <data name="Late" xml:space="preserve">
+    <value>تأخير</value>
+  </data>
+  <data name="Late after (minutes)" xml:space="preserve">
+    <value>يُحسب التأخير بعد (دقائق)</value>
+  </data>
+  <data name="Late grace minutes" xml:space="preserve">
+    <value>دقائق مهلة التأخير</value>
+  </data>
+  <data name="Late grace must be between 0 and {0} minutes." xml:space="preserve">
+    <value>يجب أن تكون مهلة التأخير بين 0 و{0} دقيقة.</value>
+  </data>
+  <data name="Leave" xml:space="preserve">
+    <value>الإجازة</value>
+  </data>
+  <data name="Leave approval" xml:space="preserve">
+    <value>الموافقة على الإجازة</value>
+  </data>
+  <data name="Leave approvals" xml:space="preserve">
+    <value>الموافقة على الإجازات</value>
+  </data>
+  <data name="Leave approvals summary" xml:space="preserve">
+    <value>ملخص الموافقات على الإجازات</value>
+  </data>
+  <data name="Leave balance" xml:space="preserve">
+    <value>رصيد الإجازة</value>
+  </data>
+  <data name="Leave balances" xml:space="preserve">
+    <value>أرصدة الإجازات</value>
+  </data>
+  <data name="Leave balances {0}" xml:space="preserve">
+    <value>أرصدة إجازات {0}</value>
+  </data>
+  <data name="Leave can be requested up to one year ahead." xml:space="preserve">
+    <value>يمكن طلب الإجازة حتى سنة قادمة كحد أعلى.</value>
+  </data>
+  <data name="Leave can only be made shorter." xml:space="preserve">
+    <value>يمكن تقصير الإجازة فقط.</value>
+  </data>
+  <data name="Leave it empty for a holiday of one day." xml:space="preserve">
+    <value>اتركه فارغًا إذا كانت العطلة يومًا واحدًا.</value>
+  </data>
+  <data name="Leave request" xml:space="preserve">
+    <value>طلب إجازة</value>
+  </data>
+  <data name="Leave requests" xml:space="preserve">
+    <value>طلبات الإجازات</value>
+  </data>
+  <data name="Leave type" xml:space="preserve">
+    <value>نوع الإجازة</value>
+  </data>
+  <data name="Leave types" xml:space="preserve">
+    <value>أنواع الإجازات</value>
+  </data>
+  <data name="Leaving {0}" xml:space="preserve">
+    <value>مغادرة قسم {0}</value>
+  </data>
+  <data name="Limited by probation" xml:space="preserve">
+    <value>محدودة بفترة التجربة</value>
+  </data>
+  <data name="Link account" xml:space="preserve">
+    <value>ربط الحساب</value>
+  </data>
+  <data name="Link to a new employee record" xml:space="preserve">
+    <value>الربط بسجل موظف جديد</value>
+  </data>
+  <data name="Lists employees of the chosen department." xml:space="preserve">
+    <value>تظهر أسماء موظفي القسم المختار.</value>
+  </data>
+  <data name="Lists employees who do not have an account yet." xml:space="preserve">
+    <value>تظهر أسماء الموظفين الذين ليس لهم حساب بعد.</value>
+  </data>
+  <data name="Lists positions of the chosen department." xml:space="preserve">
+    <value>تظهر مسميات القسم المختار.</value>
+  </data>
+  <data name="Locked after failed sign-ins" xml:space="preserve">
+    <value>مقفلة بعد محاولات دخول فاشلة</value>
+  </data>
+  <data name="Main" xml:space="preserve">
+    <value>القائمة الرئيسية</value>
+  </data>
+  <data name="Manage account" xml:space="preserve">
+    <value>إدارة الحساب</value>
+  </data>
+  <data name="Manage accounts" xml:space="preserve">
+    <value>إدارة الحسابات</value>
+  </data>
+  <data name="Manager" xml:space="preserve">
+    <value>المدير</value>
+  </data>
+  <data name="Manager change" xml:space="preserve">
+    <value>تغيير المدير</value>
+  </data>
+  <data name="Manual" xml:space="preserve">
+    <value>يدوي</value>
+  </data>
+  <data name="March" xml:space="preserve">
+    <value>آذار</value>
+  </data>
+  <data name="Mark as read" xml:space="preserve">
+    <value>تعليم كمقروء</value>
+  </data>
+  <data name="Mark as read: {0}" xml:space="preserve">
+    <value>تعليم كمقروء: {0}</value>
+  </data>
+  <data name="Max leave percent" xml:space="preserve">
+    <value>أعلى نسبة في إجازة</value>
+  </data>
+  <data name="Max past days" xml:space="preserve">
+    <value>عدد الأيام السابقة المسموحة</value>
+  </data>
+  <data name="Maximum leave percent must be between 1 and 100." xml:space="preserve">
+    <value>يجب أن تكون أعلى نسبة في إجازة بين 1 و100.</value>
+  </data>
+  <data name="Maximum on leave" xml:space="preserve">
+    <value>الحد الأعلى في إجازة</value>
+  </data>
+  <data name="Maximum on leave (%)" xml:space="preserve">
+    <value>الحد الأعلى في إجازة (%)</value>
+  </data>
+  <data name="May" xml:space="preserve">
+    <value>أيار</value>
+  </data>
+  <data name="Menu" xml:space="preserve">
+    <value>القائمة</value>
+  </data>
+  <data name="missing" xml:space="preserve">
+    <value>ناقصة</value>
+  </data>
+  <data name="Missing check out" xml:space="preserve">
+    <value>خروج غير مسجل</value>
+  </data>
+  <data name="Missing check-out" xml:space="preserve">
+    <value>خروج غير مسجل</value>
+  </data>
+  <data name="Monday" xml:space="preserve">
+    <value>الاثنين</value>
+  </data>
+  <data name="Month" xml:space="preserve">
+    <value>الشهر</value>
+  </data>
+  <data name="More days cannot be returned than were used." xml:space="preserve">
+    <value>لا يمكن إعادة أيام أكثر من المستخدمة.</value>
+  </data>
+  <data name="My leave requests" xml:space="preserve">
+    <value>طلبات إجازاتي</value>
+  </data>
+  <data name="My profile" xml:space="preserve">
+    <value>ملفي</value>
+  </data>
+  <data name="Name" xml:space="preserve">
+    <value>الاسم</value>
+  </data>
+  <data name="Name (Arabic)" xml:space="preserve">
+    <value>الاسم (بالعربية)</value>
+  </data>
+  <data name="Never" xml:space="preserve">
+    <value>أبدًا</value>
+  </data>
+  <data name="New assignment" xml:space="preserve">
+    <value>الوضع الجديد</value>
+  </data>
+  <data name="New contract end date" xml:space="preserve">
+    <value>تاريخ نهاية العقد الجديد</value>
+  </data>
+  <data name="New employee record" xml:space="preserve">
+    <value>سجل الموظف الجديد</value>
+  </data>
+  <data name="New employees get the days of the remaining months of the year. During probation, they get the days of 3 months." xml:space="preserve">
+    <value>يحصل الموظف الجديد على أيام الأشهر الباقية من السنة. وخلال فترة التجربة يحصل على أيام 3 أشهر.</value>
+  </data>
+  <data name="New hires" xml:space="preserve">
+    <value>التعيينات الجديدة</value>
+  </data>
+  <data name="New password" xml:space="preserve">
+    <value>كلمة المرور الجديدة</value>
+  </data>
+  <data name="Next" xml:space="preserve">
+    <value>التالي</value>
+  </data>
+  <data name="No" xml:space="preserve">
+    <value>لا</value>
+  </data>
+  <data name="No accounts match your search." xml:space="preserve">
+    <value>لا توجد حسابات تطابق البحث.</value>
+  </data>
+  <data name="No balance" xml:space="preserve">
+    <value>بدون رصيد</value>
+  </data>
+  <data name="No change" xml:space="preserve">
+    <value>بدون تغيير</value>
+  </data>
+  <data name="No check-out" xml:space="preserve">
+    <value>بدون تسجيل خروج</value>
+  </data>
+  <data name="No departments have been added yet." xml:space="preserve">
+    <value>لم تتم إضافة أقسام بعد.</value>
+  </data>
+  <data name="No departments match your search." xml:space="preserve">
+    <value>لا توجد أقسام تطابق البحث.</value>
+  </data>
+  <data name="No employees match your search." xml:space="preserve">
+    <value>لا يوجد موظفون يطابقون البحث.</value>
+  </data>
+  <data name="No leave requests are affected." xml:space="preserve">
+    <value>لا توجد طلبات إجازة تتأثر.</value>
+  </data>
+  <data name="No leave types have been added yet." xml:space="preserve">
+    <value>لم تتم إضافة أنواع إجازات بعد.</value>
+  </data>
+  <data name="No linked employee" xml:space="preserve">
+    <value>بدون موظف مرتبط</value>
+  </data>
+  <data name="No manager" xml:space="preserve">
+    <value>بدون مدير</value>
+  </data>
+  <data name="No manager for now" xml:space="preserve">
+    <value>بدون مدير حاليًا</value>
+  </data>
+  <data name="No positions have been added yet." xml:space="preserve">
+    <value>لم تتم إضافة مسميات وظيفية بعد.</value>
+  </data>
+  <data name="No positions match your search." xml:space="preserve">
+    <value>لا توجد مسميات وظيفية تطابق البحث.</value>
+  </data>
+  <data name="No public holidays have been added for {0}." xml:space="preserve">
+    <value>لم تتم إضافة عطل رسمية لسنة {0}.</value>
+  </data>
+  <data name="No requests are waiting for you." xml:space="preserve">
+    <value>لا توجد طلبات بانتظارك.</value>
+  </data>
+  <data name="No role" xml:space="preserve">
+    <value>بدون دور</value>
+  </data>
+  <data name="Nobody can sign in with this account at the moment because of the employee record. For more information, contact Human Resources." xml:space="preserve">
+    <value>لا يمكن لأحد تسجيل الدخول بهذا الحساب حاليًا بسبب سجل الموظف. لمزيد من المعلومات، تواصل مع الموارد البشرية.</value>
+  </data>
+  <data name="Nobody was employed in this period." xml:space="preserve">
+    <value>لم يكن هناك موظفون في هذه الفترة.</value>
+  </data>
+  <data name="Nobody was hired in this period." xml:space="preserve">
+    <value>لا توجد تعيينات في هذه الفترة.</value>
+  </data>
+  <data name="None" xml:space="preserve">
+    <value>لا يوجد</value>
+  </data>
+  <data name="Not assigned" xml:space="preserve">
+    <value>غير محدد</value>
+  </data>
+  <data name="Not available" xml:space="preserve">
+    <value>غير متوفر</value>
+  </data>
+  <data name="Not checked in" xml:space="preserve">
+    <value>لم يُسجَّل الدخول</value>
+  </data>
+  <data name="Not counted" xml:space="preserve">
+    <value>لا تُحسب</value>
+  </data>
+  <data name="Not in the active" xml:space="preserve">
+    <value>ليسوا ضمن النشطين</value>
+  </data>
+  <data name="Not linked" xml:space="preserve">
+    <value>غير مرتبط</value>
+  </data>
+  <data name="Not linked to an employee" xml:space="preserve">
+    <value>غير مرتبط بموظف</value>
+  </data>
+  <data name="Not provided" xml:space="preserve">
+    <value>غير مُدخل</value>
+  </data>
+  <data name="Not yet" xml:space="preserve">
+    <value>ليس بعد</value>
+  </data>
+  <data name="Note" xml:space="preserve">
+    <value>ملاحظة</value>
+  </data>
+  <data name="Nothing is saved until you confirm. Balances that are already complete do not change." xml:space="preserve">
+    <value>لن يُحفظ شيء قبل التأكيد. الأرصدة المكتملة لا تتغير.</value>
+  </data>
+  <data name="Notification" xml:space="preserve">
+    <value>الإشعار</value>
+  </data>
+  <data name="Notification type is not valid." xml:space="preserve">
+    <value>نوع الإشعار غير صحيح.</value>
+  </data>
+  <data name="Notifications" xml:space="preserve">
+    <value>الإشعارات</value>
+  </data>
+  <data name="November" xml:space="preserve">
+    <value>تشرين الثاني</value>
+  </data>
+  <data name="now" xml:space="preserve">
+    <value>الآن</value>
+  </data>
+  <data name="Number" xml:space="preserve">
+    <value>الرقم</value>
+  </data>
+  <data name="October" xml:space="preserve">
+    <value>تشرين الأول</value>
+  </data>
+  <data name="of {0} days left" xml:space="preserve">
+    <value>الأيام المتبقية من أصل {0}</value>
+  </data>
+  <data name="On leave" xml:space="preserve">
+    <value>في إجازة</value>
+  </data>
+  <data name="On leave today" xml:space="preserve">
+    <value>في إجازة اليوم</value>
+  </data>
+  <data name="on {0}" xml:space="preserve">
+    <value>(بتاريخ {0})</value>
+  </data>
+  <data name="One or more of these dates is already a public holiday. Please review the list and choose other dates." xml:space="preserve">
+    <value>تاريخ واحد أو أكثر من هذه التواريخ عطلة رسمية مضافة من قبل. يرجى مراجعة القائمة واختيار تواريخ أخرى.</value>
+  </data>
+  <data name="One year after the current end date. You can choose another date." xml:space="preserve">
+    <value>بعد سنة من تاريخ النهاية الحالي. يمكنك اختيار تاريخ آخر.</value>
+  </data>
+  <data name="Only a suspension with a planned last day ends by itself." xml:space="preserve">
+    <value>لا ينتهي الإيقاف تلقائيًا إلا إذا كان له آخر يوم محدد.</value>
+  </data>
+  <data name="Only an open session can be checked out." xml:space="preserve">
+    <value>لا يمكن تسجيل الخروج إلا لسجل حضور مفتوح.</value>
+  </data>
+  <data name="Only an open session can be marked as missing a check-out." xml:space="preserve">
+    <value>لا يمكن اعتبار الخروج غير مسجل إلا لسجل حضور مفتوح.</value>
+  </data>
+  <data name="Only approved leave can be corrected." xml:space="preserve">
+    <value>لا يمكن تصحيح إلا الإجازة المقبولة.</value>
+  </data>
+  <data name="Only approved leave can be shortened." xml:space="preserve">
+    <value>لا يمكن تقصير إلا الإجازة المقبولة.</value>
+  </data>
+  <data name="Only employees of this department are listed." xml:space="preserve">
+    <value>تظهر أسماء موظفي هذا القسم فقط.</value>
+  </data>
+  <data name="Only for a type with a yearly balance. Balances already created do not change." xml:space="preserve">
+    <value>فقط للنوع الذي له رصيد سنوي. الأرصدة التي أُنشئت من قبل لا تتغير.</value>
+  </data>
+  <data name="Only HR and the Auditor can see it." xml:space="preserve">
+    <value>لا يراه إلا الموارد البشرية والمدقق.</value>
+  </data>
+  <data name="Only this day will be deleted. It will be counted as a normal day, also in approved leave, and this cannot be undone." xml:space="preserve">
+    <value>سيُحذف هذا اليوم فقط. سيُحسب يومًا عاديًا، حتى في الإجازات المقبولة، ولا يمكن التراجع عن ذلك.</value>
+  </data>
+  <data name="Open" xml:space="preserve">
+    <value>مفتوح</value>
+  </data>
+  <data name="Organization" xml:space="preserve">
+    <value>الهيكل التنظيمي</value>
+  </data>
+  <data name="Other" xml:space="preserve">
+    <value>أخرى</value>
+  </data>
+  <data name="Outside work hours" xml:space="preserve">
+    <value>خارج الدوام</value>
+  </data>
+  <data name="Page not found" xml:space="preserve">
+    <value>الصفحة غير موجودة</value>
+  </data>
+  <data name="Page refused" xml:space="preserve">
+    <value>رفض فتح صفحة</value>
+  </data>
+  <data name="Page {0} of {1}" xml:space="preserve">
+    <value>صفحة {0} من {1}</value>
+  </data>
+  <data name="Pages" xml:space="preserve">
+    <value>الصفحات</value>
+  </data>
+  <data name="Paid" xml:space="preserve">
+    <value>مدفوعة</value>
+  </data>
+  <data name="Paid leave" xml:space="preserve">
+    <value>إجازة مدفوعة</value>
+  </data>
+  <data name="Part of the active" xml:space="preserve">
+    <value>ضمن النشطين</value>
+  </data>
+  <data name="Part time" xml:space="preserve">
+    <value>دوام جزئي</value>
+  </data>
+  <data name="Password" xml:space="preserve">
+    <value>كلمة المرور</value>
+  </data>
+  <data name="Password change failed" xml:space="preserve">
+    <value>فشل تغيير كلمة المرور</value>
+  </data>
+  <data name="Password change required" xml:space="preserve">
+    <value>يجب تغيير كلمة المرور</value>
+  </data>
+  <data name="Password changed" xml:space="preserve">
+    <value>تغيير كلمة المرور</value>
+  </data>
+  <data name="Password reset" xml:space="preserve">
+    <value>إعادة تعيين كلمة المرور</value>
+  </data>
+  <data name="Passwords must be at least {0} characters." xml:space="preserve">
+    <value>يجب ألا تقل كلمة المرور عن {0} أحرف.</value>
+  </data>
+  <data name="Passwords must have at least one digit ('0'-'9')." xml:space="preserve">
+    <value>يجب أن تحتوي كلمة المرور على رقم واحد على الأقل ('0'-'9').</value>
+  </data>
+  <data name="Passwords must have at least one lowercase ('a'-'z')." xml:space="preserve">
+    <value>يجب أن تحتوي كلمة المرور على حرف إنجليزي صغير واحد على الأقل ('a'-'z').</value>
+  </data>
+  <data name="Passwords must have at least one non alphanumeric character." xml:space="preserve">
+    <value>يجب أن تحتوي كلمة المرور على رمز واحد على الأقل.</value>
+  </data>
+  <data name="Passwords must have at least one uppercase ('A'-'Z')." xml:space="preserve">
+    <value>يجب أن تحتوي كلمة المرور على حرف إنجليزي كبير واحد على الأقل ('A'-'Z').</value>
+  </data>
+  <data name="Passwords must use at least {0} different characters." xml:space="preserve">
+    <value>يجب أن تحتوي كلمة المرور على {0} أحرف مختلفة على الأقل.</value>
+  </data>
+  <data name="Past days must be between 0 and {0}." xml:space="preserve">
+    <value>يجب أن يكون عدد الأيام السابقة بين 0 و{0}.</value>
+  </data>
+  <data name="Past decisions" xml:space="preserve">
+    <value>القرارات السابقة</value>
+  </data>
+  <data name="Pending" xml:space="preserve">
+    <value>قيد الانتظار</value>
+  </data>
+  <data name="Pending leave" xml:space="preserve">
+    <value>إجازات قيد الانتظار</value>
+  </data>
+  <data name="People" xml:space="preserve">
+    <value>شؤون الموظفين</value>
+  </data>
+  <data name="Personal and contact details" xml:space="preserve">
+    <value>البيانات الشخصية ومعلومات التواصل</value>
+  </data>
+  <data name="Phone" xml:space="preserve">
+    <value>الهاتف</value>
+  </data>
+  <data name="Photo" xml:space="preserve">
+    <value>الصورة</value>
+  </data>
+  <data name="Planned last day" xml:space="preserve">
+    <value>آخر يوم مخطط</value>
+  </data>
+  <data name="Please choose a department." xml:space="preserve">
+    <value>يرجى اختيار القسم.</value>
+  </data>
+  <data name="Please choose a position." xml:space="preserve">
+    <value>يرجى اختيار المسمى الوظيفي.</value>
+  </data>
+  <data name="Please choose a role from the list." xml:space="preserve">
+    <value>يرجى اختيار دور من القائمة.</value>
+  </data>
+  <data name="Please choose a role." xml:space="preserve">
+    <value>يرجى اختيار الدور.</value>
+  </data>
+  <data name="Please choose a transfer, a promotion or a manager change." xml:space="preserve">
+    <value>يرجى اختيار نقل أو ترقية أو تغيير المدير.</value>
+  </data>
+  <data name="Please choose an employee. Only a System Administrator or an Auditor can have an account without one." xml:space="preserve">
+    <value>يرجى اختيار موظف. فقط مسؤول النظام أو المدقق يمكن أن يكون له حساب بدون موظف.</value>
+  </data>
+  <data name="Please choose at least one holiday." xml:space="preserve">
+    <value>يرجى اختيار عطلة واحدة على الأقل.</value>
+  </data>
+  <data name="Please choose the employee." xml:space="preserve">
+    <value>يرجى اختيار الموظف.</value>
+  </data>
+  <data name="Please choose the employment type." xml:space="preserve">
+    <value>يرجى اختيار نوع الدوام.</value>
+  </data>
+  <data name="Please choose the leave type." xml:space="preserve">
+    <value>يرجى اختيار نوع الإجازة.</value>
+  </data>
+  <data name="Please choose the new employee record." xml:space="preserve">
+    <value>يرجى اختيار سجل الموظف الجديد.</value>
+  </data>
+  <data name="Please choose the photo again." xml:space="preserve">
+    <value>يرجى اختيار الصورة مرة أخرى.</value>
+  </data>
+  <data name="Please choose the reason." xml:space="preserve">
+    <value>يرجى اختيار السبب.</value>
+  </data>
+  <data name="Please choose the type of change." xml:space="preserve">
+    <value>يرجى اختيار نوع التغيير.</value>
+  </data>
+  <data name="Please choose who will manage the employees who stay in the department." xml:space="preserve">
+    <value>يرجى اختيار من سيدير الموظفين الباقين في القسم.</value>
+  </data>
+  <data name="Please confirm the new password." xml:space="preserve">
+    <value>يرجى تأكيد كلمة المرور الجديدة.</value>
+  </data>
+  <data name="Please enter a contract end date that is no more than 10 years from today." xml:space="preserve">
+    <value>يرجى إدخال تاريخ نهاية عقد لا يتجاوز 10 سنوات من اليوم.</value>
+  </data>
+  <data name="Please enter a date from last year up to two years ahead." xml:space="preserve">
+    <value>يرجى إدخال تاريخ من السنة الماضية وحتى سنتين قادمتين.</value>
+  </data>
+  <data name="Please enter a hire date that is no more than one year from today." xml:space="preserve">
+    <value>يرجى إدخال تاريخ تعيين لا يتجاوز سنة من اليوم.</value>
+  </data>
+  <data name="Please enter a new password." xml:space="preserve">
+    <value>يرجى إدخال كلمة مرور جديدة.</value>
+  </data>
+  <data name="Please enter a note. It is optional only for retirement." xml:space="preserve">
+    <value>يرجى إدخال ملاحظة. هي اختيارية عند التقاعد فقط.</value>
+  </data>
+  <data name="Please enter a number between {1} and {2}." xml:space="preserve">
+    <value>يرجى إدخال رقم بين {1} و{2}.</value>
+  </data>
+  <data name="Please enter a number from the days per year up to {0}, or leave it empty." xml:space="preserve">
+    <value>يرجى إدخال رقم من عدد الأيام في السنة حتى {0}، أو تركه فارغًا.</value>
+  </data>
+  <data name="Please enter a temporary password." xml:space="preserve">
+    <value>يرجى إدخال كلمة مرور مؤقتة.</value>
+  </data>
+  <data name="Please enter a valid email address." xml:space="preserve">
+    <value>يرجى إدخال بريد إلكتروني صحيح.</value>
+  </data>
+  <data name="Please enter a valid phone number." xml:space="preserve">
+    <value>يرجى إدخال رقم هاتف صحيح.</value>
+  </data>
+  <data name="Please enter the check-in time." xml:space="preserve">
+    <value>يرجى إدخال وقت الدخول.</value>
+  </data>
+  <data name="Please enter the check-out time." xml:space="preserve">
+    <value>يرجى إدخال وقت الخروج.</value>
+  </data>
+  <data name="Please enter the contract end date." xml:space="preserve">
+    <value>يرجى إدخال تاريخ نهاية العقد.</value>
+  </data>
+  <data name="Please enter the date." xml:space="preserve">
+    <value>يرجى إدخال التاريخ.</value>
+  </data>
+  <data name="Please enter the days per year for a type with a balance." xml:space="preserve">
+    <value>يرجى إدخال عدد الأيام في السنة للنوع الذي له رصيد.</value>
+  </data>
+  <data name="Please enter the department code." xml:space="preserve">
+    <value>يرجى إدخال رمز القسم.</value>
+  </data>
+  <data name="Please enter the effective date." xml:space="preserve">
+    <value>يرجى إدخال تاريخ السريان.</value>
+  </data>
+  <data name="Please enter the email address." xml:space="preserve">
+    <value>يرجى إدخال البريد الإلكتروني.</value>
+  </data>
+  <data name="Please enter the end of the work day." xml:space="preserve">
+    <value>يرجى إدخال نهاية الدوام.</value>
+  </data>
+  <data name="Please enter the English first name." xml:space="preserve">
+    <value>يرجى إدخال الاسم الأول بالإنجليزية.</value>
+  </data>
+  <data name="Please enter the English last name." xml:space="preserve">
+    <value>يرجى إدخال اسم العائلة بالإنجليزية.</value>
+  </data>
+  <data name="Please enter the English name." xml:space="preserve">
+    <value>يرجى إدخال الاسم بالإنجليزية.</value>
+  </data>
+  <data name="Please enter the English title." xml:space="preserve">
+    <value>يرجى إدخال المسمى بالإنجليزية.</value>
+  </data>
+  <data name="Please enter the first day." xml:space="preserve">
+    <value>يرجى إدخال اليوم الأول.</value>
+  </data>
+  <data name="Please enter the hire date." xml:space="preserve">
+    <value>يرجى إدخال تاريخ التعيين.</value>
+  </data>
+  <data name="Please enter the last day." xml:space="preserve">
+    <value>يرجى إدخال اليوم الأخير.</value>
+  </data>
+  <data name="Please enter the last working day." xml:space="preserve">
+    <value>يرجى إدخال آخر يوم عمل.</value>
+  </data>
+  <data name="Please enter the maximum percentage on leave." xml:space="preserve">
+    <value>يرجى إدخال أعلى نسبة مسموحة في إجازة.</value>
+  </data>
+  <data name="Please enter the new contract end date." xml:space="preserve">
+    <value>يرجى إدخال تاريخ نهاية العقد الجديد.</value>
+  </data>
+  <data name="Please enter the number of days." xml:space="preserve">
+    <value>يرجى إدخال عدد الأيام.</value>
+  </data>
+  <data name="Please enter the number of minutes." xml:space="preserve">
+    <value>يرجى إدخال عدد الدقائق.</value>
+  </data>
+  <data name="Please enter the position code." xml:space="preserve">
+    <value>يرجى إدخال رمز المسمى الوظيفي.</value>
+  </data>
+  <data name="Please enter the reason for the rejection." xml:space="preserve">
+    <value>يرجى إدخال سبب الرفض.</value>
+  </data>
+  <data name="Please enter the reason." xml:space="preserve">
+    <value>يرجى إدخال السبب.</value>
+  </data>
+  <data name="Please enter the start of the work day." xml:space="preserve">
+    <value>يرجى إدخال بداية الدوام.</value>
+  </data>
+  <data name="Please enter the work email." xml:space="preserve">
+    <value>يرجى إدخال بريد العمل.</value>
+  </data>
+  <data name="Please enter your current password." xml:space="preserve">
+    <value>يرجى إدخال كلمة المرور الحالية.</value>
+  </data>
+  <data name="Please enter your email address." xml:space="preserve">
+    <value>يرجى إدخال بريدك الإلكتروني.</value>
+  </data>
+  <data name="Please enter your password." xml:space="preserve">
+    <value>يرجى إدخال كلمة المرور.</value>
+  </data>
+  <data name="Please leave at least one working day in the week." xml:space="preserve">
+    <value>يرجى إبقاء يوم عمل واحد على الأقل في الأسبوع.</value>
+  </data>
+  <data name="Please select a valid {0}." xml:space="preserve">
+    <value>يرجى اختيار قيمة صحيحة لحقل "{0}".</value>
+  </data>
+  <data name="Please send the version that came with the record." xml:space="preserve">
+    <value>يرجى إرسال رقم النسخة الذي جاء مع السجل.</value>
+  </data>
+  <data name="Please sign in and try again." xml:space="preserve">
+    <value>يرجى تسجيل الدخول ثم المحاولة مرة أخرى.</value>
+  </data>
+  <data name="Position" xml:space="preserve">
+    <value>المسمى الوظيفي</value>
+  </data>
+  <data name="Positions" xml:space="preserve">
+    <value>المسميات الوظيفية</value>
+  </data>
+  <data name="Present" xml:space="preserve">
+    <value>حضور</value>
+  </data>
+  <data name="Previous" xml:space="preserve">
+    <value>السابق</value>
+  </data>
+  <data name="Probation" xml:space="preserve">
+    <value>فترة تجربة</value>
+  </data>
+  <data name="Promotion" xml:space="preserve">
+    <value>ترقية</value>
+  </data>
+  <data name="Promotion to another position" xml:space="preserve">
+    <value>ترقية إلى مسمى وظيفي آخر</value>
+  </data>
+  <data name="Prorated" xml:space="preserve">
+    <value>محسوبة حسب الأشهر</value>
+  </data>
+  <data name="Public holiday" xml:space="preserve">
+    <value>العطلة الرسمية</value>
+  </data>
+  <data name="Public holidays" xml:space="preserve">
+    <value>العطل الرسمية</value>
+  </data>
+  <data name="Reason" xml:space="preserve">
+    <value>السبب</value>
+  </data>
+  <data name="Reason for adding" xml:space="preserve">
+    <value>سبب الإضافة</value>
+  </data>
+  <data name="Reason for correction" xml:space="preserve">
+    <value>سبب التصحيح</value>
+  </data>
+  <data name="Reason for leaving" xml:space="preserve">
+    <value>سبب ترك العمل</value>
+  </data>
+  <data name="Recent HR activity" xml:space="preserve">
+    <value>آخر نشاطات الموارد البشرية</value>
+  </data>
+  <data name="Record" xml:space="preserve">
+    <value>السجل</value>
+  </data>
+  <data name="Records" xml:space="preserve">
+    <value>السجلات</value>
+  </data>
+  <data name="Records removed because they were added by mistake." xml:space="preserve">
+    <value>سجلات حُذفت لأنها أضيفت بالخطأ.</value>
+  </data>
+  <data name="Reference number:" xml:space="preserve">
+    <value>الرقم المرجعي:</value>
+  </data>
+  <data name="Reject" xml:space="preserve">
+    <value>رفض</value>
+  </data>
+  <data name="Rejected" xml:space="preserve">
+    <value>مرفوض</value>
+  </data>
+  <data name="Rejection reason" xml:space="preserve">
+    <value>سبب الرفض</value>
+  </data>
+  <data name="Reload the latest information" xml:space="preserve">
+    <value>تحميل آخر المعلومات</value>
+  </data>
+  <data name="Remove the current photo" xml:space="preserve">
+    <value>إزالة الصورة الحالية</value>
+  </data>
+  <data name="Renew contract" xml:space="preserve">
+    <value>تجديد العقد</value>
+  </data>
+  <data name="Report" xml:space="preserve">
+    <value>التقرير</value>
+  </data>
+  <data name="Reports" xml:space="preserve">
+    <value>التقارير</value>
+  </data>
+  <data name="Request" xml:space="preserve">
+    <value>الطلب</value>
+  </data>
+  <data name="Request leave" xml:space="preserve">
+    <value>طلب إجازة</value>
+  </data>
+  <data name="Request not completed" xml:space="preserve">
+    <value>لم يكتمل الطلب</value>
+  </data>
+  <data name="Request number" xml:space="preserve">
+    <value>رقم الطلب</value>
+  </data>
+  <data name="Request status" xml:space="preserve">
+    <value>حالة الطلب</value>
+  </data>
+  <data name="Requests" xml:space="preserve">
+    <value>الطلبات</value>
+  </data>
+  <data name="Required for the Contract type." xml:space="preserve">
+    <value>مطلوب لنوع "عقد".</value>
+  </data>
+  <data name="Required for the Contract type. Otherwise leave it empty if there is no end date." xml:space="preserve">
+    <value>مطلوب لنوع "عقد". لغير ذلك اتركه فارغًا إذا لم يكن هناك تاريخ نهاية.</value>
+  </data>
+  <data name="Required to reject. The employee can read it." xml:space="preserve">
+    <value>مطلوب عند الرفض. يمكن للموظف قراءته.</value>
+  </data>
+  <data name="Required, except for retirement. Only HR and the Auditor can see it." xml:space="preserve">
+    <value>مطلوبة إلا عند التقاعد. لا يراها إلا الموارد البشرية والمدقق.</value>
+  </data>
+  <data name="Reset password" xml:space="preserve">
+    <value>إعادة تعيين كلمة المرور</value>
+  </data>
+  <data name="Resignation" xml:space="preserve">
+    <value>استقالة</value>
+  </data>
+  <data name="Restore" xml:space="preserve">
+    <value>استعادة</value>
+  </data>
+  <data name="Restore {0}" xml:space="preserve">
+    <value>استعادة {0}</value>
+  </data>
+  <data name="Result" xml:space="preserve">
+    <value>النتيجة</value>
+  </data>
+  <data name="Retirement" xml:space="preserve">
+    <value>تقاعد</value>
+  </data>
+  <data name="Return to home page" xml:space="preserve">
+    <value>العودة إلى الصفحة الرئيسية</value>
+  </data>
+  <data name="Role" xml:space="preserve">
+    <value>الدور</value>
+  </data>
+  <data name="Role changed" xml:space="preserve">
+    <value>تغيير الدور</value>
+  </data>
+  <data name="Saturday" xml:space="preserve">
+    <value>السبت</value>
+  </data>
+  <data name="Save change" xml:space="preserve">
+    <value>حفظ التغيير</value>
+  </data>
+  <data name="Save changes" xml:space="preserve">
+    <value>حفظ التغييرات</value>
+  </data>
+  <data name="Save correction" xml:space="preserve">
+    <value>حفظ التصحيح</value>
+  </data>
+  <data name="Save role" xml:space="preserve">
+    <value>حفظ الدور</value>
+  </data>
+  <data name="Search" xml:space="preserve">
+    <value>بحث</value>
+  </data>
+  <data name="Search by code or name" xml:space="preserve">
+    <value>ابحث بالرمز أو الاسم</value>
+  </data>
+  <data name="Search by code or title" xml:space="preserve">
+    <value>ابحث بالرمز أو المسمى</value>
+  </data>
+  <data name="Search by email or employee" xml:space="preserve">
+    <value>ابحث بالبريد أو الموظف</value>
+  </data>
+  <data name="Search by number or name" xml:space="preserve">
+    <value>ابحث بالرقم أو الاسم</value>
+  </data>
+  <data name="Search by number, name or email" xml:space="preserve">
+    <value>ابحث بالرقم أو الاسم أو البريد</value>
+  </data>
+  <data name="See each employee" xml:space="preserve">
+    <value>عرض كل موظف</value>
+  </data>
+  <data name="See the audit log" xml:space="preserve">
+    <value>عرض سجل التدقيق</value>
+  </data>
+  <data name="Select all" xml:space="preserve">
+    <value>تحديد الكل</value>
+  </data>
+  <data name="September" xml:space="preserve">
+    <value>أيلول</value>
+  </data>
+  <data name="Settings" xml:space="preserve">
+    <value>الإعدادات</value>
+  </data>
+  <data name="Show" xml:space="preserve">
+    <value>عرض</value>
+  </data>
+  <data name="Showing {0} to {1} of {2} {3}" xml:space="preserve">
+    <value>عرض {0} إلى {1} من {2}</value>
+  </data>
+  <data name="Sign in" xml:space="preserve">
+    <value>تسجيل الدخول</value>
+  </data>
+  <data name="Sign out" xml:space="preserve">
+    <value>تسجيل الخروج</value>
+  </data>
+  <data name="Sign-in failed" xml:space="preserve">
+    <value>تسجيل دخول فاشل</value>
+  </data>
+  <data name="Sign-in refused" xml:space="preserve">
+    <value>رفض تسجيل الدخول</value>
+  </data>
+  <data name="Sign-in required" xml:space="preserve">
+    <value>يجب تسجيل الدخول</value>
+  </data>
+  <data name="Signed in" xml:space="preserve">
+    <value>تسجيل دخول</value>
+  </data>
+  <data name="Signed out" xml:space="preserve">
+    <value>تسجيل خروج</value>
+  </data>
+  <data name="Since" xml:space="preserve">
+    <value>منذ</value>
+  </data>
+  <data name="Skip to content" xml:space="preserve">
+    <value>الانتقال إلى المحتوى</value>
+  </data>
+  <data name="Something went wrong" xml:space="preserve">
+    <value>حدث خطأ</value>
+  </data>
+  <data name="Source" xml:space="preserve">
+    <value>المصدر</value>
+  </data>
+  <data name="Stage" xml:space="preserve">
+    <value>المرحلة</value>
+  </data>
+  <data name="Start date" xml:space="preserve">
+    <value>تاريخ البداية</value>
+  </data>
+  <data name="Starts in the year in which the employee completes 5 years. Leave it empty if the days stay the same." xml:space="preserve">
+    <value>يبدأ من السنة التي يُكمل فيها الموظف 5 سنوات. اتركه فارغًا إذا كان عدد الأيام لا يتغير.</value>
+  </data>
+  <data name="Status" xml:space="preserve">
+    <value>الحالة</value>
+  </data>
+  <data name="Status before" xml:space="preserve">
+    <value>الحالة السابقة</value>
+  </data>
+  <data name="Status now" xml:space="preserve">
+    <value>الحالة الآن</value>
+  </data>
+  <data name="Submit request" xml:space="preserve">
+    <value>تقديم الطلب</value>
+  </data>
+  <data name="Submitted" xml:space="preserve">
+    <value>تاريخ التقديم</value>
+  </data>
+  <data name="Submitted from" xml:space="preserve">
+    <value>مقدم من تاريخ</value>
+  </data>
+  <data name="Submitted to" xml:space="preserve">
+    <value>مقدم حتى تاريخ</value>
+  </data>
+  <data name="Suggested holidays" xml:space="preserve">
+    <value>العطل المقترحة</value>
+  </data>
+  <data name="Sunday" xml:space="preserve">
+    <value>الأحد</value>
+  </data>
+  <data name="Suspend" xml:space="preserve">
+    <value>إيقاف</value>
+  </data>
+  <data name="Suspend employee" xml:space="preserve">
+    <value>إيقاف الموظف</value>
+  </data>
+  <data name="Suspend or dismiss" xml:space="preserve">
+    <value>إيقاف أو فصل</value>
+  </data>
+  <data name="Suspended" xml:space="preserve">
+    <value>موقوف</value>
+  </data>
+  <data name="Suspended until" xml:space="preserve">
+    <value>موقوف حتى</value>
+  </data>
+  <data name="Suspension" xml:space="preserve">
+    <value>الإيقاف</value>
+  </data>
+  <data name="Suspension is temporary. The employee keeps the department and position, but cannot sign in until they return. You can also activate them earlier from the profile page." xml:space="preserve">
+    <value>الإيقاف مؤقت. يحتفظ الموظف بالقسم والمسمى الوظيفي، لكنه لا يستطيع تسجيل الدخول حتى يعود. يمكنك أيضًا تفعيله قبل ذلك من صفحة الملف.</value>
+  </data>
+  <data name="Suspension reason" xml:space="preserve">
+    <value>سبب الإيقاف</value>
+  </data>
+  <data name="System" xml:space="preserve">
+    <value>النظام</value>
+  </data>
+  <data name="System Administrator" xml:space="preserve">
+    <value>مسؤول النظام</value>
+  </data>
+  <data name="Temporary password" xml:space="preserve">
+    <value>كلمة مرور مؤقتة</value>
+  </data>
+  <data name="Terminated" xml:space="preserve">
+    <value>منتهي الخدمة</value>
+  </data>
+  <data name="Termination note" xml:space="preserve">
+    <value>ملاحظة إنهاء الخدمة</value>
+  </data>
+  <data name="Termination reason" xml:space="preserve">
+    <value>سبب إنهاء الخدمة</value>
+  </data>
+  <data name="The account has been created." xml:space="preserve">
+    <value>تم إنشاء الحساب.</value>
+  </data>
+  <data name="The account has been disabled." xml:space="preserve">
+    <value>تم تعطيل الحساب.</value>
+  </data>
+  <data name="The account has been enabled." xml:space="preserve">
+    <value>تم تفعيل الحساب.</value>
+  </data>
+  <data name="The account has been linked to the new employee record." xml:space="preserve">
+    <value>تم ربط الحساب بسجل الموظف الجديد.</value>
+  </data>
+  <data name="The Arabic name must be {1} characters or fewer." xml:space="preserve">
+    <value>يجب ألا يزيد الاسم بالعربية على {1} حرف.</value>
+  </data>
+  <data name="The Arabic title must be {1} characters or fewer." xml:space="preserve">
+    <value>يجب ألا يزيد المسمى بالعربية على {1} حرف.</value>
+  </data>
+  <data name="The attendance record has been added." xml:space="preserve">
+    <value>تمت إضافة سجل الحضور.</value>
+  </data>
+  <data name="The attendance record has been corrected." xml:space="preserve">
+    <value>تم تصحيح سجل الحضور.</value>
+  </data>
+  <data name="The change date must be after the start of the current assignment." xml:space="preserve">
+    <value>يجب أن يكون تاريخ التغيير بعد بداية الوضع الحالي.</value>
+  </data>
+  <data name="The change has been saved." xml:space="preserve">
+    <value>تم حفظ التغيير.</value>
+  </data>
+  <data name="The check-out time cannot be in the future." xml:space="preserve">
+    <value>لا يمكن أن يكون وقت الخروج في المستقبل.</value>
+  </data>
+  <data name="The check-out time must be after the check-in time." xml:space="preserve">
+    <value>يجب أن يكون وقت الخروج بعد وقت الدخول.</value>
+  </data>
+  <data name="The code must be {1} characters or fewer." xml:space="preserve">
+    <value>يجب ألا يزيد الرمز على {1} حرفًا.</value>
+  </data>
+  <data name="The comment must be {1} characters or fewer." xml:space="preserve">
+    <value>يجب ألا يزيد التعليق على {1} حرف.</value>
+  </data>
+  <data name="The contract end date must be after the hire date." xml:space="preserve">
+    <value>يجب أن يكون تاريخ نهاية العقد بعد تاريخ التعيين.</value>
+  </data>
+  <data name="The contract has been renewed." xml:space="preserve">
+    <value>تم تجديد العقد.</value>
+  </data>
+  <data name="The current password is incorrect." xml:space="preserve">
+    <value>كلمة المرور الحالية غير صحيحة.</value>
+  </data>
+  <data name="The date cannot be before the employee's hire date." xml:space="preserve">
+    <value>لا يمكن أن يكون التاريخ قبل تاريخ تعيين الموظف.</value>
+  </data>
+  <data name="The date cannot be in the future." xml:space="preserve">
+    <value>لا يمكن أن يكون التاريخ في المستقبل.</value>
+  </data>
+  <data name="The dates of the religious holidays are estimates. Please check them with the official announcement before you add them." xml:space="preserve">
+    <value>تواريخ الأعياد الدينية تقديرية. يرجى التأكد من الإعلان الرسمي قبل إضافتها.</value>
+  </data>
+  <data name="The days of a leave balance cannot be reduced." xml:space="preserve">
+    <value>لا يمكن تقليل أيام رصيد الإجازة.</value>
+  </data>
+  <data name="The days of an answered request cannot change." xml:space="preserve">
+    <value>لا يمكن تغيير أيام طلب تم الرد عليه.</value>
+  </data>
+  <data name="The department has been added." xml:space="preserve">
+    <value>تمت إضافة القسم.</value>
+  </data>
+  <data name="The department has been deleted." xml:space="preserve">
+    <value>تم حذف القسم.</value>
+  </data>
+  <data name="The department has been saved." xml:space="preserve">
+    <value>تم حفظ القسم.</value>
+  </data>
+  <data name="The department, position and direct manager are changed by a transfer or promotion." xml:space="preserve">
+    <value>يتغير القسم والمسمى الوظيفي والمدير المباشر عن طريق النقل أو الترقية.</value>
+  </data>
+  <data name="The description must be {1} characters or fewer." xml:space="preserve">
+    <value>يجب ألا يزيد الوصف على {1} حرف.</value>
+  </data>
+  <data name="The direct manager must be a current employee of the chosen department. Please choose another employee." xml:space="preserve">
+    <value>يجب أن يكون المدير المباشر موظفًا حاليًا في القسم المختار. يرجى اختيار موظف آخر.</value>
+  </data>
+  <data name="The effective date cannot be in the future, because the change applies immediately." xml:space="preserve">
+    <value>لا يمكن أن يكون تاريخ السريان في المستقبل لأن التغيير يُطبق فورًا.</value>
+  </data>
+  <data name="The email must be {1} characters or fewer." xml:space="preserve">
+    <value>يجب ألا يزيد البريد الإلكتروني على {1} حرفًا.</value>
+  </data>
+  <data name="The employee can see this reason. The old and new times are kept in the audit log." xml:space="preserve">
+    <value>يمكن للموظف رؤية هذا السبب. تُحفظ الأوقات القديمة والجديدة في سجل التدقيق.</value>
+  </data>
+  <data name="The employee has been added." xml:space="preserve">
+    <value>تمت إضافة الموظف.</value>
+  </data>
+  <data name="The employee has been saved." xml:space="preserve">
+    <value>تم حفظ بيانات الموظف.</value>
+  </data>
+  <data name="The employee has been suspended." xml:space="preserve">
+    <value>تم إيقاف الموظف.</value>
+  </data>
+  <data name="The employee is now active." xml:space="preserve">
+    <value>أصبح الموظف نشطًا.</value>
+  </data>
+  <data name="The employee is still checked in. Please correct this record after they check out." xml:space="preserve">
+    <value>الموظف ما زال على رأس الدوام. يرجى تصحيح هذا السجل بعد تسجيل خروجه.</value>
+  </data>
+  <data name="The employee number is created automatically." xml:space="preserve">
+    <value>يُنشأ الرقم الوظيفي تلقائيًا.</value>
+  </data>
+  <data name="The employee record has been deleted." xml:space="preserve">
+    <value>تم حذف سجل الموظف.</value>
+  </data>
+  <data name="The employee record has been restored without a direct manager, because the previous one is no longer available. Please choose a new manager." xml:space="preserve">
+    <value>تمت استعادة سجل الموظف بدون مدير مباشر لأن المدير السابق لم يعد متوفرًا. يرجى اختيار مدير جديد.</value>
+  </data>
+  <data name="The employee record has been restored." xml:space="preserve">
+    <value>تمت استعادة سجل الموظف.</value>
+  </data>
+  <data name="The employee returns automatically on the next day. Leave it empty if you do not know yet." xml:space="preserve">
+    <value>يعود الموظف تلقائيًا في اليوم التالي. اتركه فارغًا إذا لم يكن معروفًا بعد.</value>
+  </data>
+  <data name="The employee's service has been ended." xml:space="preserve">
+    <value>تم إنهاء خدمة الموظف.</value>
+  </data>
+  <data name="The end date cannot be before the start date." xml:space="preserve">
+    <value>لا يمكن أن يكون تاريخ النهاية قبل تاريخ البداية.</value>
+  </data>
+  <data name="The end of the work day must be after its start." xml:space="preserve">
+    <value>يجب أن تكون نهاية الدوام بعد بدايته.</value>
+  </data>
+  <data name="The English name must be {1} characters or fewer." xml:space="preserve">
+    <value>يجب ألا يزيد الاسم بالإنجليزية على {1} حرف.</value>
+  </data>
+  <data name="The English title must be {1} characters or fewer." xml:space="preserve">
+    <value>يجب ألا يزيد المسمى بالإنجليزية على {1} حرف.</value>
+  </data>
+  <data name="The field must be a number." xml:space="preserve">
+    <value>يجب أن تكون القيمة رقمًا.</value>
+  </data>
+  <data name="The field {0} must be a number." xml:space="preserve">
+    <value>يجب أن يكون حقل {0} رقمًا.</value>
+  </data>
+  <data name="The first day cannot be before your hire date." xml:space="preserve">
+    <value>لا يمكن أن يكون اليوم الأول قبل تاريخ تعيينك.</value>
+  </data>
+  <data name="The grade must be {1} characters or fewer." xml:space="preserve">
+    <value>يجب ألا تزيد الدرجة على {1} حرفًا.</value>
+  </data>
+  <data name="The highest share of the department that may be on leave on the same day." xml:space="preserve">
+    <value>أعلى نسبة من موظفي القسم يمكن أن تكون في إجازة في اليوم نفسه.</value>
+  </data>
+  <data name="The holiday service is not available now. Please try again later, or add the holidays yourself." xml:space="preserve">
+    <value>خدمة العطل غير متوفرة الآن. يرجى المحاولة لاحقًا، أو إضافة العطل يدويًا.</value>
+  </data>
+  <data name="The last day cannot be before the first day." xml:space="preserve">
+    <value>لا يمكن أن يكون اليوم الأخير قبل اليوم الأول.</value>
+  </data>
+  <data name="The last day of the suspension cannot be before today." xml:space="preserve">
+    <value>لا يمكن أن يكون آخر يوم في الإيقاف قبل اليوم.</value>
+  </data>
+  <data name="The last working day cannot be before the hire date." xml:space="preserve">
+    <value>لا يمكن أن يكون آخر يوم عمل قبل تاريخ التعيين.</value>
+  </data>
+  <data name="The last working day cannot be before the start of the current assignment." xml:space="preserve">
+    <value>لا يمكن أن يكون آخر يوم عمل قبل بداية الوضع الحالي.</value>
+  </data>
+  <data name="The last working day cannot be in the future, because the change applies immediately." xml:space="preserve">
+    <value>لا يمكن أن يكون آخر يوم عمل في المستقبل لأن التغيير يُطبق فورًا.</value>
+  </data>
+  <data name="The leave balance is not enough." xml:space="preserve">
+    <value>رصيد الإجازة لا يكفي.</value>
+  </data>
+  <data name="The leave balances have been saved." xml:space="preserve">
+    <value>تم حفظ أرصدة الإجازات.</value>
+  </data>
+  <data name="The leave request has been approved." xml:space="preserve">
+    <value>تمت الموافقة على طلب الإجازة.</value>
+  </data>
+  <data name="The leave request has been rejected." xml:space="preserve">
+    <value>تم رفض طلب الإجازة.</value>
+  </data>
+  <data name="The leave type has been added." xml:space="preserve">
+    <value>تمت إضافة نوع الإجازة.</value>
+  </data>
+  <data name="The leave type has been deleted." xml:space="preserve">
+    <value>تم حذف نوع الإجازة.</value>
+  </data>
+  <data name="The leave type has been saved." xml:space="preserve">
+    <value>تم حفظ نوع الإجازة.</value>
+  </data>
+  <data name="The limit on how many people of one department can be on leave at the same time." xml:space="preserve">
+    <value>الحد الأعلى لعدد موظفي القسم الواحد في إجازة في الوقت نفسه.</value>
+  </data>
+  <data name="The manager must be a current employee of this department. Please choose another employee." xml:space="preserve">
+    <value>يجب أن يكون المدير موظفًا حاليًا في هذا القسم. يرجى اختيار موظف آخر.</value>
+  </data>
+  <data name="The minutes must be between {1} and {2}." xml:space="preserve">
+    <value>يجب أن يكون عدد الدقائق بين {1} و{2}.</value>
+  </data>
+  <data name="The name must be {1} characters or fewer." xml:space="preserve">
+    <value>يجب ألا يزيد الاسم على {1} حرفًا.</value>
+  </data>
+  <data name="The new contract end date must be after the current one." xml:space="preserve">
+    <value>يجب أن يكون تاريخ نهاية العقد الجديد بعد الحالي.</value>
+  </data>
+  <data name="The new manager must be a current employee of the department. Please choose another employee." xml:space="preserve">
+    <value>يجب أن يكون المدير الجديد موظفًا حاليًا في القسم. يرجى اختيار موظف آخر.</value>
+  </data>
+  <data name="The new password and its confirmation do not match." xml:space="preserve">
+    <value>كلمة المرور الجديدة وتأكيدها غير متطابقين.</value>
+  </data>
+  <data name="The new password must be between 8 and 128 characters." xml:space="preserve">
+    <value>يجب أن تكون كلمة المرور الجديدة بين 8 أحرف و128 حرفًا.</value>
+  </data>
+  <data name="The new password must be different from the current password." xml:space="preserve">
+    <value>يجب أن تختلف كلمة المرور الجديدة عن الحالية.</value>
+  </data>
+  <data name="The note must be {1} characters or fewer." xml:space="preserve">
+    <value>يجب ألا تزيد الملاحظة على {1} حرف.</value>
+  </data>
+  <data name="The page must be 1 or more." xml:space="preserve">
+    <value>يجب أن يكون رقم الصفحة 1 أو أكثر.</value>
+  </data>
+  <data name="The page or record you requested could not be found. It may have been moved or removed." xml:space="preserve">
+    <value>لم يتم العثور على الصفحة أو السجل المطلوب. ربما تم نقله أو حذفه.</value>
+  </data>
+  <data name="The page size must be between 1 and 100." xml:space="preserve">
+    <value>يجب أن يكون حجم الصفحة بين 1 و100.</value>
+  </data>
+  <data name="The password has been reset." xml:space="preserve">
+    <value>تمت إعادة تعيين كلمة المرور.</value>
+  </data>
+  <data name="The password must be 128 characters or fewer." xml:space="preserve">
+    <value>يجب ألا تزيد كلمة المرور على 128 حرفًا.</value>
+  </data>
+  <data name="The password must be between 8 and 128 characters." xml:space="preserve">
+    <value>يجب أن تكون كلمة المرور بين 8 أحرف و128 حرفًا.</value>
+  </data>
+  <data name="The percentage must be between {1} and {2}." xml:space="preserve">
+    <value>يجب أن تكون النسبة بين {1} و{2}.</value>
+  </data>
+  <data name="The photo must be 2 MB or smaller." xml:space="preserve">
+    <value>يجب ألا يزيد حجم الصورة على 2 MB.</value>
+  </data>
+  <data name="The photo must be a JPG or PNG image." xml:space="preserve">
+    <value>يجب أن تكون الصورة من نوع JPG أو PNG.</value>
+  </data>
+  <data name="The position has been added." xml:space="preserve">
+    <value>تمت إضافة المسمى الوظيفي.</value>
+  </data>
+  <data name="The position has been deleted." xml:space="preserve">
+    <value>تم حذف المسمى الوظيفي.</value>
+  </data>
+  <data name="The position has been saved." xml:space="preserve">
+    <value>تم حفظ المسمى الوظيفي.</value>
+  </data>
+  <data name="The probation ends, and the employee becomes active." xml:space="preserve">
+    <value>تنتهي فترة التجربة ويصبح الموظف نشطًا.</value>
+  </data>
+  <data name="The public holiday has been added." xml:space="preserve">
+    <value>تمت إضافة العطلة الرسمية.</value>
+  </data>
+  <data name="The public holiday has been deleted." xml:space="preserve">
+    <value>تم حذف العطلة الرسمية.</value>
+  </data>
+  <data name="The public holiday has been saved." xml:space="preserve">
+    <value>تم حفظ العطلة الرسمية.</value>
+  </data>
+  <data name="The reason must be {1} characters or fewer." xml:space="preserve">
+    <value>يجب ألا يزيد السبب على {1} حرف.</value>
+  </data>
+  <data name="The request must include at least one working day." xml:space="preserve">
+    <value>يجب أن يشمل الطلب يوم عمل واحدًا على الأقل.</value>
+  </data>
+  <data name="The role has been changed." xml:space="preserve">
+    <value>تم تغيير الدور.</value>
+  </data>
+  <data name="The service has no holidays for {0}." xml:space="preserve">
+    <value>لا توجد عطل لسنة {0} لدى الخدمة.</value>
+  </data>
+  <data name="The summary has changed since you opened this page. Please review it and confirm again." xml:space="preserve">
+    <value>تغيّر الملخص بعد أن فتحت هذه الصفحة. يرجى مراجعته والتأكيد مرة أخرى.</value>
+  </data>
+  <data name="The supplied value is invalid for {0}." xml:space="preserve">
+    <value>القيمة المدخلة غير صحيحة لحقل {0}.</value>
+  </data>
+  <data name="The supplied value is invalid." xml:space="preserve">
+    <value>القيمة المدخلة غير صحيحة.</value>
+  </data>
+  <data name="The suspension ends today, and its reason is removed from the profile. If the employee has a user account, they can sign in again with the same password." xml:space="preserve">
+    <value>ينتهي الإيقاف اليوم، ويُزال سببه من الملف. إذا كان للموظف حساب مستخدم، يمكنه تسجيل الدخول مجددًا بكلمة المرور نفسها.</value>
+  </data>
+  <data name="The system needs at least one active System Administrator." xml:space="preserve">
+    <value>يحتاج النظام إلى مسؤول نظام نشط واحد على الأقل.</value>
+  </data>
+  <data name="The value '{0}' is invalid." xml:space="preserve">
+    <value>القيمة '{0}' غير صحيحة.</value>
+  </data>
+  <data name="The value '{0}' is not valid for {1}." xml:space="preserve">
+    <value>القيمة '{0}' غير صحيحة لحقل {1}.</value>
+  </data>
+  <data name="The value '{0}' is not valid." xml:space="preserve">
+    <value>القيمة '{0}' غير صحيحة.</value>
+  </data>
+  <data name="The work location must be {1} characters or fewer." xml:space="preserve">
+    <value>يجب ألا يزيد موقع العمل على {1} حرفًا.</value>
+  </data>
+  <data name="The work settings have been saved." xml:space="preserve">
+    <value>تم حفظ إعدادات الدوام.</value>
+  </data>
+  <data name="The {0} field is required." xml:space="preserve">
+    <value>حقل "{0}" مطلوب.</value>
+  </data>
+  <data name="Their new direct manager" xml:space="preserve">
+    <value>مديرهم المباشر الجديد</value>
+  </data>
+  <data name="There are no active employees." xml:space="preserve">
+    <value>لا يوجد موظفون نشطون.</value>
+  </data>
+  <data name="There are no attendance records for this search." xml:space="preserve">
+    <value>لا توجد سجلات حضور لهذا البحث.</value>
+  </data>
+  <data name="There are no deleted employees." xml:space="preserve">
+    <value>لا يوجد موظفون محذوفون.</value>
+  </data>
+  <data name="There are no employees for these filters." xml:space="preserve">
+    <value>لا يوجد موظفون بهذه الفلاتر.</value>
+  </data>
+  <data name="There are no employees to show." xml:space="preserve">
+    <value>لا يوجد موظفون للعرض.</value>
+  </data>
+  <data name="There are no entries for these filters." xml:space="preserve">
+    <value>لا توجد سجلات بهذه الفلاتر.</value>
+  </data>
+  <data name="There are no holidays in this month." xml:space="preserve">
+    <value>لا توجد عطل في هذا الشهر.</value>
+  </data>
+  <data name="There are no leave balances for this search." xml:space="preserve">
+    <value>لا توجد أرصدة إجازات لهذا البحث.</value>
+  </data>
+  <data name="There are no leave requests for these filters." xml:space="preserve">
+    <value>لا توجد طلبات إجازات بهذه الفلاتر.</value>
+  </data>
+  <data name="There is no activity yet." xml:space="preserve">
+    <value>لا يوجد نشاط بعد.</value>
+  </data>
+  <data name="These dates are weekends or public holidays, so no leave is needed." xml:space="preserve">
+    <value>هذه التواريخ عطل أسبوعية أو رسمية، فلا حاجة إلى إجازة.</value>
+  </data>
+  <data name="These times overlap with another attendance record of the same day. Please review the times and try again." xml:space="preserve">
+    <value>تتداخل هذه الأوقات مع سجل حضور آخر في اليوم نفسه. يرجى مراجعة الأوقات ثم المحاولة مرة أخرى.</value>
+  </data>
+  <data name="This account can be linked to another record only after the service of its current employee has ended." xml:space="preserve">
+    <value>لا يمكن ربط هذا الحساب بسجل آخر إلا بعد انتهاء خدمة موظفه الحالي.</value>
+  </data>
+  <data name="This account has no linked employee, so its role can only be System Administrator or Auditor." xml:space="preserve">
+    <value>هذا الحساب غير مرتبط بموظف، لذلك لا يمكن أن يكون دوره إلا مسؤول النظام أو المدقق.</value>
+  </data>
+  <data name="This account is disabled, so nobody can sign in with it. After you enable it, the user signs in with the same password." xml:space="preserve">
+    <value>هذا الحساب معطّل، فلا يمكن لأحد تسجيل الدخول به. بعد تفعيله يسجل المستخدم الدخول بكلمة المرور نفسها.</value>
+  </data>
+  <data name="This cannot be changed because the leave type already has balances or requests. You can make the type inactive and add a new one." xml:space="preserve">
+    <value>لا يمكن تغيير هذا لأن نوع الإجازة له أرصدة أو طلبات. يمكنك جعل النوع غير نشط وإضافة نوع جديد.</value>
+  </data>
+  <data name="This cannot be changed because the type already has balances or requests." xml:space="preserve">
+    <value>لا يمكن تغيير هذا لأن النوع له أرصدة أو طلبات.</value>
+  </data>
+  <data name="This cannot be undone. The record stays in the system with the status Terminated and can no longer be changed, and the employee can no longer sign in. An employee who is checked in is checked out now." xml:space="preserve">
+    <value>لا يمكن التراجع عن هذا الإجراء. يبقى السجل في النظام بحالة "منتهي الخدمة" ولا يمكن تعديله، ولا يستطيع الموظف تسجيل الدخول. إذا كان الموظف على رأس الدوام الآن، يُسجَّل خروجه فورًا.</value>
+  </data>
+  <data name="This code is already used by another department." xml:space="preserve">
+    <value>هذا الرمز مستخدم لقسم آخر.</value>
+  </data>
+  <data name="This code is already used by another position." xml:space="preserve">
+    <value>هذا الرمز مستخدم لمسمى وظيفي آخر.</value>
+  </data>
+  <data name="This date is too far in the past for this leave type." xml:space="preserve">
+    <value>هذا التاريخ قديم أكثر من المسموح لنوع الإجازة هذا.</value>
+  </data>
+  <data name="This department cannot be deleted because employees or positions have been linked to it. You can make it inactive instead." xml:space="preserve">
+    <value>لا يمكن حذف هذا القسم لأنه ارتبط بموظفين أو مسميات وظيفية. يمكنك جعله غير نشط بدلًا من ذلك.</value>
+  </data>
+  <data name="This department is not available. Please choose an active department." xml:space="preserve">
+    <value>هذا القسم غير متوفر. يرجى اختيار قسم نشط.</value>
+  </data>
+  <data name="This department still has employees. Please transfer them to another department before making it inactive." xml:space="preserve">
+    <value>ما زال في هذا القسم موظفون. يرجى نقلهم إلى قسم آخر قبل جعله غير نشط.</value>
+  </data>
+  <data name="This employee already has a contract end date. Please renew the contract instead." xml:space="preserve">
+    <value>لهذا الموظف تاريخ نهاية عقد. يرجى تجديد العقد بدلًا من ذلك.</value>
+  </data>
+  <data name="This employee already has a user account." xml:space="preserve">
+    <value>لهذا الموظف حساب مستخدم.</value>
+  </data>
+  <data name="This employee has no contract end date to renew." xml:space="preserve">
+    <value>ليس لهذا الموظف تاريخ نهاية عقد لتجديده.</value>
+  </data>
+  <data name="This employee is already active." xml:space="preserve">
+    <value>هذا الموظف نشط من قبل.</value>
+  </data>
+  <data name="This employee is already suspended." xml:space="preserve">
+    <value>هذا الموظف موقوف من قبل.</value>
+  </data>
+  <data name="This employee is not available. Please choose a current employee who has no account." xml:space="preserve">
+    <value>هذا الموظف غير متوفر. يرجى اختيار موظف حالي ليس له حساب.</value>
+  </data>
+  <data name="This employee is not available. Please choose an employee from the list." xml:space="preserve">
+    <value>هذا الموظف غير متوفر. يرجى اختيار موظف من القائمة.</value>
+  </data>
+  <data name="This employee is suspended. The request can be answered after they return." xml:space="preserve">
+    <value>هذا الموظف موقوف. يمكن الرد على الطلب بعد عودته.</value>
+  </data>
+  <data name="This employee record is not deleted." xml:space="preserve">
+    <value>سجل الموظف هذا غير محذوف.</value>
+  </data>
+  <data name="This is already the direct manager. Please choose another one." xml:space="preserve">
+    <value>هذا هو المدير المباشر الحالي. يرجى اختيار مدير آخر.</value>
+  </data>
+  <data name="This leave balance is already complete." xml:space="preserve">
+    <value>رصيد الإجازة هذا مكتمل.</value>
+  </data>
+  <data name="This leave request can no longer be changed because it has already been answered or cancelled." xml:space="preserve">
+    <value>لم يعد بالإمكان تغيير طلب الإجازة هذا لأنه تم الرد عليه أو إلغاؤه.</value>
+  </data>
+  <data name="This leave type cannot be deleted because it already has balances or requests. You can make it inactive instead." xml:space="preserve">
+    <value>لا يمكن حذف نوع الإجازة هذا لأن له أرصدة أو طلبات. يمكنك جعله غير نشط بدلًا من ذلك.</value>
+  </data>
+  <data name="This leave type is not available. Please choose one from the list." xml:space="preserve">
+    <value>نوع الإجازة هذا غير متوفر. يرجى اختيار نوع من القائمة.</value>
+  </data>
+  <data name="This name is already used by another leave type." xml:space="preserve">
+    <value>هذا الاسم مستخدم لنوع إجازة آخر.</value>
+  </data>
+  <data name="This person reports to the employee, directly or through others. Please choose another manager." xml:space="preserve">
+    <value>هذا الشخص يتبع للموظف مباشرة أو عن طريق آخرين. يرجى اختيار مدير آخر.</value>
+  </data>
+  <data name="This position cannot be deleted because employees have been linked to it. You can make it inactive instead." xml:space="preserve">
+    <value>لا يمكن حذف هذا المسمى الوظيفي لأنه ارتبط بموظفين. يمكنك جعله غير نشط بدلًا من ذلك.</value>
+  </data>
+  <data name="This position is not available in the chosen department. Please choose another position." xml:space="preserve">
+    <value>هذا المسمى غير متوفر في القسم المختار. يرجى اختيار مسمى آخر.</value>
+  </data>
+  <data name="This public holiday cannot be deleted because it is part of an approved leave of {0}, and the remaining balance does not cover the day." xml:space="preserve">
+    <value>لا يمكن حذف هذه العطلة الرسمية لأنها ضمن إجازة مقبولة للموظف {0}، والرصيد المتبقي لا يكفي لهذا اليوم.</value>
+  </data>
+  <data name="This record can no longer be deleted because the allowed time has passed. If the employee has left the company, please end the service instead." xml:space="preserve">
+    <value>لم يعد بالإمكان حذف هذا السجل لأن المدة المسموحة انتهت. إذا ترك الموظف الشركة، يرجى إنهاء الخدمة بدلًا من ذلك.</value>
+  </data>
+  <data name="This record cannot be deleted because other employees report to this employee. Please choose another direct manager for them first." xml:space="preserve">
+    <value>لا يمكن حذف هذا السجل لأن موظفين آخرين يتبعون لهذا الموظف. يرجى اختيار مدير مباشر آخر لهم أولًا.</value>
+  </data>
+  <data name="This record cannot be deleted because the employee has attendance or leave records. If the employee has left the company, please end the service instead." xml:space="preserve">
+    <value>لا يمكن حذف هذا السجل لأن للموظف سجلات حضور أو إجازات. إذا ترك الموظف الشركة، يرجى إنهاء الخدمة بدلًا من ذلك.</value>
+  </data>
+  <data name="This record cannot be deleted because the employee manages a department. Please choose another department manager first." xml:space="preserve">
+    <value>لا يمكن حذف هذا السجل لأن الموظف يدير قسمًا. يرجى اختيار مدير آخر للقسم أولًا.</value>
+  </data>
+  <data name="This record cannot be restored because its work email is now used by another employee." xml:space="preserve">
+    <value>لا يمكن استعادة هذا السجل لأن بريد العمل أصبح مستخدمًا لموظف آخر.</value>
+  </data>
+  <data name="This record was updated by another user after you opened it. Please reload the page, review the latest information, and try again." xml:space="preserve">
+    <value>عدّل مستخدم آخر هذا السجل بعد أن فتحته. يرجى إعادة تحميل الصفحة ومراجعة آخر المعلومات ثم المحاولة مرة أخرى.</value>
+  </data>
+  <data name="This request cannot be approved because all of its days are now weekends or public holidays." xml:space="preserve">
+    <value>لا يمكن الموافقة على هذا الطلب لأن كل أيامه أصبحت عطلًا أسبوعية أو رسمية.</value>
+  </data>
+  <data name="This request cannot be approved because the department has reached its leave limit on one or more of these days." xml:space="preserve">
+    <value>لا يمكن الموافقة على هذا الطلب لأن القسم وصل إلى حد الإجازات في يوم أو أكثر من هذه الأيام.</value>
+  </data>
+  <data name="This request cannot be approved because the employee's balance is not enough." xml:space="preserve">
+    <value>لا يمكن الموافقة على هذا الطلب لأن رصيد الموظف لا يكفي.</value>
+  </data>
+  <data name="This request is no longer waiting for your decision." xml:space="preserve">
+    <value>لم يعد هذا الطلب بانتظار قرارك.</value>
+  </data>
+  <data name="This request is not waiting for this decision." xml:space="preserve">
+    <value>هذا الطلب ليس بانتظار هذا القرار.</value>
+  </data>
+  <data name="This type has no yearly balance." xml:space="preserve">
+    <value>هذا النوع ليس له رصيد سنوي.</value>
+  </data>
+  <data name="This work email is already used by another employee." xml:space="preserve">
+    <value>بريد العمل هذا مستخدم لموظف آخر.</value>
+  </data>
+  <data name="Thursday" xml:space="preserve">
+    <value>الخميس</value>
+  </data>
+  <data name="Time" xml:space="preserve">
+    <value>الوقت</value>
+  </data>
+  <data name="Title" xml:space="preserve">
+    <value>المسمى</value>
+  </data>
+  <data name="Title (Arabic)" xml:space="preserve">
+    <value>المسمى (بالعربية)</value>
+  </data>
+  <data name="To" xml:space="preserve">
+    <value>إلى</value>
+  </data>
+  <data name="To update your phone number or other personal details, contact Human Resources." xml:space="preserve">
+    <value>لتحديث رقم هاتفك أو بياناتك الشخصية الأخرى، تواصل مع الموارد البشرية.</value>
+  </data>
+  <data name="Today" xml:space="preserve">
+    <value>اليوم</value>
+  </data>
+  <data name="Today is a public holiday." xml:space="preserve">
+    <value>اليوم عطلة رسمية.</value>
+  </data>
+  <data name="Today is a weekend." xml:space="preserve">
+    <value>اليوم عطلة أسبوعية.</value>
+  </data>
+  <data name="Too many requests" xml:space="preserve">
+    <value>طلبات كثيرة</value>
+  </data>
+  <data name="Too many requests were sent in a short time. Please wait one minute and try again." xml:space="preserve">
+    <value>أُرسلت طلبات كثيرة في وقت قصير. يرجى الانتظار دقيقة ثم المحاولة مرة أخرى.</value>
+  </data>
+  <data name="Total" xml:space="preserve">
+    <value>المجموع</value>
+  </data>
+  <data name="Total today" xml:space="preserve">
+    <value>مجموع اليوم</value>
+  </data>
+  <data name="Transfer" xml:space="preserve">
+    <value>نقل</value>
+  </data>
+  <data name="Transfer or promote" xml:space="preserve">
+    <value>نقل أو ترقية</value>
+  </data>
+  <data name="Transfer to another department" xml:space="preserve">
+    <value>نقل إلى قسم آخر</value>
+  </data>
+  <data name="Tuesday" xml:space="preserve">
+    <value>الثلاثاء</value>
+  </data>
+  <data name="Type" xml:space="preserve">
+    <value>النوع</value>
+  </data>
+  <data name="Type of change" xml:space="preserve">
+    <value>نوع التغيير</value>
+  </data>
+  <data name="Unknown" xml:space="preserve">
+    <value>غير معروف</value>
+  </data>
+  <data name="Unpaid" xml:space="preserve">
+    <value>غير مدفوعة</value>
+  </data>
+  <data name="unread" xml:space="preserve">
+    <value>غير مقروءة</value>
+  </data>
+  <data name="Unread:" xml:space="preserve">
+    <value>غير مقروء:</value>
+  </data>
+  <data name="Unused days move to the next year" xml:space="preserve">
+    <value>تنتقل الأيام غير المستخدمة إلى السنة التالية</value>
+  </data>
+  <data name="Up to 14 days can be added at once. Please check the dates." xml:space="preserve">
+    <value>يمكن إضافة 14 يومًا كحد أعلى في المرة الواحدة. يرجى التأكد من التواريخ.</value>
+  </data>
+  <data name="Use this only for a record added by mistake in the last {0} hours. It will be removed from all lists, and an HR Manager can restore it later." xml:space="preserve">
+    <value>استخدم هذا فقط لسجل أضيف بالخطأ خلال آخر {0} ساعة. سيُزال من كل القوائم، ويمكن لمدير الموارد البشرية استعادته لاحقًا.</value>
+  </data>
+  <data name="Use this when the employee has returned to the company. The account keeps the role shown above, so review it first." xml:space="preserve">
+    <value>استخدم هذا إذا عاد الموظف إلى الشركة. يحتفظ الحساب بالدور الظاهر أعلاه، لذا راجعه أولًا.</value>
+  </data>
+  <data name="Used" xml:space="preserve">
+    <value>مستخدمة</value>
+  </data>
+  <data name="Used days" xml:space="preserve">
+    <value>الأيام المستخدمة</value>
+  </data>
+  <data name="User account" xml:space="preserve">
+    <value>حساب المستخدم</value>
+  </data>
+  <data name="User account added" xml:space="preserve">
+    <value>إضافة حساب مستخدم</value>
+  </data>
+  <data name="User account disabled" xml:space="preserve">
+    <value>تعطيل حساب مستخدم</value>
+  </data>
+  <data name="User account enabled" xml:space="preserve">
+    <value>تفعيل حساب مستخدم</value>
+  </data>
+  <data name="User account moved to a new record" xml:space="preserve">
+    <value>نقل حساب مستخدم إلى سجل جديد</value>
+  </data>
+  <data name="User accounts" xml:space="preserve">
+    <value>حسابات المستخدمين</value>
+  </data>
+  <data name="Uses balance" xml:space="preserve">
+    <value>لها رصيد</value>
+  </data>
+  <data name="View all" xml:space="preserve">
+    <value>عرض الكل</value>
+  </data>
+  <data name="View all notifications" xml:space="preserve">
+    <value>عرض كل الإشعارات</value>
+  </data>
+  <data name="View the {0} employees of {1}" xml:space="preserve">
+    <value>عرض موظفي {1}، وعددهم {0}</value>
+  </data>
+  <data name="Waiting for HR" xml:space="preserve">
+    <value>بانتظار الموارد البشرية</value>
+  </data>
+  <data name="Waiting for manager" xml:space="preserve">
+    <value>بانتظار المدير</value>
+  </data>
+  <data name="Waiting for you" xml:space="preserve">
+    <value>بانتظارك</value>
+  </data>
+  <data name="Waiting for your approval" xml:space="preserve">
+    <value>بانتظار موافقتك</value>
+  </data>
+  <data name="Was {0}" xml:space="preserve">
+    <value>كان {0}</value>
+  </data>
+  <data name="Was {0} during probation" xml:space="preserve">
+    <value>كان {0} خلال فترة التجربة</value>
+  </data>
+  <data name="We could not sign you in. Please check your email address and password. After several unsuccessful attempts, access is locked for 15 minutes." xml:space="preserve">
+    <value>تعذر تسجيل الدخول. يرجى التأكد من البريد الإلكتروني وكلمة المرور. بعد عدة محاولات غير ناجحة يُقفل الدخول لمدة 15 دقيقة.</value>
+  </data>
+  <data name="We were unable to complete your request. Please try again. If the problem continues, contact your system administrator and provide the reference number below." xml:space="preserve">
+    <value>تعذر إكمال طلبك. يرجى المحاولة مرة أخرى. إذا استمرت المشكلة، تواصل مع مسؤول النظام وزوّده بالرقم المرجعي أدناه.</value>
+  </data>
+  <data name="Website" xml:space="preserve">
+    <value>الموقع</value>
+  </data>
+  <data name="Wednesday" xml:space="preserve">
+    <value>الأربعاء</value>
+  </data>
+  <data name="Weekend" xml:space="preserve">
+    <value>العطلة الأسبوعية</value>
+  </data>
+  <data name="Weekend days" xml:space="preserve">
+    <value>أيام العطلة الأسبوعية</value>
+  </data>
+  <data name="Welcome" xml:space="preserve">
+    <value>أهلًا</value>
+  </data>
+  <data name="Welcome, {0}" xml:space="preserve">
+    <value>أهلًا، {0}</value>
+  </data>
+  <data name="What changed" xml:space="preserve">
+    <value>ما تغيّر</value>
+  </data>
+  <data name="Who was hired in a period." xml:space="preserve">
+    <value>من تم تعيينهم خلال فترة.</value>
+  </data>
+  <data name="without check-out" xml:space="preserve">
+    <value>بدون تسجيل خروج</value>
+  </data>
+  <data name="Work date" xml:space="preserve">
+    <value>يوم العمل</value>
+  </data>
+  <data name="Work email" xml:space="preserve">
+    <value>بريد العمل</value>
+  </data>
+  <data name="Work email is not a valid email address." xml:space="preserve">
+    <value>بريد العمل غير صحيح.</value>
+  </data>
+  <data name="Work end" xml:space="preserve">
+    <value>نهاية الدوام</value>
+  </data>
+  <data name="Work ends at" xml:space="preserve">
+    <value>نهاية الدوام</value>
+  </data>
+  <data name="Work hours: {0} to {1}" xml:space="preserve">
+    <value>ساعات الدوام: {0} إلى {1}</value>
+  </data>
+  <data name="Work location" xml:space="preserve">
+    <value>موقع العمل</value>
+  </data>
+  <data name="Work settings" xml:space="preserve">
+    <value>إعدادات الدوام</value>
+  </data>
+  <data name="Work start" xml:space="preserve">
+    <value>بداية الدوام</value>
+  </data>
+  <data name="Work starts at" xml:space="preserve">
+    <value>بداية الدوام</value>
+  </data>
+  <data name="worked" xml:space="preserve">
+    <value>عمل</value>
+  </data>
+  <data name="Working days" xml:space="preserve">
+    <value>أيام العمل</value>
+  </data>
+  <data name="Working days cannot be more than the days in the period." xml:space="preserve">
+    <value>لا يمكن أن تزيد أيام العمل على أيام الفترة.</value>
+  </data>
+  <data name="Year" xml:space="preserve">
+    <value>السنة</value>
+  </data>
+  <data name="Year is not valid." xml:space="preserve">
+    <value>السنة غير صحيحة.</value>
+  </data>
+  <data name="Yes" xml:space="preserve">
+    <value>نعم</value>
+  </data>
+  <data name="You already have a leave request for one or more of these days." xml:space="preserve">
+    <value>لديك طلب إجازة ليوم أو أكثر من هذه الأيام.</value>
+  </data>
+  <data name="You are already checked in." xml:space="preserve">
+    <value>دخولك إلى الدوام مسجل من قبل.</value>
+  </data>
+  <data name="You are not checked in." xml:space="preserve">
+    <value>لم يُسجَّل دخولك إلى الدوام.</value>
+  </data>
+  <data name="You are on approved leave today." xml:space="preserve">
+    <value>أنت في إجازة مقبولة اليوم.</value>
+  </data>
+  <data name="You can choose a manager after employees join the department." xml:space="preserve">
+    <value>يمكنك اختيار مدير بعد انضمام موظفين إلى القسم.</value>
+  </data>
+  <data name="You cannot activate your own record. Please ask another HR user." xml:space="preserve">
+    <value>لا يمكنك تفعيل سجلك. يرجى الطلب من مستخدم آخر في الموارد البشرية.</value>
+  </data>
+  <data name="You cannot delete your own record. Please ask another HR Manager." xml:space="preserve">
+    <value>لا يمكنك حذف سجلك. يرجى الطلب من مدير موارد بشرية آخر.</value>
+  </data>
+  <data name="You cannot manage your own account here. To change your password, use Change password on My profile, or in the menu if you have no profile." xml:space="preserve">
+    <value>لا يمكنك إدارة حسابك من هنا. لتغيير كلمة المرور، استخدم "تغيير كلمة المرور" في صفحة "ملفي"، أو في القائمة إذا لم يكن لك ملف.</value>
+  </data>
+  <data name="You cannot renew your own contract. Please ask another HR user." xml:space="preserve">
+    <value>لا يمكنك تجديد عقدك. يرجى الطلب من مستخدم آخر في الموارد البشرية.</value>
+  </data>
+  <data name="You cannot suspend yourself or end your own service. Please ask another HR user." xml:space="preserve">
+    <value>لا يمكنك إيقاف نفسك أو إنهاء خدمتك. يرجى الطلب من مستخدم آخر في الموارد البشرية.</value>
+  </data>
+  <data name="You cannot transfer or promote yourself, or choose your own direct manager. Please ask another HR user." xml:space="preserve">
+    <value>لا يمكنك نقل نفسك أو ترقيتها أو اختيار مديرك المباشر. يرجى الطلب من مستخدم آخر في الموارد البشرية.</value>
+  </data>
+  <data name="You checked in on an earlier day, so you can no longer check out. Please contact Human Resources to correct it." xml:space="preserve">
+    <value>دخولك مسجل في يوم سابق، لذلك لم يعد بالإمكان تسجيل الخروج. يرجى التواصل مع الموارد البشرية لتصحيحه.</value>
+  </data>
+  <data name="You did not check out on {0}. Please contact Human Resources to correct it." xml:space="preserve">
+    <value>لم يتم تسجيل خروجك بتاريخ {0}. يرجى التواصل مع الموارد البشرية لتصحيحه.</value>
+  </data>
+  <data name="You do not have permission to view this page or perform this action. If you believe you should have access, contact your system administrator." xml:space="preserve">
+    <value>ليست لديك صلاحية لعرض هذه الصفحة أو تنفيذ هذا الإجراء. إذا كنت تعتقد أن من حقك الوصول، تواصل مع مسؤول النظام.</value>
+  </data>
+  <data name="You have checked in." xml:space="preserve">
+    <value>تم تسجيل دخولك إلى الدوام.</value>
+  </data>
+  <data name="You have checked out." xml:space="preserve">
+    <value>تم تسجيل خروجك من الدوام.</value>
+  </data>
+  <data name="You have no notifications." xml:space="preserve">
+    <value>ليس لديك إشعارات.</value>
+  </data>
+  <data name="You have not requested any leave yet." xml:space="preserve">
+    <value>لم تقدم أي طلب إجازة بعد.</value>
+  </data>
+  <data name="You must change your password first." xml:space="preserve">
+    <value>يجب تغيير كلمة المرور أولًا.</value>
+  </data>
+  <data name="You were suspended during your leave for {0}. Those days do not count as leave." xml:space="preserve">
+    <value>تم إيقافك عن العمل خلال إجازتك للفترة {0}، ولا تُحسب تلك الأيام من الإجازة.</value>
+  </data>
+  <data name="Your balance for the year of these dates is not available yet. Please contact Human Resources." xml:space="preserve">
+    <value>رصيدك لسنة هذه التواريخ غير متوفر بعد. يرجى التواصل مع الموارد البشرية.</value>
+  </data>
+  <data name="Your balance for {0} is not available yet." xml:space="preserve">
+    <value>رصيدك لسنة {0} غير متوفر بعد.</value>
+  </data>
+  <data name="Your balance is not enough for these dates. Days in your pending requests are also counted." xml:space="preserve">
+    <value>رصيدك لا يكفي لهذه التواريخ. تُحسب أيضًا أيام طلباتك قيد الانتظار.</value>
+  </data>
+  <data name="Your decision" xml:space="preserve">
+    <value>قرارك</value>
+  </data>
+  <data name="Your department has reached its leave limit on one or more of these days. Please choose other dates." xml:space="preserve">
+    <value>وصل قسمك إلى حد الإجازات في يوم أو أكثر من هذه الأيام. يرجى اختيار تواريخ أخرى.</value>
+  </data>
+  <data name="Your leave balances for this year are not available yet." xml:space="preserve">
+    <value>أرصدة إجازاتك لهذه السنة غير متوفرة بعد.</value>
+  </data>
+  <data name="Your leave for {0} has been approved." xml:space="preserve">
+    <value>تمت الموافقة على إجازتك للفترة {0}.</value>
+  </data>
+  <data name="Your leave request for {0} has been rejected." xml:space="preserve">
+    <value>تم رفض طلب إجازتك للفترة {0}.</value>
+  </data>
+  <data name="Your leave request for {0} working day has been submitted." xml:space="preserve">
+    <value>تم تقديم طلب إجازتك. عدد أيام العمل: {0}.</value>
+  </data>
+  <data name="Your leave request for {0} working days has been submitted." xml:space="preserve">
+    <value>تم تقديم طلب إجازتك. عدد أيام العمل: {0}.</value>
+  </data>
+  <data name="Your leave request has been cancelled." xml:space="preserve">
+    <value>تم إلغاء طلب إجازتك.</value>
+  </data>
+  <data name="Your leave request has been saved." xml:space="preserve">
+    <value>تم حفظ طلب إجازتك.</value>
+  </data>
+  <data name="Your password has been changed." xml:space="preserve">
+    <value>تم تغيير كلمة المرور.</value>
+  </data>
+  <data name="Your request could not be processed. Please refresh the page and try again." xml:space="preserve">
+    <value>تعذرت معالجة طلبك. يرجى تحديث الصفحة والمحاولة مرة أخرى.</value>
+  </data>
+  <data name="Your request needs a direct manager who can approve it. Please ask for a direct manager to be assigned to you first." xml:space="preserve">
+    <value>يحتاج طلبك إلى مدير مباشر يوافق عليه. يرجى طلب تحديد مدير مباشر لك أولًا.</value>
+  </data>
+  <data name="Your role does not show the values of HR records." xml:space="preserve">
+    <value>دورك لا يسمح بعرض قيم سجلات الموارد البشرية.</value>
+  </data>
+  <data name="{0:#,##0} h {1:00} min" xml:space="preserve">
+    <value>{0:#,##0} س {1:00} د</value>
+  </data>
+  <data name="{0} account" xml:space="preserve">
+    <value>عدد الحسابات: {0}</value>
+  </data>
+  <data name="{0} accounts" xml:space="preserve">
+    <value>عدد الحسابات: {0}</value>
+  </data>
+  <data name="{0} active employee" xml:space="preserve">
+    <value>عدد الموظفين النشطين: {0}</value>
+  </data>
+  <data name="{0} active employees" xml:space="preserve">
+    <value>عدد الموظفين النشطين: {0}</value>
+  </data>
+  <data name="{0} active, {1} probation" xml:space="preserve">
+    <value>نشط: {0}، فترة تجربة: {1}</value>
+  </data>
+  <data name="{0} added" xml:space="preserve">
+    <value>إضافة: {0}</value>
+  </data>
+  <data name="{0} added the holiday {1}" xml:space="preserve">
+    <value>{0}: إضافة العطلة {1}</value>
+  </data>
+  <data name="{0} added the {2} {1}" xml:space="preserve">
+    <value>{0}: إضافة {2} {1}</value>
+  </data>
+  <data name="{0} added {1}" xml:space="preserve">
+    <value>{0}: إضافة {1}</value>
+  </data>
+  <data name="{0} already on leave, {1} allowed at the same time" xml:space="preserve">
+    <value>في إجازة حاليًا: {0}، والمسموح في الوقت نفسه: {1}</value>
+  </data>
+  <data name="{0} approved leave after the last working day will be cancelled." xml:space="preserve">
+    <value>الإجازات المقبولة بعد آخر يوم عمل التي ستُلغى: {0}.</value>
+  </data>
+  <data name="{0} approved leaves after the last working day will be cancelled." xml:space="preserve">
+    <value>الإجازات المقبولة بعد آخر يوم عمل التي ستُلغى: {0}.</value>
+  </data>
+  <data name="{0} approved the leave of {1}" xml:space="preserve">
+    <value>{0}: الموافقة على إجازة {1}</value>
+  </data>
+  <data name="{0} cancelled the leave of {1}" xml:space="preserve">
+    <value>{0}: إلغاء إجازة {1}</value>
+  </data>
+  <data name="{0} cannot be negative." xml:space="preserve">
+    <value>لا يمكن أن تكون قيمة "{0}" سالبة.</value>
+  </data>
+  <data name="{0} changed" xml:space="preserve">
+    <value>تعديل: {0}</value>
+  </data>
+  <data name="{0} changed the holiday {1}" xml:space="preserve">
+    <value>{0}: تعديل العطلة {1}</value>
+  </data>
+  <data name="{0} changed the leave of {1}" xml:space="preserve">
+    <value>{0}: تعديل إجازة {1}</value>
+  </data>
+  <data name="{0} changed the status of {1}" xml:space="preserve">
+    <value>{0}: تغيير حالة {1}</value>
+  </data>
+  <data name="{0} changed the {2} {1}" xml:space="preserve">
+    <value>{0}: تعديل {2} {1}</value>
+  </data>
+  <data name="{0} changed {1}" xml:space="preserve">
+    <value>{0}: تعديل {1}</value>
+  </data>
+  <data name="{0} day in {1}. These days are not counted as leave." xml:space="preserve">
+    <value>عدد الأيام في {1}: {0}. هذه الأيام لا تُحسب من الإجازات.</value>
+  </data>
+  <data name="{0} day returns to the leave balance." xml:space="preserve">
+    <value>الأيام التي ستعود إلى رصيد الإجازات: {0}.</value>
+  </data>
+  <data name="{0} days available in {1}, after {2} in pending requests." xml:space="preserve">
+    <value>الأيام المتاحة في {1}: {0}، بعد خصم {2} في طلبات قيد الانتظار.</value>
+  </data>
+  <data name="{0} days available in {1}." xml:space="preserve">
+    <value>الأيام المتاحة في {1}: {0}.</value>
+  </data>
+  <data name="{0} days in {1}. These days are not counted as leave." xml:space="preserve">
+    <value>عدد الأيام في {1}: {0}. هذه الأيام لا تُحسب من الإجازات.</value>
+  </data>
+  <data name="{0} days left, {1} after this leave" xml:space="preserve">
+    <value>الأيام المتبقية: {0}، وبعد هذه الإجازة: {1}</value>
+  </data>
+  <data name="{0} days return to the leave balance." xml:space="preserve">
+    <value>الأيام التي ستعود إلى رصيد الإجازات: {0}.</value>
+  </data>
+  <data name="{0} deleted" xml:space="preserve">
+    <value>حذف: {0}</value>
+  </data>
+  <data name="{0} deleted the holiday {1}" xml:space="preserve">
+    <value>{0}: حذف العطلة {1}</value>
+  </data>
+  <data name="{0} deleted the leave of {1}" xml:space="preserve">
+    <value>{0}: حذف إجازة {1}</value>
+  </data>
+  <data name="{0} deleted the {2} {1}" xml:space="preserve">
+    <value>{0}: حذف {2} {1}</value>
+  </data>
+  <data name="{0} deleted {1}" xml:space="preserve">
+    <value>{0}: حذف {1}</value>
+  </data>
+  <data name="{0} department" xml:space="preserve">
+    <value>عدد الأقسام: {0}</value>
+  </data>
+  <data name="{0} departments" xml:space="preserve">
+    <value>عدد الأقسام: {0}</value>
+  </data>
+  <data name="{0} did not check out on {1}." xml:space="preserve">
+    <value>لا يوجد تسجيل خروج للموظف {0} بتاريخ {1}.</value>
+  </data>
+  <data name="{0} employee" xml:space="preserve">
+    <value>عدد الموظفين: {0}</value>
+  </data>
+  <data name="{0} employee reports directly to {1} and will stay in the department." xml:space="preserve">
+    <value>عدد الموظفين التابعين مباشرة لـ {1}: {0}، وسيبقون في القسم.</value>
+  </data>
+  <data name="{0} employees" xml:space="preserve">
+    <value>عدد الموظفين: {0}</value>
+  </data>
+  <data name="{0} employees report directly to {1} and will stay in the department." xml:space="preserve">
+    <value>عدد الموظفين التابعين مباشرة لـ {1}: {0}، وسيبقون في القسم.</value>
+  </data>
+  <data name="{0} ended the service of {1}" xml:space="preserve">
+    <value>{0}: إنهاء خدمة {1}</value>
+  </data>
+  <data name="{0} entries" xml:space="preserve">
+    <value>عدد السجلات: {0}</value>
+  </data>
+  <data name="{0} entry" xml:space="preserve">
+    <value>عدد السجلات: {0}</value>
+  </data>
+  <data name="{0} exported" xml:space="preserve">
+    <value>تنزيل: {0}</value>
+  </data>
+  <data name="{0} exported the {2} {1}" xml:space="preserve">
+    <value>{0}: تنزيل {2} {1}</value>
+  </data>
+  <data name="{0} fields" xml:space="preserve">
+    <value>عدد الحقول: {0}</value>
+  </data>
+  <data name="{0} hired" xml:space="preserve">
+    <value>عدد التعيينات: {0}</value>
+  </data>
+  <data name="{0} is not valid." xml:space="preserve">
+    <value>قيمة "{0}" غير صحيحة.</value>
+  </data>
+  <data name="{0} is required." xml:space="preserve">
+    <value>حقل "{0}" مطلوب.</value>
+  </data>
+  <data name="{0} leave" xml:space="preserve">
+    <value>إجازة: {0}</value>
+  </data>
+  <data name="{0} manager, {1} HR" xml:space="preserve">
+    <value>المدير: {0}، الموارد البشرية: {1}</value>
+  </data>
+  <data name="{0} manages this department. After this change it has no manager until you choose another one." xml:space="preserve">
+    <value>{0} يدير هذا القسم. بعد هذا التغيير يبقى القسم بدون مدير حتى تختار مديرًا آخر.</value>
+  </data>
+  <data name="{0} must be {1} characters or fewer." xml:space="preserve">
+    <value>يجب ألا يزيد حقل "{0}" على {1} حرف.</value>
+  </data>
+  <data name="{0} new hires, open the report" xml:space="preserve">
+    <value>التعيينات الجديدة: {0}، فتح التقرير</value>
+  </data>
+  <data name="{0} passed the leave of {1} to HR" xml:space="preserve">
+    <value>{0}: تحويل إجازة {1} إلى الموارد البشرية</value>
+  </data>
+  <data name="{0} position" xml:space="preserve">
+    <value>عدد المسميات: {0}</value>
+  </data>
+  <data name="{0} positions" xml:space="preserve">
+    <value>عدد المسميات: {0}</value>
+  </data>
+  <data name="{0} public holidays have been added." xml:space="preserve">
+    <value>عدد العطل الرسمية التي أضيفت: {0}.</value>
+  </data>
+  <data name="{0} record without a check-out is not in the hours." xml:space="preserve">
+    <value>سجلات بدون تسجيل خروج وغير محسوبة في الساعات: {0}.</value>
+  </data>
+  <data name="{0} records without a check-out are not in the hours." xml:space="preserve">
+    <value>سجلات بدون تسجيل خروج وغير محسوبة في الساعات: {0}.</value>
+  </data>
+  <data name="{0} rejected the leave of {1}" xml:space="preserve">
+    <value>{0}: رفض إجازة {1}</value>
+  </data>
+  <data name="{0} request" xml:space="preserve">
+    <value>عدد الطلبات: {0}</value>
+  </data>
+  <data name="{0} request submitted" xml:space="preserve">
+    <value>عدد الطلبات المقدمة: {0}</value>
+  </data>
+  <data name="{0} request without an answer will be cancelled." xml:space="preserve">
+    <value>الطلبات التي ستُلغى لعدم الرد عليها: {0}.</value>
+  </data>
+  <data name="{0} requested leave for {1}" xml:space="preserve">
+    <value>{0}: طلب إجازة لـ {1}</value>
+  </data>
+  <data name="{0} requested leave for {1}. It is waiting for your decision." xml:space="preserve">
+    <value>طلب إجازة من {0} للفترة {1} بانتظار قرارك.</value>
+  </data>
+  <data name="{0} requests" xml:space="preserve">
+    <value>عدد الطلبات: {0}</value>
+  </data>
+  <data name="{0} requests submitted" xml:space="preserve">
+    <value>عدد الطلبات المقدمة: {0}</value>
+  </data>
+  <data name="{0} requests without an answer will be cancelled." xml:space="preserve">
+    <value>الطلبات التي ستُلغى لعدم الرد عليها: {0}.</value>
+  </data>
+  <data name="{0} restored" xml:space="preserve">
+    <value>استعادة: {0}</value>
+  </data>
+  <data name="{0} restored the {2} {1}" xml:space="preserve">
+    <value>{0}: استعادة {2} {1}</value>
+  </data>
+  <data name="{0} restored {1}" xml:space="preserve">
+    <value>{0}: استعادة {1}</value>
+  </data>
+  <data name="{0} suspended {1}" xml:space="preserve">
+    <value>{0}: إيقاف {1}</value>
+  </data>
+  <data name="{0} to {1}" xml:space="preserve">
+    <value>{0} إلى {1}</value>
+  </data>
+  <data name="{0} type" xml:space="preserve">
+    <value>عدد الأنواع: {0}</value>
+  </data>
+  <data name="{0} types" xml:space="preserve">
+    <value>عدد الأنواع: {0}</value>
+  </data>
+  <data name="{0} {1}" xml:space="preserve">
+    <value>{1}: {0}</value>
+  </data>
+  <data name="{0} {1}, open the list" xml:space="preserve">
+    <value>{1}: {0}، فتح القائمة</value>
+  </data>
+  <data name="{0}'s contract end date is {1}. Please renew the contract or end the service." xml:space="preserve">
+    <value>ينتهي عقد {0} بتاريخ {1}. يرجى تجديد العقد أو إنهاء الخدمة.</value>
+  </data>
+  <data name="{0}, {1}" xml:space="preserve">
+    <value>{0}، {1}</value>
+  </data>
+  <data name="{0}. If the date is wrong, delete this day and add the correct one." xml:space="preserve">
+    <value>{0}. إذا كان التاريخ خطأ، احذف هذا اليوم وأضف اليوم الصحيح.</value>
+  </data>
+</root>

@@ -62,10 +62,12 @@ internal sealed class AuditLogReader(HrmsDbContext db, ICurrentUser currentUser,
         if (!string.IsNullOrWhiteSpace(query.DoneBy))
         {
             var text = query.DoneBy.Trim();
-            logs = logs.Where(log =>
-                db.Users.Any(u => u.Id == log.ActorUserId && u.Email!.Contains(text))
-                || db.Employees.IgnoreQueryFilters().Any(e =>
-                    e.IdentityUserId == log.ActorUserId && (e.FirstNameEn + " " + e.LastNameEn).Contains(text)));
+
+            // What the system did has no user. Without the first check it would belong to every employee who has no account.
+            logs = logs.Where(log => log.ActorUserId != null
+                && (db.Users.Any(u => u.Id == log.ActorUserId && u.Email!.Contains(text))
+                    || db.Employees.IgnoreQueryFilters().Any(e =>
+                        e.IdentityUserId == log.ActorUserId && (e.FirstNameEn + " " + e.LastNameEn).Contains(text))));
         }
 
         const int pageSize = IAuditLogReader.PageSize;

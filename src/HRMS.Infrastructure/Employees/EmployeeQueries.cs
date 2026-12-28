@@ -21,7 +21,8 @@ internal static class EmployeeQueries
         departmentId is null ? employees : employees.Where(e => e.DepartmentId == departmentId);
 
     /// <summary>By number or name, English or Arabic. An empty text keeps everyone.</summary>
-    public static IQueryable<Employee> SearchByNameOrNumber(this IQueryable<Employee> employees, string? search)
+    public static IQueryable<Employee> SearchByNameOrNumber(
+        this IQueryable<Employee> employees, string? search, bool orWorkEmail = false)
     {
         if (string.IsNullOrWhiteSpace(search))
         {
@@ -29,11 +30,18 @@ internal static class EmployeeQueries
         }
 
         var text = search.Trim();
+        var arabic = WithoutLetterForms(text);
         return employees.Where(e =>
             e.EmployeeNumber.Contains(text)
             || (e.FirstNameEn + " " + e.LastNameEn).Contains(text)
-            || (e.FirstNameAr + " " + e.LastNameAr).Contains(text));
+            || (e.FirstNameAr + " " + e.LastNameAr)
+                .Replace("أ", "ا").Replace("إ", "ا").Replace("آ", "ا").Replace("ة", "ه").Replace("ى", "ي").Contains(arabic)
+            || (orWorkEmail && e.WorkEmail.Contains(text)));
     }
+
+    // People write these letters in more than one way, so "احمد" also finds "أحمد". The query above does the same in SQL.
+    private static string WithoutLetterForms(string text) =>
+        text.Replace('أ', 'ا').Replace('إ', 'ا').Replace('آ', 'ا').Replace('ة', 'ه').Replace('ى', 'ي');
 
     /// <summary>
     /// Until the transaction of the caller ends, another request for the same employee waits here. Without it, two requests

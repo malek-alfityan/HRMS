@@ -1,13 +1,13 @@
 @model DepartmentFormViewModel
 @{
-    ViewData["Title"] = "Add department";
+    ViewData["Title"] = T("Add department");
 }
 
-<a class="back-link" asp-action="Index">Back to departments</a>
+<a class="back-link" asp-action="Index">@T("Back to departments")</a>
 <div class="page-head">
     <div>
-        <h1>Add department</h1>
-        <p>You can choose a manager after employees join the department.</p>
+        <h1>@T("Add department")</h1>
+        <p>@T("You can choose a manager after employees join the department.")</p>
     </div>
 </div>
 
@@ -19,8 +19,8 @@
         </div>
     </div>
     <div class="form-actions">
-        <button type="submit" class="btn btn-primary">Add department</button>
-        <a class="btn btn-outline-secondary" asp-action="Index">Cancel</a>
+        <button type="submit" class="btn btn-primary">@T("Add department")</button>
+        <a class="btn btn-outline-secondary" asp-action="Index">@T("Cancel")</a>
     </div>
 </form>
 

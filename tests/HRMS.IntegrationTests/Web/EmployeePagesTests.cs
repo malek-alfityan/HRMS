@@ -85,8 +85,7 @@ public class EmployeePagesTests(TestDatabase database) : WebTest
     {
         Assert.Equal("Full time", EmploymentType.FullTime.ToText());
         Assert.Equal("Contract ended", TerminationReason.ContractEnded.ToText());
-        Assert.Equal("2 September 2024", new DateOnly(2024, 9, 2).ToText());
-        Assert.Equal("2 Sep 2024", new DateOnly(2024, 9, 2).ToShortText());
+        Assert.Equal("02/09/2024", new DateOnly(2024, 9, 2).ToText());
     }
 
     private async Task<int> AddDepartmentWithEmployeesAsync(int count)

@@ -3,6 +3,14 @@
 @{
     var request = ViewContext.HttpContext.Request;
     var filters = request.Query.Where(item => !string.Equals(item.Key, "page", StringComparison.OrdinalIgnoreCase));
-    var address = request.PathBase + request.Path + new QueryBuilder(filters) { { "export", "true" } }.ToQueryString();
+    string Address(string language) =>
+        request.PathBase + request.Path + new QueryBuilder(filters) { { "export", "true" }, { Languages.AddressKey, language } }.ToQueryString();
 }
-<a class="btn btn-outline-secondary export" href="@address">Export CSV</a>
+@* The language of the file is a choice of its own: the reader of the report may not be the user. *@
+<div class="dropdown export-menu">
+    <button type="button" class="btn btn-outline-secondary dropdown-toggle export" data-bs-toggle="dropdown" aria-expanded="false">@T("Export CSV")</button>
+    <ul class="dropdown-menu dropdown-menu-end">
+        <li><a class="dropdown-item" lang="ar" href="@Address(Languages.Arabic)">عربي</a></li>
+        <li><a class="dropdown-item" lang="en" href="@Address(Languages.English)">English</a></li>
+    </ul>
+</div>

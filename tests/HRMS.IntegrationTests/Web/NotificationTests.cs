@@ -57,7 +57,7 @@ public class NotificationTests(TestDatabase database) : WebTest
         Assert.Equal(NotificationKeys.MissingCheckOut, sent[manager.Id]);
         Assert.Equal(NotificationKeys.MissingCheckOut, sent[officer.Id]);
 
-        var day = workDate.ToShortText();
+        var day = workDate.ToText();
         Assert.Contains($"You did not check out on {day}.", await PageAsync(employeeClient));
         Assert.Contains($"Dana User did not check out on {day}.", await PageAsync(managerClient));
 
@@ -114,8 +114,8 @@ public class NotificationTests(TestDatabase database) : WebTest
         var home = await HtmlAsync(await client.GetAsync("/"));
 
         Assert.Contains("class=\"bell-button\"", home);
-        Assert.Contains("did not check out on 6 Nov 2026.", home);
-        Assert.DoesNotContain("did not check out on 1 Nov 2026.", home); // The sixth is only on the page.
+        Assert.Contains("did not check out on 06/11/2026.", home);
+        Assert.DoesNotContain("did not check out on 01/11/2026.", home); // The sixth is only on the page.
         Assert.DoesNotContain("bell-button", await HtmlAsync(await client.GetAsync("/no-such-page")));
     }
 

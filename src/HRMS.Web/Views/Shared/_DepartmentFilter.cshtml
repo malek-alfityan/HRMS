@@ -4,8 +4,8 @@
     var selectedId = (int?)ViewData["DepartmentId"];
 }
 
-<select class="form-select" name="departmentId" aria-label="Department">
-    <option value="">All departments</option>
+<select class="form-select" name="departmentId" aria-label="@T("Department")">
+    <option value="">@T("All departments")</option>
     @foreach (var department in Model)
     {
         <option value="@department.Id" selected="@(department.Id == selectedId)">@department.Name</option>

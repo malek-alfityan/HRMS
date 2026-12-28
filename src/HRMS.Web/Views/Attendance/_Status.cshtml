@@ -8,15 +8,15 @@
     _ => "status",
 })">@(Model.Status switch
 {
-    AttendanceStatus.Open => "In progress",
-    AttendanceStatus.MissingCheckOut => "Missing check-out",
+    AttendanceStatus.Open => T("In progress"),
+    AttendanceStatus.MissingCheckOut => T("Missing check-out"),
     _ => Model.Status.ToText(),
 })</span>
 @if (Model.IsLate)
 {
-    <span class="status status-probation">Late</span>
+    <span class="status status-probation">@T("Late")</span>
 }
 @if (Model.IsOutsideWorkHours)
 {
-    <span class="status">Outside work hours</span>
+    <span class="status">@T("Outside work hours")</span>
 }

@@ -60,7 +60,7 @@ public partial class LeaveReportTests(TestDatabase database) : WebTest
         await AddAsync(stranger, annual, "2026-06-12T08:00:00Z", LeaveRequestStatus.Approved);
 
         var list = await HtmlAsync(await client.GetAsync($"/Reports/LeaveRequests?{Period}"));
-        Assert.Contains("5 requests submitted from 1 to 30 Jun 2026", list);
+        Assert.Contains("5 requests submitted from 01/06/2026 to 30/06/2026", list);
         Assert.Equal(["Ben", "Ben", "Ann", "Ann", "Ann"], Names(list)); // Newest first.
         Assert.Equal(3, DeciderPattern().Count(list)); // Not for the pending and the cancelled request.
         Assert.DoesNotContain("Private reason", list);

@@ -1,12 +1,12 @@
 @model HomeViewModel
 @{
-    ViewData["Title"] = "Home";
+    ViewData["Title"] = T("Home");
 }
 
 <div class="page-head">
     <div>
-        <h1>@(Model.FirstName is null ? "Welcome" : $"Welcome, {Model.FirstName}")</h1>
-        <p>@Model.Today.ToString("dddd, d MMMM yyyy", System.Globalization.CultureInfo.InvariantCulture)</p>
+        <h1>@(Model.FirstName is null ? T("Welcome") : T("Welcome, {0}", Model.FirstName))</h1>
+        <p>@DisplayText.ToDayText(Model.Today)</p>
     </div>
 </div>
 
@@ -19,8 +19,8 @@
             <section class="card">
                 <div class="card-body">
                     <div class="card-top">
-                        <h2>Waiting for your approval</h2>
-                        <a asp-controller="LeaveApprovals" asp-action="Index">View all</a>
+                        <h2>@T("Waiting for your approval")</h2>
+                        <a asp-controller="LeaveApprovals" asp-action="Index">@T("View all")</a>
                     </div>
                     <partial name="_WaitingLeaveTable" model="Model.Waiting.Take(HRMS.Web.Controllers.HomeController.LatestRequests)" />
                 </div>
@@ -38,12 +38,12 @@
         <div class="col-xl-7">
             <section class="card">
                 <div class="card-body">
-                    <h2>Request leave</h2>
+                    <h2>@T("Request leave")</h2>
                     <form asp-action="RequestLeave" method="post" data-submit-once>
                         <div class="row g-3">
                             <partial name="_LeaveRequestFields" model="Model.Leave.Form" view-data="@(new ViewDataDictionary(ViewData) { ["Choices"] = Model.Leave.Choices })" />
                         </div>
-                        <button type="submit" class="btn btn-primary mt-3">Submit request</button>
+                        <button type="submit" class="btn btn-primary mt-3">@T("Submit request")</button>
                     </form>
                 </div>
             </section>
@@ -52,15 +52,15 @@
             <section class="card">
                 <div class="card-body">
                     <div class="card-top">
-                        <h2>My leave requests</h2>
+                        <h2>@T("My leave requests")</h2>
                         @if (Model.Leave.Latest.Count > 0)
                         {
-                            <a asp-controller="LeaveRequests" asp-action="Index">View all</a>
+                            <a asp-controller="LeaveRequests" asp-action="Index">@T("View all")</a>
                         }
                     </div>
                     @if (Model.Leave.Latest.Count == 0)
                     {
-                        <p class="text-secondary mb-0">You have not requested any leave yet.</p>
+                        <p class="text-secondary mb-0">@T("You have not requested any leave yet.")</p>
                     }
                     else
                     {
@@ -79,7 +79,7 @@
     @if (Model.Attendance is null && Model.Accounts is null)
     {
         <div class="col-12">
-            <p class="mb-0">Choose a section from the menu to start.</p>
+            <p class="mb-0">@T("Choose a section from the menu to start.")</p>
         </div>
     }
 </div>
